@@ -68,19 +68,31 @@ class PromotionRules:
 		return frappe.get_cached_value("Company", self.promotion.company, "default_currency")
 
 	def sync(self) -> None:
-		is_active = self.promotion.status == STATUS_ACTIVE
-		for row in self.promotion.items:
-			rule = frappe.get_doc("Pricing Rule", row.pricing_rule, for_update=True)
-			disable = int(not is_active or bool(row.is_limit_reached))
+		promotion = self.promotion
+		is_active = promotion.status == STATUS_ACTIVE
+		disable_by_rule = {
+			row.pricing_rule: int(not is_active or bool(row.is_limit_reached)) for row in promotion.items
+		}
+		current_rules = frappe.db.get_values(
+			"Pricing Rule",
+			{"name": ("in", list(disable_by_rule))},
+			["name", "disable", "valid_from", "valid_upto"],
+			as_dict=True,
+			order_by="name",
+			for_update=True,
+		)
+		for current in current_rules:
+			disable = disable_by_rule[current.name]
 			if (
-				getdate(rule.valid_from) == getdate(self.promotion.valid_from)
-				and getdate(rule.valid_upto) == getdate(self.promotion.valid_upto)
-				and cint(rule.disable) == disable
+				getdate(current.valid_from) == getdate(promotion.valid_from)
+				and getdate(current.valid_upto) == getdate(promotion.valid_upto)
+				and cint(current.disable) == disable
 			):
 				continue
 
-			rule.valid_from = self.promotion.valid_from
-			rule.valid_upto = self.promotion.valid_upto
+			rule = frappe.get_doc("Pricing Rule", current.name, for_update=True)
+			rule.valid_from = promotion.valid_from
+			rule.valid_upto = promotion.valid_upto
 			rule.disable = disable
 			with promotion_rule_write():
 				# System record owned by the promotion; the user needs no Pricing Rule access.
