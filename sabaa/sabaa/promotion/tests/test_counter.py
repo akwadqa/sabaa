@@ -91,13 +91,15 @@ class TestPromotionCounter(FrappeTestCase):
 		make_return(invoice, 5)
 		self.assertEqual(self._row(0).qty_sold, 15)
 
-	def _amend(self):
-		self.promo.reload()
-		self.promo.cancel()
-		amended = frappe.copy_doc(self.promo)
+	def _amend(self, promo=None, suffix=1):
+		promo = promo or self.promo
+		promo.reload()
+		if promo.docstatus == 1:
+			promo.cancel()
+		amended = frappe.copy_doc(promo)
 		amended.docstatus = 0
-		amended.amended_from = self.promo.name
-		amended.name = f"{self.promo.name}-1"
+		amended.amended_from = promo.name
+		amended.name = f"{self.promo.name}-{suffix}"
 		amended.insert()
 		amended.submit()
 		return amended
@@ -107,6 +109,13 @@ class TestPromotionCounter(FrappeTestCase):
 		amended = self._amend()
 		invoice.cancel()
 		self.assertEqual(frappe.db.get_value("Sales Promotion Item", amended.items[0].name, "qty_sold"), 0)
+
+	def test_cancel_under_original_recounts_row_of_second_amendment(self):
+		invoice = make_invoice(self.item, 30)
+		first = self._amend()
+		second = self._amend(first, suffix=2)
+		invoice.cancel()
+		self.assertEqual(frappe.db.get_value("Sales Promotion Item", second.items[0].name, "qty_sold"), 0)
 
 	def test_cancel_under_original_reopens_amended_promotion(self):
 		old_invoice = make_invoice(self.item, 60)

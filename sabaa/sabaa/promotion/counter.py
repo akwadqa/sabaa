@@ -122,24 +122,34 @@ class PromotionRow:
 		return sold + ordered + returned
 
 	def get_live_rule(self) -> tuple[str, str]:
-		"""(promotion, rule) of the matching row in the last submitted promotion of the amended chain."""
-		promotion, rule = self.parent, self.pricing_rule
+		"""(promotion, rule) of the matching row in the last submitted promotion of the amended chain.
+
+		The chain is followed through cancelled amendments too. It stays on this row when no submitted
+		promotion that has the row is found, for example when the chain ends in a draft.
+		"""
+		live = (self.parent, self.pricing_rule)
+		promotion = self.parent
 		seen = {promotion}
 		while True:
 			amended = frappe.db.get_value(
-				"Sales Promotion", {"amended_from": promotion, "docstatus": 1}, "name"
+				"Sales Promotion",
+				{"amended_from": promotion, "docstatus": ("in", (1, 2))},
+				["name", "docstatus"],
+				order_by="creation desc",
 			)
-			if not amended or amended in seen:
-				return promotion, rule
-			seen.add(amended)
-			live_rule = frappe.db.get_value(
+			if not amended or amended[0] in seen:
+				return live
+			promotion = amended[0]
+			seen.add(promotion)
+			if amended[1] != 1:
+				continue
+			rule = frappe.db.get_value(
 				"Sales Promotion Item",
-				{"parent": amended, "item_code": self.item_code, "uom": self.uom},
+				{"parent": promotion, "item_code": self.item_code, "uom": self.uom},
 				"pricing_rule",
 			)
-			if not live_rule:
-				return promotion, rule
-			promotion, rule = amended, live_rule
+			if rule:
+				live = (promotion, rule)
 
 	def refresh(self) -> None:
 		self.qty_sold = self.get_sold_qty()
