@@ -4,7 +4,7 @@ import frappe
 from erpnext.accounts.doctype.pricing_rule.utils import get_applied_pricing_rules
 from frappe import _
 from frappe.query_builder import DocType
-from frappe.utils import flt
+from frappe.utils import flt, getdate
 
 from sabaa.sabaa.promotion import PromotionLimitError
 from sabaa.sabaa.promotion.counter import PromotionRow
@@ -148,3 +148,58 @@ def update_promotion_counts(doc, method=None) -> None:
 	for live_rule in promotions.live_rules:
 		with lock_conflict_message():
 			PromotionRow(live_rule, for_update=True).add_sold_qty(sign * promotions.get_qty(live_rule))
+
+
+def drop_ended_promotions(doc, method=None) -> None:
+	"""before_validate hook of Sales Invoice and Sales Order.
+
+	A draft row that still carries a promotion rule that is disabled or past its end date goes back to the
+	normal price. A Sales Invoice row made from a Sales Order keeps the price it was ordered at.
+	"""
+	if doc.get("is_return"):
+		return
+
+	rows = [row for row in doc.items if row_counts(doc, row) and row.get("pricing_rules")]
+	applied = {rule for row in rows for rule in get_applied_pricing_rules(row.pricing_rules)}
+	if not applied:
+		return
+
+	document_date = getdate(doc.get("posting_date") or doc.get("transaction_date"))
+	ended_rules = {
+		rule.name
+		for rule in frappe.get_all(
+			"Pricing Rule",
+			filters={"name": ("in", list(applied)), "sales_promotion": ("is", "set")},
+			fields=["name", "disable", "valid_upto"],
+		)
+		if rule.disable or (rule.valid_upto and getdate(rule.valid_upto) < document_date)
+	}
+	if not ended_rules:
+		return
+
+	messages = []
+	for row in rows:
+		remaining = [rule for rule in get_applied_pricing_rules(row.pricing_rules) if rule not in ended_rules]
+		if len(remaining) == len(get_applied_pricing_rules(row.pricing_rules)):
+			continue
+
+		row.pricing_rules = frappe.as_json(remaining) if remaining else ""
+		row.discount_percentage = 0
+		row.discount_amount = 0
+		row.rate = 0
+		doc.set(
+			"pricing_rules",
+			[
+				detail
+				for detail in doc.get("pricing_rules") or []
+				if not (detail.child_docname == row.name and detail.pricing_rule in ended_rules)
+			],
+		)
+		messages.append(
+			_("Row {0} ({1}): the promotion has ended. The row now uses the normal price.").format(
+				row.idx, row.item_code
+			)
+		)
+
+	if messages:
+		frappe.msgprint("<br>".join(messages))
