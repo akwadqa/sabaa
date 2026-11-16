@@ -8,7 +8,7 @@ Branch: `feat/promotion-limits`. Analysis Artifact with the saved answers: https
 | Phase | Tasks | Status | Tests | Review |
 |---|---|---|---|---|
 | 1 DocTypes and owned rules | 1, 2, 3 | Done (bb470c7..86424b0) | test_sales_promotion 25 OK, test_rules 10 OK | Task reviews + final review (frappe-code-review) clean after 1 fix wave |
-| 2 Count and block | 4, 5 | Not started | | |
+| 2 Count and block | 4, 5 | Done (ddfc799..1feb0a2) | test_counter 22, test_block 10 OK | Task reviews + final review (frappe-code-review) clean after 1 fix wave |
 | 3 Expiry, extension and guards | 6, 7 | Not started | | |
 | 4 Reporting, flags and form | 8, 9 | Not started | | |
 | 5 Validation and handover | 10 | Not started | | |
@@ -47,3 +47,26 @@ Deferred minor findings (triage before the PR):
 Local environment:
 - `apps/sabaa` is on `feat/promotion-limits`. The commission work is in local commit 31d0244 on `feat/sales-commission-v2` (not pushed, includes the untracked CLAUDE.md).
 - Migrate on this branch removed the Commission DocType records from sabaa.local (tables and rows kept). To restore: check out `feat/sales-commission-v2` and run `bench --site sabaa.local migrate`.
+
+## Phase 2 notes (16 Nov 2026)
+
+Rulings:
+- Rules are processed in (live promotion, rule) order: one global lock order (promotion, rows, Pricing Rules).
+- Linked returns lower the count also when the original invoice row came from a Sales Order.
+- Sales under a cancelled and amended promotion count toward the live amended row (user decision). Cancels and returns of those sales recount the live row, through cancelled intermediate amendments.
+- Counting is a delta under the promotion lock (submit adds, cancel subtracts). A recount from the sales tables reads an old REPEATABLE-READ snapshot and loses counts. The full recount runs only when an amended promotion is submitted.
+- A lock conflict during block or count shows "Another sale of this promotion is being saved at the same time. Send the order again."
+- One counted-row rule for count, block and the Phase 3 guard: invoice rows made from a Sales Order do not count and are never blocked.
+- The block test calls the block directly, so it proves the block takes the lock.
+- Parked: a sale on a draft that still carries a cancelled promotion's rule, overlapping an amended promotion's submit, can drift the count. Phase 3's guard closes this path.
+
+To check on production before go-live:
+- MariaDB `innodb_snapshot_isolation`. When ON, two overlapping sales of one promotion row: the second gets the "send again" message. When OFF, both pass and the count stays right.
+
+Deferred minor findings:
+- Lock wait timeout (1205) is not turned into the "send again" message.
+- The "send again" message also shows on a desk cancel.
+- Delta matches rows by rule only. The recount also filters by item and UOM (differs only if a row's UOM is changed after the rule was applied).
+- `sync()` silently skips a row whose Pricing Rule is missing.
+- Sold and ordered sums read the item's whole history (bound by valid_from later if slow).
+- No tests for live-row fallbacks (draft at the chain end, an intermediate amendment without the row).
