@@ -9,7 +9,7 @@ Branch: `feat/promotion-limits`. Analysis Artifact with the saved answers: https
 |---|---|---|---|---|
 | 1 DocTypes and owned rules | 1, 2, 3 | Done (bb470c7..86424b0) | test_sales_promotion 25 OK, test_rules 10 OK | Task reviews + final review (frappe-code-review) clean after 1 fix wave |
 | 2 Count and block | 4, 5 | Done (ddfc799..1feb0a2) | test_counter 22, test_block 10 OK | Task reviews + final review (frappe-code-review) clean after 1 fix wave |
-| 3 Expiry, extension and guards | 6, 7 | Not started | | |
+| 3 Expiry, extension and guards | 6, 7 | Done (4daf30e..a09fcd0) | test_guard 10, test_expiry 6 OK | Task reviews + final review (frappe-code-review) after 1 fix wave; 1 Important carried to Phase 4 Task 8 |
 | 4 Reporting, flags and form | 8, 9 | Not started | | |
 | 5 Validation and handover | 10 | Not started | | |
 
@@ -70,3 +70,21 @@ Deferred minor findings:
 - `sync()` silently skips a row whose Pricing Rule is missing.
 - Sold and ordered sums read the item's whole history (bound by valid_from later if slow).
 - No tests for live-row fallbacks (draft at the chain end, an intermediate amendment without the row).
+
+## Phase 3 notes (16 Nov 2026)
+
+Rulings:
+- The daily job calls `refresh_promotion(name)` (locked, current reads) and also checks Ended - Quantity Reached promotions so that Expired wins.
+- The guard skips invoice rows made from a Sales Order (shared counted-row rule).
+- When the guard strips a rule it re-fetches the normal price. Phase 3 re-fetched for every stripped row. The re-review showed that a row with no price then can never be saved, so Phase 4 Task 8 narrows this to Rate-type rules, mirrors ERPNext's fallback, and fixes the message.
+- Guard message: "Row {idx} ({item_code}): the promotion has ended for this row."
+- The block refuses with the "send again" message when the locked row's promotion is no longer Active.
+- The Phase 2 parked drift case is closed by the guard and pinned by a test.
+
+Open question for the user:
+- ERPNext re-prices a Sales Order's rows when the invoice is made after the promotion ended, so a Pre-Order invoiced late gets the normal price. The count stays on the safe side (the Sales Order quantity is counted). Should invoices made from a Sales Order keep the ordered promotion price?
+
+Deferred minor findings:
+- The daily job has no per-promotion failure isolation (one bad promotion rolls back the run; the date filter still stops expired prices).
+- The guard checks `valid_upto` only, not `valid_from` (backdated drafts).
+- A row with no `price_list_rate` (no Item Price) is a site-data issue; Item Price is empty on the local copy.
