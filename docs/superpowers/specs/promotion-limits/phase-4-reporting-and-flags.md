@@ -6,6 +6,8 @@ The Mobile App needs no API change (Q8). Phase 5 checks the Mobile flow on stagi
 
 ### Task 8: Skip promotion rows in the "under price list rate" flag
 
+> **Carried from the Phase 3 final review (controller ruling):** in the same task, change the Phase 3 guard (`drop_ended_promotions` / `get_normal_price_list_rate` in `transactions.py`) to `design.md` 6.7 step 2: re-fetch the price only when a stripped rule is Rate-type, keep `price_list_rate` for Discount rules, mirror ERPNext's fallback (document price list, then the Selling Settings default when `fallback_to_default_price_list` is on), and use the new refusal message. Tests: a Discount row with a typed `price_list_rate` and no Item Price saves after its rule is stripped; a Rate row with no price is refused with the new message; a Rate row whose document price list lacks the item but the default list has it, with the fallback on, gets the default price. Commit it separately (`fix(promotion): ...`).
+
 **Files:**
 - Modify: `sabaa/override/sales_invoice_under_price_list.py`
 - Create: `sabaa/sabaa/promotion/tests/test_price_flag.py`
