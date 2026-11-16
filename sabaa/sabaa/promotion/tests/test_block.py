@@ -1,4 +1,4 @@
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
@@ -13,6 +13,7 @@ from sabaa.sabaa.promotion.tests.factories import (
 	make_test_item,
 	set_item_price,
 )
+from sabaa.sabaa.promotion.transactions import block_over_limit
 
 
 class TestPromotionBlock(FrappeTestCase):
@@ -51,6 +52,8 @@ class TestPromotionBlock(FrappeTestCase):
 		make_return(invoice, 10)
 
 	def test_block_uses_locked_count(self):
+		invoice = make_invoice(self.item, 5, submit=False)
 		with patch("sabaa.sabaa.promotion.transactions.PromotionRow", wraps=PromotionRow) as row_cls:
-			make_invoice(self.item, 5)
-		self.assertTrue(any(c.kwargs.get("for_update") for c in row_cls.call_args_list))
+			block_over_limit(invoice)
+		live_rule = self.promo.items[0].pricing_rule
+		self.assertIn(call(live_rule, for_update=True), row_cls.call_args_list)
