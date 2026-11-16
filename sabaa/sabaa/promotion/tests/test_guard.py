@@ -113,6 +113,51 @@ class TestPromotionGuard(FrappeTestCase):
 		with self.assertRaisesRegex(PromotionLimitError, "has no price in price list"):
 			draft.save()
 
+	def test_rate_refusal_tells_user_to_add_price_or_readd_row(self):
+		item = make_test_item()
+		promo = make_sales_promotion([{"item_code": item, "rate_or_discount": "Rate", "rate": 7}])
+		draft = make_invoice(item, 5, submit=False)
+		promo.cancel()
+		draft.reload()
+		with self.assertRaisesRegex(PromotionLimitError, "remove the row and add it again"):
+			draft.save()
+
+	def test_discount_row_with_typed_price_saves_without_item_price(self):
+		item = make_test_item()
+		promo = make_sales_promotion([{"item_code": item}])
+		draft = make_invoice(item, 5, submit=False, selling_price_list="Cash Market")
+		draft.items[0].price_list_rate = 12
+		draft.save()
+		promo.cancel()
+		draft.reload()
+		draft.save()
+		self.assertEqual((draft.items[0].price_list_rate, draft.items[0].rate), (12, 12))
+		self.assertFalse(draft.items[0].pricing_rules)
+
+	def test_rate_row_uses_default_price_list_when_fallback_is_on(self):
+		item = make_test_item()
+		set_item_price(item, 10)
+		promo = make_sales_promotion([{"item_code": item, "rate_or_discount": "Rate", "rate": 7}])
+		draft = make_invoice(item, 5, submit=False, selling_price_list="Cash Market")
+		self.assertEqual(draft.items[0].rate, 7)
+		promo.cancel()
+		draft.reload()
+		frappe.db.set_single_value("Selling Settings", "selling_price_list", "Standard Selling (Ministry)")
+		frappe.db.set_single_value("Selling Settings", "fallback_to_default_price_list", 1)
+		draft.save()
+		self.assertEqual((draft.items[0].price_list_rate, draft.items[0].rate), (10, 10))
+
+	def test_rate_row_without_fallback_ignores_default_price_list(self):
+		item = make_test_item()
+		set_item_price(item, 10)
+		promo = make_sales_promotion([{"item_code": item, "rate_or_discount": "Rate", "rate": 7}])
+		draft = make_invoice(item, 5, submit=False, selling_price_list="Cash Market")
+		promo.cancel()
+		draft.reload()
+		frappe.db.set_single_value("Selling Settings", "fallback_to_default_price_list", 0)
+		with self.assertRaisesRegex(PromotionLimitError, "Cash Market"):
+			draft.save()
+
 	def test_draft_moves_to_amended_promotion(self):
 		draft = make_invoice(self.item, 5, submit=False)
 		self.assertEqual(draft.items[0].rate, 9)

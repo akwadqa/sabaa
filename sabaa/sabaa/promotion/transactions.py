@@ -181,8 +181,10 @@ def drop_ended_promotions(doc, method=None) -> None:
 		if len(remaining) == len(applied):
 			continue
 
-		# a Rate rule wrote its rate into price_list_rate: fetch the normal price again
-		row.price_list_rate = get_normal_price_list_rate(doc, row)
+		# a Rate rule wrote its rate into price_list_rate: fetch the normal price again.
+		# A Discount rule leaves price_list_rate as it is.
+		if any(is_rate_rule(rule) for rule in applied if rule in ended_rules):
+			row.price_list_rate = get_normal_price_list_rate(doc, row)
 		row.pricing_rules = frappe.as_json(remaining) if remaining else ""
 		row.discount_percentage = 0
 		row.discount_amount = 0
@@ -224,12 +226,15 @@ def get_ended_promotion_rules(doc, rows) -> set[str]:
 	}
 
 
+def is_rate_rule(rule: str) -> bool:
+	return frappe.get_cached_value("Pricing Rule", rule, "rate_or_discount") == "Rate"
+
+
 def get_normal_price_list_rate(doc, row) -> float:
 	"""Price list rate of the row without pricing rules, fetched as ERPNext does when it removes a Rate
-	rule. Refuses the save when the item has no price, so the row is not sold at rate 0."""
-	price_list = doc.get("selling_price_list") or frappe.db.get_single_value(
-		"Selling Settings", "selling_price_list"
-	)
+	rule: the document price list first, then the Selling Settings default when the fallback is on.
+	Refuses the save when the item has no price, so the row is not sold at rate 0."""
+	price_list = doc.get("selling_price_list")
 	args = frappe._dict(
 		doctype=doc.doctype,
 		parenttype=doc.doctype,
@@ -251,12 +256,20 @@ def get_normal_price_list_rate(doc, row) -> float:
 		price_list_rate=0,
 		rate=0,
 	)
-	price = get_price_list_rate(args, frappe.get_cached_doc("Item", row.item_code))
+	item = frappe.get_cached_doc("Item", row.item_code)
+	price = get_price_list_rate(args, item)
+	if price.get("price_list_rate") is None and frappe.get_single_value(
+		"Selling Settings", "fallback_to_default_price_list"
+	):
+		price_list = args.price_list = frappe.get_single_value("Selling Settings", "selling_price_list")
+		args.price_list_uom_dependant = None
+		price = get_price_list_rate(args, item)
+
 	if not flt(price.get("price_list_rate")):
 		frappe.throw(
 			_(
 				"Row {0} ({1}): the promotion has ended and the item has no price in price list {2}. "
-				"Add an Item Price or enter the rate."
+				"Add an Item Price for this item, or remove the row and add it again."
 			).format(row.idx, row.item_code, price_list),
 			exc=PromotionLimitError,
 		)
