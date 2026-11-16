@@ -14,6 +14,7 @@ def execute():
 					"read_only": 1,
 					"no_copy": 1,
 					"in_standard_filter": 1,
+					"search_index": 1,
 					"module": "Sabaa",
 				},
 			],
