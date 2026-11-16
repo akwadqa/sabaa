@@ -1,8 +1,130 @@
 # Copyright (c) 2026, Akwad Programming and contributors
 # For license information, please see license.txt
 
+import frappe
+from frappe import _
 from frappe.model.document import Document
+from frappe.utils import add_days, cint, flt, today
+
+from sabaa.sabaa.promotion import (
+	STATUS_ACTIVE,
+	STATUS_CANCELLED,
+	STATUS_DRAFT,
+	STATUS_EXPIRED,
+	STATUS_QTY_REACHED,
+	PromotionSetupError,
+)
+
+SYSTEM_ROW_FIELDS = ("qty_sold", "is_limit_reached", "pricing_rule")
 
 
 class SalesPromotion(Document):
-	pass
+	def validate(self):
+		self.run_setup_checks()
+
+	def before_update_after_submit(self):
+		self.validate_row_set_unchanged()
+		self.run_setup_checks()
+
+	def before_submit(self):
+		self.status = STATUS_ACTIVE
+
+	def on_cancel(self):
+		self.db_set("status", STATUS_CANCELLED)
+
+	def run_setup_checks(self):
+		self.keep_system_fields()
+		self.set_valid_upto()
+		self.validate_items()
+
+	def get_status(self) -> str:
+		"""Target status from the current rows and dates. Does not write."""
+		if self.docstatus == 2:
+			return STATUS_CANCELLED
+		if self.docstatus == 0:
+			return STATUS_DRAFT
+		if self.valid_upto and self.valid_upto < today():
+			return STATUS_EXPIRED
+		if all(flt(row.qty_sold) >= flt(row.qty_limit) for row in self.items):
+			return STATUS_QTY_REACHED
+		return STATUS_ACTIVE
+
+	def keep_system_fields(self):
+		before = self.get_doc_before_save()
+		if not before:
+			return
+
+		self.status = before.status
+		self.ended_on = before.ended_on
+
+		saved_rows = {row.name: row for row in before.items}
+		for row in self.items:
+			saved = saved_rows.get(row.name)
+			for fieldname in SYSTEM_ROW_FIELDS:
+				row.set(fieldname, saved.get(fieldname) if saved else None)
+
+	def set_valid_upto(self):
+		if cint(self.promotion_days) < 1:
+			frappe.throw(_("Promotion Days must be at least 1."), exc=PromotionSetupError)
+
+		self.valid_upto = add_days(self.valid_from, self.promotion_days - 1)
+
+	def validate_row_set_unchanged(self):
+		before = self.get_doc_before_save()
+		if before and {row.name for row in before.items} != {row.name for row in self.items}:
+			frappe.throw(
+				_(
+					"Rows cannot be added to or removed from a submitted Sales Promotion."
+					" Cancel and amend it instead."
+				),
+				exc=PromotionSetupError,
+			)
+
+	def validate_items(self):
+		seen = set()
+		for row in self.items:
+			key = (row.item_code, row.uom)
+			if key in seen:
+				frappe.throw(
+					_("Row {0}: {1} with UOM {2} is already in this promotion.").format(
+						row.idx, row.item_code, row.uom
+					),
+					exc=PromotionSetupError,
+				)
+			seen.add(key)
+
+			self.validate_row_uom(row)
+			self.validate_row_price(row)
+			self.validate_row_limit(row)
+
+	def validate_row_uom(self, row):
+		item = frappe.get_cached_doc("Item", row.item_code)
+		if row.uom != item.stock_uom and row.uom not in {d.uom for d in item.uoms}:
+			frappe.throw(
+				_("Row {0}: UOM {1} is not a UOM of item {2}.").format(row.idx, row.uom, row.item_code),
+				exc=PromotionSetupError,
+			)
+
+	def validate_row_price(self, row):
+		if row.rate_or_discount == "Rate" and flt(row.rate) <= 0:
+			frappe.throw(_("Row {0}: Rate must be greater than 0.").format(row.idx), exc=PromotionSetupError)
+
+		if row.rate_or_discount == "Discount Percentage" and not 0 < flt(row.discount_percentage) <= 100:
+			frappe.throw(
+				_("Row {0}: Discount Percentage must be greater than 0 and at most 100.").format(row.idx),
+				exc=PromotionSetupError,
+			)
+
+	def validate_row_limit(self, row):
+		if flt(row.qty_limit) <= 0:
+			frappe.throw(
+				_("Row {0}: Quantity Limit must be greater than 0.").format(row.idx), exc=PromotionSetupError
+			)
+
+		if flt(row.qty_limit) < flt(row.qty_sold):
+			frappe.throw(
+				_("Row {0}: Quantity Limit cannot be below the quantity already sold ({1}).").format(
+					row.idx, flt(row.qty_sold)
+				),
+				exc=PromotionSetupError,
+			)
