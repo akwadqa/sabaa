@@ -29,10 +29,14 @@ class TestPromotionExpiry(FrappeTestCase):
 	def test_keeps_promotion_on_last_day(self):
 		promo = make_sales_promotion([{"item_code": self.item}], days=7, valid_from=add_days(today(), -6))
 		self.assertNotIn(promo.name, end_expired_promotions())
+		self.assertEqual(frappe.db.get_value("Sales Promotion", promo.name, "status"), STATUS_ACTIVE)
+		self.assertEqual(frappe.db.get_value("Pricing Rule", promo.items[0].pricing_rule, "disable"), 0)
 
 	def test_raising_days_reactivates_expired_promotion(self):
-		promo = make_sales_promotion([{"item_code": self.item}], days=1, valid_from=add_days(today(), -3))
-		end_expired_promotions()
+		promo = make_sales_promotion([{"item_code": self.item}], days=7, valid_from=add_days(today(), -3))
+		frappe.db.set_value("Sales Promotion", promo.name, "valid_upto", add_days(today(), -1))
+		self.assertIn(promo.name, end_expired_promotions())
+		self.assertEqual(frappe.db.get_value("Sales Promotion", promo.name, "status"), STATUS_EXPIRED)
 		promo.reload()
 		promo.promotion_days = 10
 		promo.save()
