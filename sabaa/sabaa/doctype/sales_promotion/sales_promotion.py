@@ -41,7 +41,16 @@ class SalesPromotion(Document):
 
 	def on_submit(self):
 		PromotionRules(self).create()
-		self.refresh_status()
+		if not self.amended_from:
+			self.refresh_status()
+			return
+
+		# imported here: counter imports this module. Every refresh() reloads the promotion from the
+		# database, so the last one leaves the status and rules final and self.items is not used after it.
+		from sabaa.sabaa.promotion.counter import PromotionRow
+
+		for row in self.items:
+			PromotionRow(row.pricing_rule, for_update=True).refresh()
 
 	def on_update_after_submit(self):
 		self.refresh_status()
@@ -121,7 +130,7 @@ class SalesPromotion(Document):
 			frappe.throw(
 				_(
 					"Rows cannot be added to or removed from a submitted Sales Promotion."
-					" Cancel and amend it instead. The amended promotion starts its sold quantity from zero."
+					" Cancel and amend it instead. Sales already made keep counting toward the amended promotion."
 				),
 				exc=PromotionSetupError,
 			)

@@ -176,6 +176,8 @@ doc_events = {
         "validate": ["sabaa.override.total_qty_by_uom.calculate_total_qty_by_uom"]
     }, 
   	"Sales Invoice": {
+		"on_submit": "sabaa.sabaa.promotion.transactions.update_promotion_counts",
+		"on_cancel": "sabaa.sabaa.promotion.transactions.update_promotion_counts",
         "before_validate": [
 			"sabaa.override.excise.calculate_item_excise"
 		],
@@ -184,6 +186,10 @@ doc_events = {
 			"sabaa.override.total_qty_by_uom.calculate_total_qty_by_uom"
 		]
     },
+	"Sales Order": {
+		"on_submit": "sabaa.sabaa.promotion.transactions.update_promotion_counts",
+		"on_cancel": "sabaa.sabaa.promotion.transactions.update_promotion_counts",
+	},
 	"Delivery Note": {
         "validate": ["sabaa.override.total_qty_by_uom.calculate_total_qty_by_uom"]
     }
