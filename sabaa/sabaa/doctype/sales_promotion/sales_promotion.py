@@ -19,6 +19,15 @@ from sabaa.sabaa.promotion.rules import PromotionRules
 SYSTEM_ROW_FIELDS = ("qty_sold", "is_limit_reached", "pricing_rule")
 
 
+def refresh_promotion(name: str) -> None:
+	"""Refresh the status and Pricing Rules of a Sales Promotion from current database values.
+
+	Callers that change a row's qty_sold must lock through this function (parent first), so the
+	promotion and its rows are read with locking reads and not from a stale snapshot.
+	"""
+	frappe.get_doc("Sales Promotion", name, for_update=True).refresh_status()
+
+
 class SalesPromotion(Document):
 	def validate(self):
 		self.run_setup_checks()
@@ -32,6 +41,7 @@ class SalesPromotion(Document):
 
 	def on_submit(self):
 		PromotionRules(self).create()
+		self.refresh_status()
 
 	def on_update_after_submit(self):
 		self.refresh_status()
@@ -42,12 +52,15 @@ class SalesPromotion(Document):
 	def refresh_status(self) -> None:
 		"""Apply the status rules to rows, status and rules. Every status change goes through here."""
 		for row in self.items:
-			row.db_set("is_limit_reached", int(flt(row.qty_sold) >= flt(row.qty_limit)))
+			is_limit_reached = int(flt(row.qty_sold) >= flt(row.qty_limit))
+			if cint(row.is_limit_reached) != is_limit_reached:
+				row.db_set("is_limit_reached", is_limit_reached)
 
 		status = self.get_status()
-		self.db_set("status", status)
+		if self.status != status:
+			self.db_set("status", status)
 
-		if status == STATUS_ACTIVE:
+		if status == STATUS_ACTIVE and self.ended_on:
 			self.db_set("ended_on", None)
 		elif status in (STATUS_EXPIRED, STATUS_QTY_REACHED) and not self.ended_on:
 			self.db_set("ended_on", now_datetime())
@@ -57,6 +70,7 @@ class SalesPromotion(Document):
 	def run_setup_checks(self):
 		self.keep_system_fields()
 		self.set_valid_upto()
+		self.validate_priority()
 		self.validate_items()
 
 	def get_status(self) -> str:
@@ -74,6 +88,12 @@ class SalesPromotion(Document):
 	def keep_system_fields(self):
 		before = self.get_doc_before_save()
 		if not before:
+			self.status = STATUS_DRAFT
+			self.ended_on = None
+			for row in self.items:
+				row.qty_sold = 0
+				row.is_limit_reached = 0
+				row.pricing_rule = None
 			return
 
 		self.status = before.status
@@ -91,13 +111,17 @@ class SalesPromotion(Document):
 
 		self.valid_upto = add_days(self.valid_from, self.promotion_days - 1)
 
+	def validate_priority(self):
+		if cint(self.priority) and not 1 <= cint(self.priority) <= 20:
+			frappe.throw(_("Priority must be empty or between 1 and 20."), exc=PromotionSetupError)
+
 	def validate_row_set_unchanged(self):
 		before = self.get_doc_before_save()
 		if before and {row.name for row in before.items} != {row.name for row in self.items}:
 			frappe.throw(
 				_(
 					"Rows cannot be added to or removed from a submitted Sales Promotion."
-					" Cancel and amend it instead."
+					" Cancel and amend it instead. The amended promotion starts its sold quantity from zero."
 				),
 				exc=PromotionSetupError,
 			)

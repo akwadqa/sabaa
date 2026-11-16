@@ -6,7 +6,7 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, getdate, today
 
 from sabaa.sabaa.promotion import PromotionSetupError
-from sabaa.sabaa.promotion.tests.factories import COMPANY, make_sales_promotion, make_test_item
+from sabaa.sabaa.promotion.tests.factories import COMPANY, PRICE_LIST, make_sales_promotion, make_test_item
 
 
 class TestPromotionRules(FrappeTestCase):
@@ -96,3 +96,31 @@ class TestPromotionRules(FrappeTestCase):
 		self.assertEqual(promo.status, "Active")
 		self.assertFalse(promo.ended_on)
 		self.assertEqual(self.get_rule_value(promo, "disable"), 0)
+
+	def test_refresh_without_change_does_not_touch_rules(self):
+		promo = make_sales_promotion([{"item_code": self.item}])
+		frappe.db.set_value(
+			"Pricing Rule",
+			promo.items[0].pricing_rule,
+			"modified",
+			"2020-01-01 00:00:00",
+			update_modified=False,
+		)
+		promo.refresh_status()
+		self.assertEqual(str(self.get_rule_value(promo, "modified")), "2020-01-01 00:00:00")
+
+	def test_long_title_is_truncated_to_140(self):
+		promo = make_sales_promotion([{"item_code": self.item}], title="T" * 140)
+		title = self.get_rule_value(promo, "title")
+		self.assertEqual(len(title), 140)
+		self.assertTrue(title.endswith(f" - {self.item} Pcs"))
+
+	def test_currency_follows_price_list_or_company(self):
+		company_currency = frappe.get_cached_value("Company", COMPANY, "default_currency")
+		price_list_currency = frappe.get_cached_value("Price List", PRICE_LIST, "currency")
+
+		promo = make_sales_promotion([{"item_code": self.item}])
+		self.assertEqual(self.get_rule_value(promo, "currency"), company_currency)
+
+		promo = make_sales_promotion([{"item_code": self.item}], price_list=PRICE_LIST)
+		self.assertEqual(self.get_rule_value(promo, "currency"), price_list_currency)

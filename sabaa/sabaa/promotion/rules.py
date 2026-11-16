@@ -6,8 +6,11 @@ from contextlib import contextmanager
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import cint, getdate
 
 from sabaa.sabaa.promotion import STATUS_ACTIVE, PromotionSetupError
+
+TITLE_MAX_LENGTH = 140
 
 
 @contextmanager
@@ -35,15 +38,17 @@ class PromotionRules:
 
 	def get_rule_values(self, row) -> dict:
 		promotion = self.promotion
+		suffix = f" - {row.item_code} {row.uom}"
 		values = {
 			"doctype": "Pricing Rule",
-			"title": f"{promotion.title} - {row.item_code} {row.uom}",
+			"title": promotion.title[: TITLE_MAX_LENGTH - len(suffix)] + suffix,
 			"apply_on": "Item Code",
 			"items": [{"item_code": row.item_code, "uom": row.uom}],
 			"selling": 1,
 			"price_or_product_discount": "Price",
 			"company": promotion.company,
 			"for_price_list": promotion.price_list,
+			"currency": self.get_currency(),
 			"priority": promotion.priority,
 			"rate_or_discount": row.rate_or_discount,
 			"valid_from": promotion.valid_from,
@@ -57,13 +62,26 @@ class PromotionRules:
 			values["discount_percentage"] = row.discount_percentage
 		return values
 
+	def get_currency(self) -> str:
+		if self.promotion.price_list:
+			return frappe.get_cached_value("Price List", self.promotion.price_list, "currency")
+		return frappe.get_cached_value("Company", self.promotion.company, "default_currency")
+
 	def sync(self) -> None:
 		is_active = self.promotion.status == STATUS_ACTIVE
 		for row in self.promotion.items:
-			rule = frappe.get_doc("Pricing Rule", row.pricing_rule)
+			rule = frappe.get_doc("Pricing Rule", row.pricing_rule, for_update=True)
+			disable = int(not is_active or bool(row.is_limit_reached))
+			if (
+				getdate(rule.valid_from) == getdate(self.promotion.valid_from)
+				and getdate(rule.valid_upto) == getdate(self.promotion.valid_upto)
+				and cint(rule.disable) == disable
+			):
+				continue
+
 			rule.valid_from = self.promotion.valid_from
 			rule.valid_upto = self.promotion.valid_upto
-			rule.disable = int(not is_active or bool(row.is_limit_reached))
+			rule.disable = disable
 			with promotion_rule_write():
 				# System record owned by the promotion; the user needs no Pricing Rule access.
 				rule.save(ignore_permissions=True)

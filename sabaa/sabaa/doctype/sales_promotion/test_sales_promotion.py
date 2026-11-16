@@ -3,6 +3,7 @@
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
+from frappe.utils import add_days, today
 
 from sabaa.sabaa.promotion import (
 	STATUS_ACTIVE,
@@ -13,6 +14,7 @@ from sabaa.sabaa.promotion import (
 	STATUSES,
 	PromotionSetupError,
 )
+from sabaa.sabaa.doctype.sales_promotion.sales_promotion import refresh_promotion
 from sabaa.sabaa.promotion.tests.factories import make_sales_promotion, make_test_item
 
 
@@ -41,7 +43,9 @@ class TestSalesPromotionSetup(FrappeTestCase):
 		self.item = make_test_item(uoms=[{"uom": "Ctn", "conversion_factor": 24}])
 
 	def test_days_set_end_date(self):
-		promo = make_sales_promotion([{"item_code": self.item}], days=7, valid_from="2026-12-01", submit=False)
+		promo = make_sales_promotion(
+			[{"item_code": self.item}], days=7, valid_from="2026-12-01", submit=False
+		)
 		self.assertEqual(str(promo.valid_upto), "2026-12-07")
 
 	def test_submit_sets_active_and_cancel_sets_cancelled(self):
@@ -63,7 +67,7 @@ class TestSalesPromotionSetup(FrappeTestCase):
 			make_sales_promotion([{"item_code": self.item, "uom": "Box"}], submit=False)
 
 	def test_rate_row_needs_rate(self):
-		with self.assertRaises(frappe.ValidationError):
+		with self.assertRaises(PromotionSetupError):
 			make_sales_promotion(
 				[{"item_code": self.item, "rate_or_discount": "Rate", "rate": 0}], submit=False
 			)
@@ -83,6 +87,39 @@ class TestSalesPromotionSetup(FrappeTestCase):
 		promo.save()
 		promo.reload()
 		self.assertEqual((promo.status, promo.items[0].qty_sold), (STATUS_DRAFT, 0))
+
+	def test_system_fields_are_reset_on_insert(self):
+		other_rule = make_sales_promotion([{"item_code": self.item}]).items[0].pricing_rule
+		promo = make_sales_promotion(
+			[
+				{
+					"item_code": self.item,
+					"qty_sold": 5,
+					"is_limit_reached": 1,
+					"pricing_rule": other_rule,
+				}
+			],
+			submit=False,
+			status=STATUS_ACTIVE,
+			ended_on="2020-01-01 00:00:00",
+		)
+		row = promo.items[0]
+		self.assertEqual((promo.status, promo.ended_on), (STATUS_DRAFT, None))
+		self.assertEqual((row.qty_sold, row.is_limit_reached, row.pricing_rule), (0, 0, None))
+
+	def test_priority_must_be_empty_or_between_1_and_20(self):
+		for priority in (0, 1, 20):
+			make_sales_promotion([{"item_code": self.item}], submit=False, priority=priority)
+
+		for priority in (21, 100):
+			with self.assertRaises(PromotionSetupError):
+				make_sales_promotion([{"item_code": self.item}], submit=False, priority=priority)
+
+	def test_submit_with_past_end_date_is_expired(self):
+		promo = make_sales_promotion([{"item_code": self.item}], days=3, valid_from=add_days(today(), -10))
+		self.assertEqual(promo.status, STATUS_EXPIRED)
+		self.assertTrue(promo.ended_on)
+		self.assertEqual(frappe.db.get_value("Pricing Rule", promo.items[0].pricing_rule, "disable"), 1)
 
 	def test_submitted_status_cannot_be_changed(self):
 		promo = make_sales_promotion([{"item_code": self.item}])
@@ -104,6 +141,35 @@ class TestSalesPromotionSetup(FrappeTestCase):
 		)
 		with self.assertRaises(PromotionSetupError):
 			promo.save()
+
+	def test_rows_cannot_be_removed_after_submit(self):
+		promo = make_sales_promotion([{"item_code": self.item}, {"item_code": self.item, "uom": "Ctn"}])
+		promo.remove(promo.items[1])
+		with self.assertRaises(PromotionSetupError):
+			promo.save()
+
+
+class TestRefreshPromotion(FrappeTestCase):
+	def setUp(self):
+		frappe.db.savepoint("test_refresh_promotion")
+		self.addCleanup(lambda: frappe.db.rollback(save_point="test_refresh_promotion"))
+		self.item = make_test_item(uoms=[{"uom": "Ctn", "conversion_factor": 24}])
+
+	def test_refresh_uses_current_database_values(self):
+		promo = make_sales_promotion(
+			[
+				{"item_code": self.item, "qty_limit": 10},
+				{"item_code": self.item, "uom": "Ctn", "qty_limit": 5},
+			]
+		)
+		for row in promo.items:
+			frappe.db.set_value("Sales Promotion Item", row.name, "qty_sold", row.qty_limit)
+
+		refresh_promotion(promo.name)
+
+		self.assertEqual(frappe.db.get_value("Sales Promotion", promo.name, "status"), STATUS_QTY_REACHED)
+		for row in promo.items:
+			self.assertEqual(frappe.db.get_value("Pricing Rule", row.pricing_rule, "disable"), 1)
 
 
 class TestSalesPromotionGetStatus(FrappeTestCase):
