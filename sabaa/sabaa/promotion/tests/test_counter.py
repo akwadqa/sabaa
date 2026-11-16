@@ -146,7 +146,7 @@ class TestPromotionCounter(FrappeTestCase):
 
 	def test_counter_recalculates_from_rows_not_delta(self):
 		make_invoice(self.item, 30)
-		frappe.db.set_value("Sales Promotion Item", self.promo.items[0].name, "qty_sold", 999)
+		frappe.db.set_value("Sales Promotion Item", self.promo.items[0].name, "qty_sold", 90)
 		make_invoice(self.item, 5)
 		self.assertEqual(self._row(0).qty_sold, 35)
 
