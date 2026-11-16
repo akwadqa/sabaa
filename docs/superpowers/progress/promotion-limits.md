@@ -7,7 +7,7 @@ Branch: `feat/promotion-limits`. Analysis Artifact with the saved answers: https
 
 | Phase | Tasks | Status | Tests | Review |
 |---|---|---|---|---|
-| 1 DocTypes and owned rules | 1, 2, 3 | Not started | | |
+| 1 DocTypes and owned rules | 1, 2, 3 | Done (bb470c7..86424b0) | test_sales_promotion 25 OK, test_rules 10 OK | Task reviews + final review (frappe-code-review) clean after 1 fix wave |
 | 2 Count and block | 4, 5 | Not started | | |
 | 3 Expiry, extension and guards | 6, 7 | Not started | | |
 | 4 Reporting, flags and form | 8, 9 | Not started | | |
@@ -22,3 +22,28 @@ Branch: `feat/promotion-limits`. Analysis Artifact with the saved answers: https
 
 - 16 Nov 2026: First spec written with the recommended answers (commit be54917).
 - 16 Nov 2026: Spec rewritten with the user's answers: Sales Promotion DocType (approach B).
+
+## Phase 1 notes (16 Nov 2026)
+
+Rulings:
+- `prevent_manual_edit` raises `PromotionSetupError`.
+- `items` stays allow_on_submit so `qty_limit` can be raised in the grid; the controller refuses added or removed rows after submit.
+- Amending a promotion restarts its sold quantity. The refusal message says so. Open question for the user before Phase 2: count across the `amended_from` chain instead?
+- Lock order is parent Sales Promotion, then rows, then Pricing Rules. Later phases call `refresh_promotion(name)`.
+
+Deviations from the plan:
+- `company` has no `:Company` default (it broke inserts on this site).
+- `on_submit` calls `refresh_status()`, so a promotion submitted with past dates is Ended - Expired at once.
+- Added: `priority` 0-20 check, rule title truncated to 140, rule `currency` from the price list or company, indexes on `Sales Promotion Item.pricing_rule` and `Pricing Rule.sales_promotion`.
+
+Deferred minor findings (triage before the PR):
+- ruff not installed: run `ruff check` and `ruff format` before the PR (expected: import order I001 in `test_sales_promotion.py`).
+- Rule title clamp when the " - item uom" suffix alone is over 140 characters.
+- `getdate(None)` in the `sync()` date compare (harmless now: dates are always set).
+- Extra `allow_on_submit` on read-only system fields (harmless).
+- `from_sales_promotion` flag is reset to False, not restored (no nesting today).
+- Tests for `ended_on` retention to add with Phase 3.
+
+Local environment:
+- `apps/sabaa` is on `feat/promotion-limits`. The commission work is in local commit 31d0244 on `feat/sales-commission-v2` (not pushed, includes the untracked CLAUDE.md).
+- Migrate on this branch removed the Commission DocType records from sabaa.local (tables and rows kept). To restore: check out `feat/sales-commission-v2` and run `bench --site sabaa.local migrate`.
