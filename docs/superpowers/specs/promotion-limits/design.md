@@ -148,7 +148,7 @@ The promotion writes its rules with `ignore_permissions=True`, with a comment. T
    - Sales rows: the rules in each row's `pricing_rules` (`erpnext.accounts.doctype.pricing_rule.utils.get_applied_pricing_rules`) that have `sales_promotion` set.
    - Return rows (`is_return = 1`): the rules in the `pricing_rules` of the original row named in `sales_invoice_item`.
 2. For each rule, in name order:
-   1. Lock the promotion row: `frappe.db.get_value("Sales Promotion Item", {"pricing_rule": rule}, [...], for_update=True)`.
+   1. Lock the parent Sales Promotion first, then read the row: `frappe.db.get_value("Sales Promotion", parent, "name", for_update=True)`, then the Sales Promotion Item row with `for_update=True`. One lock order (parent, then rows) for every writer prevents deadlocks under MariaDB REPEATABLE-READ. It serializes sales of the same promotion only.
    2. Recalculate `qty_sold` from the source rows. Do not add or subtract a delta. `qty_sold` is the sum of `qty` over:
       - Sales Invoice Item rows: parent `docstatus = 1`, `is_return = 0`, `so_detail` empty, `pricing_rules` contains `"<rule>"` (with the quotes).
       - Sales Order Item rows: parent `docstatus = 1`, `pricing_rules` contains `"<rule>"`.

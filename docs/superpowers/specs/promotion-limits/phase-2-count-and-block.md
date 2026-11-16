@@ -14,10 +14,10 @@ Read `plan-overview.md` (Global Constraints, Review Focus) and `design.md` secti
 **Interfaces:**
 - Consumes: `SalesPromotion.refresh_status()` (Task 3), factories (Task 2).
 - Produces in `counter.py`:
-  - `class PromotionRow` with `__init__(self, pricing_rule: str, for_update: bool = False)`. Loads the Sales Promotion Item row (`name`, `parent`, `item_code`, `uom`, `qty_limit`, `qty_sold`) with one `frappe.db.get_value(..., as_dict=True, for_update=for_update)`. Loads the promotion `title` too.
+  - `class PromotionRow` with `__init__(self, pricing_rule: str, for_update: bool = False)`. Finds the row's `parent` with a plain read, then, when `for_update`, locks the parent first (`frappe.db.get_value("Sales Promotion", parent, "name", for_update=True)`) and reads the Sales Promotion Item row (`name`, `parent`, `item_code`, `uom`, `qty_limit`, `qty_sold`) with `for_update=True`. Loads the promotion `title` too. Lock order parent → row is a Phase 1 ruling (final review): never lock the row before the parent.
   - `PromotionRow.remaining -> float` (property): `max(qty_limit - qty_sold, 0)`.
   - `PromotionRow.get_sold_qty() -> float`: the sum from `design.md` 6.3 step 2.2, with `frappe.qb`.
-  - `PromotionRow.refresh() -> None`: stores `qty_sold` on the child row, then calls `frappe.get_doc("Sales Promotion", parent).refresh_status()`, which sets `is_limit_reached`.
+  - `PromotionRow.refresh() -> None`: stores `qty_sold` on the child row, then calls `refresh_promotion(parent)` from `sabaa.sabaa.doctype.sales_promotion.sales_promotion` (Phase 1 fix wave: locks the parent with `for_update`, reads current rows, sets `is_limit_reached`, status and rules, writing only changes).
 - Produces in `transactions.py`:
   - `get_promotion_rules(doc) -> list[str]`: sorted names of rules with `sales_promotion` set, from the rows (sales) or from the original rows named in `sales_invoice_item` (returns).
   - `get_row_promotion_rules(row, promotion_rules: set[str]) -> list[str]`.
