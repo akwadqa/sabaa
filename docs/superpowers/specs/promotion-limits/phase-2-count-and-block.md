@@ -16,12 +16,16 @@ Read `plan-overview.md` (Global Constraints, Review Focus) and `design.md` secti
 - Produces in `counter.py`:
   - `class PromotionRow` with `__init__(self, pricing_rule: str, for_update: bool = False)`. Finds the row's `parent` with a plain read, then, when `for_update`, locks the parent first (`frappe.db.get_value("Sales Promotion", parent, "name", for_update=True)`) and reads the Sales Promotion Item row (`name`, `parent`, `item_code`, `uom`, `qty_limit`, `qty_sold`) with `for_update=True`. Loads the promotion `title` too. Lock order parent → row is a Phase 1 ruling (final review): never lock the row before the parent.
   - `PromotionRow.remaining -> float` (property): `max(qty_limit - qty_sold, 0)`.
-  - `PromotionRow.get_sold_qty() -> float`: the sum from `design.md` 6.3 step 2.2, with `frappe.qb`.
+  - `PromotionRow.get_rule_names() -> list[str]`: the `pricing_rule` of every Sales Promotion Item with this row's `item_code` and `uom` in this promotion and in each promotion up the `amended_from` chain (`design.md` 6.3 step 4).
+  - `PromotionRow.get_sold_qty() -> float`: the sum from `design.md` 6.3 step 2.2 over all rules from `get_rule_names()`, with `frappe.qb` (one `like` per rule, combined with OR).
   - `PromotionRow.refresh() -> None`: stores `qty_sold` on the child row, then calls `refresh_promotion(parent)` from `sabaa.sabaa.doctype.sales_promotion.sales_promotion` (Phase 1 fix wave: locks the parent with `for_update`, reads current rows, sets `is_limit_reached`, status and rules, writing only changes).
 - Produces in `transactions.py`:
   - `get_promotion_rules(doc) -> list[str]`: sorted names of rules with `sales_promotion` set, from the rows (sales) or from the original rows named in `sales_invoice_item` (returns).
   - `get_row_promotion_rules(row, promotion_rules: set[str]) -> list[str]`.
   - `update_promotion_counts(doc, method=None) -> None`: the `on_submit` and `on_cancel` hook. For each rule, `PromotionRow(rule, for_update=True).refresh()`.
+- Also in this task (user decision on amendments):
+  - `SalesPromotion.on_submit` recounts every row when `amended_from` is set: `PromotionRow(row.pricing_rule, for_update=True).refresh()` for each row, after `create()`.
+  - Change the row add/remove refusal message in `sales_promotion.py` to: "Rows cannot be added to or removed from a submitted Sales Promotion. Cancel and amend it instead. Sales already made keep counting toward the amended promotion." Update the test that checks the message, if any.
 - Produces in `factories.py`:
   - `make_invoice(item_code: str, qty: float, uom: str = "Pcs", submit: bool = True, **fields) -> Document`. Company `Saba Trading Group`, the first enabled customer, `update_stock = 0`.
   - `make_sales_order(item_code: str, qty: float, uom: str = "Pcs", submit: bool = True, **fields) -> Document`, `delivery_date = today()`.
@@ -113,6 +117,19 @@ class TestPromotionCounter(FrappeTestCase):
 		make_invoice(self.item, 5)
 		self.assertEqual(self._row(0).qty_sold, 35)
 
+	def test_amended_promotion_keeps_counting(self):
+		make_invoice(self.item, 30)
+		self.promo.reload()
+		self.promo.cancel()
+		amended = frappe.copy_doc(self.promo)
+		amended.amended_from = self.promo.name
+		amended.insert()
+		amended.submit()
+		row = frappe.db.get_value("Sales Promotion Item", amended.items[0].name, "qty_sold")
+		self.assertEqual(row, 30)
+		make_invoice(self.item, 5)
+		self.assertEqual(frappe.db.get_value("Sales Promotion Item", amended.items[0].name, "qty_sold"), 35)
+
 	def test_plain_rule_is_ignored(self):
 		other = make_test_item()
 		set_item_price(other, 10)
@@ -136,7 +153,7 @@ Expected: FAIL. `qty_sold` stays 0.
 
 - [ ] **Step 4: Run the tests to make sure they pass**
 
-Run: the command from Step 2. Expected: PASS (13 tests). Then run `test_rules` and `test_sales_promotion` again. Expected: PASS.
+Run: the command from Step 2. Expected: PASS (14 tests). Then run `test_rules` and `test_sales_promotion` again. Expected: PASS.
 
 - [ ] **Step 5: Commit**
 
@@ -213,7 +230,7 @@ Return at once for `doc.is_return`. For each rule from `get_promotion_rules(doc)
 
 - [ ] **Step 4: Run the tests to make sure they pass**
 
-Run: the command from Step 2, then `test_counter` again. Expected: PASS (6 and 13 tests).
+Run: the command from Step 2, then `test_counter` again. Expected: PASS (6 and 14 tests).
 
 - [ ] **Step 5: Commit**
 

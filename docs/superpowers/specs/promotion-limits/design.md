@@ -66,7 +66,7 @@ Code:
 | Q | Question | Decision |
 |---|---|---|
 | Q1 | What counts as sold | Submitted Sales Invoice rows and submitted Sales Order rows that carry the row's rule. An invoice row made from a Sales Order (`so_detail` set) does not count again. |
-| Q2 | Returns and cancels | A cancel lowers the count. A return lowers the count only when its row links to a counted invoice row (`sales_invoice_item`). If days are left and the count goes below the limit, the row and the promotion become active again. |
+| Q2 | Returns and cancels | Sales under a promotion that was cancelled and amended keep counting toward the amended promotion. A cancel of a sales document lowers the count. A return lowers the count only when its row links to a counted invoice row (`sales_invoice_item`). If days are left and the count goes below the limit, the row and the promotion become active again. |
 | Q3 + Q4 | Unit and scope | A limit per item and UOM. Each promotion row is one item and one UOM. Sales in other UOMs of the item do not match the row. |
 | Q5 | The sale that crosses the limit | Refused, in the ERP and the Mobile App. The message gives the remaining quantity. |
 | Q6 | Promotion type | Price only: a fixed rate or a discount percentage. Free items are out of scope. |
@@ -154,6 +154,7 @@ The promotion writes its rules with `ignore_permissions=True`, with a comment. T
       - Sales Order Item rows: parent `docstatus = 1`, `pricing_rules` contains `"<rule>"`.
       - Return rows: Sales Invoice Item rows with parent `docstatus = 1` and `is_return = 1`, whose `sales_invoice_item` names a row in the first set. Their `qty` is negative, so they lower the sum.
    3. The rule matches only its UOM, so `qty` is already in the row's UOM.
+   4. Amendments (user decision, 16 Nov 2026): "the rule" means every rule of a row with the same `item_code` and `uom` in this promotion and in each promotion it was amended from (follow `amended_from` back to the first one). Sales made under the cancelled original count toward the amended promotion's limit. When an amended promotion is submitted, every row is recounted at once.
    4. Store `qty_sold` and run the status rules in 6.5.
 
 ### 6.4 Block at the limit (Sales Invoice and Sales Order `before_submit`)
