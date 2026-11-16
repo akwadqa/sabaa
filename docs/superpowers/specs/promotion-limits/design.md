@@ -212,7 +212,7 @@ The block (6.4) also refuses with the retry message when the locked row's promot
 When ERPNext maps a Sales Order to a Sales Invoice or Delivery Note after the promotion ended, it looks for rules again, finds the rule disabled or out of date, and re-prices the row at the normal price. For each row with `so_detail` whose Sales Order Item carries a Sales Promotion rule that the row no longer carries:
 
 1. Copy `pricing_rules`, `price_list_rate`, `rate`, `discount_percentage` and `discount_amount` from the Sales Order Item, and add the matching `Pricing Rule Detail` row.
-2. Do this only when the row lacks the Sales Order row's promotion rule, so a user's later edit to the price is kept.
+2. Do this only when the row lacks the Sales Order row's promotion rule. Skip documents with `ignore_pricing_rule` set: that is how a user sets another price (ERPNext re-applies a rule's discount on every save while the row carries the rule).
 
 ERPNext's validate reuses rules that are already on a row without checking the end date, so the restored price stays. These rows do not count (6.3) and the guard (6.7) skips them. Plain Pricing Rules are left to ERPNext.
 
