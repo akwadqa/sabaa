@@ -49,7 +49,7 @@ class PromotionRules:
 			"company": promotion.company,
 			"for_price_list": promotion.price_list,
 			"currency": self.get_currency(),
-			"priority": promotion.priority,
+			"priority": promotion.priority or None,
 			"rate_or_discount": row.rate_or_discount,
 			"valid_from": promotion.valid_from,
 			"valid_upto": promotion.valid_upto,

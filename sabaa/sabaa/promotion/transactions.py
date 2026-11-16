@@ -9,7 +9,8 @@ def get_row_promotion_rules(row, promotion_rules: set[str]) -> list[str]:
 
 
 def get_promotion_rules(doc) -> list[str]:
-	"""Promotion rules the document touches, sorted by (Sales Promotion, rule) for one global lock order."""
+	"""Promotion rules the document touches, resolved to the live promotion of the amended chain
+	(the last submitted amendment) and sorted by (Sales Promotion, rule) for one global lock order."""
 	if doc.get("is_return"):
 		original_rows = [row.sales_invoice_item for row in doc.items if row.get("sales_invoice_item")]
 		rows = frappe.get_all(
@@ -31,7 +32,9 @@ def get_promotion_rules(doc) -> list[str]:
 		)
 	)
 	touched = {rule for row in rows for rule in get_row_promotion_rules(row, set(promotion_by_rule))}
-	return sorted(touched, key=lambda rule: (promotion_by_rule[rule], rule))
+	# an amended promotion keeps the count of its originals, so count on the live row
+	live = {PromotionRow(rule).get_live_rule() for rule in touched}
+	return [rule for promotion, rule in sorted(live)]
 
 
 def update_promotion_counts(doc, method=None) -> None:

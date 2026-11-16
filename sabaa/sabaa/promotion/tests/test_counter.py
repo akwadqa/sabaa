@@ -83,6 +83,42 @@ class TestPromotionCounter(FrappeTestCase):
 		make_return(invoice, 10)
 		self.assertEqual(self._row(0).qty_sold, 20)
 
+	def test_return_of_invoice_made_from_order_lowers_count(self):
+		order = make_sales_order(self.item, 20)
+		invoice = frappe.get_doc(make_sales_invoice(order.name))
+		invoice.insert()
+		invoice.submit()
+		make_return(invoice, 5)
+		self.assertEqual(self._row(0).qty_sold, 15)
+
+	def _amend(self):
+		self.promo.reload()
+		self.promo.cancel()
+		amended = frappe.copy_doc(self.promo)
+		amended.docstatus = 0
+		amended.amended_from = self.promo.name
+		amended.name = f"{self.promo.name}-1"
+		amended.insert()
+		amended.submit()
+		return amended
+
+	def test_cancel_under_original_recounts_amended_row(self):
+		invoice = make_invoice(self.item, 30)
+		amended = self._amend()
+		invoice.cancel()
+		self.assertEqual(frappe.db.get_value("Sales Promotion Item", amended.items[0].name, "qty_sold"), 0)
+
+	def test_cancel_under_original_reopens_amended_promotion(self):
+		old_invoice = make_invoice(self.item, 60)
+		amended = self._amend()
+		make_invoice(self.item, 40)
+		make_invoice(self.item, 10, uom="Ctn")
+		self.assertEqual(frappe.db.get_value("Sales Promotion", amended.name, "status"), STATUS_QTY_REACHED)
+		old_invoice.cancel()
+		self.assertEqual(frappe.db.get_value("Sales Promotion", amended.name, "status"), STATUS_ACTIVE)
+		rule = amended.items[0].pricing_rule
+		self.assertEqual(frappe.db.get_value("Pricing Rule", rule, "disable"), 0)
+
 	def test_linked_return_reopens_promotion(self):
 		invoice = make_invoice(self.item, 100)
 		make_invoice(self.item, 10, uom="Ctn")
@@ -107,14 +143,7 @@ class TestPromotionCounter(FrappeTestCase):
 
 	def test_amended_promotion_keeps_counting(self):
 		make_invoice(self.item, 30)
-		self.promo.reload()
-		self.promo.cancel()
-		amended = frappe.copy_doc(self.promo)
-		amended.docstatus = 0
-		amended.amended_from = self.promo.name
-		amended.name = f"{self.promo.name}-1"
-		amended.insert()
-		amended.submit()
+		amended = self._amend()
 		first_row = amended.items[0].name
 		self.assertEqual(frappe.db.get_value("Sales Promotion Item", first_row, "qty_sold"), 30)
 		make_invoice(self.item, 5)

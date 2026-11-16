@@ -1,9 +1,11 @@
 import frappe
+from frappe import _
 from frappe.query_builder import DocType
 from frappe.query_builder.functions import Coalesce, Sum
 from frappe.utils import flt
 
 from sabaa.sabaa.doctype.sales_promotion.sales_promotion import refresh_promotion
+from sabaa.sabaa.promotion import PromotionSetupError
 
 
 class PromotionRow:
@@ -13,7 +15,10 @@ class PromotionRow:
 		self.pricing_rule = pricing_rule
 		parent = frappe.db.get_value("Sales Promotion Item", {"pricing_rule": pricing_rule}, "parent")
 		if not parent:
-			frappe.throw(f"Pricing Rule {pricing_rule} does not belong to a Sales Promotion row.")
+			frappe.throw(
+				_("Pricing Rule {0} does not belong to a Sales Promotion row.").format(pricing_rule),
+				exc=PromotionSetupError,
+			)
 
 		if for_update:
 			# parent first, then the row: one lock order for every writer
@@ -77,6 +82,8 @@ class PromotionRow:
 			.where(
 				(invoice.docstatus == 1)
 				& (invoice.is_return == 0)
+				& (invoice_item.item_code == self.item_code)
+				& (invoice_item.uom == self.uom)
 				& (Coalesce(invoice_item.so_detail, "") == "")
 				& has_rule(invoice_item.pricing_rules)
 			)
@@ -86,7 +93,12 @@ class PromotionRow:
 			.join(order)
 			.on(order.name == order_item.parent)
 			.select(Sum(order_item.qty))
-			.where((order.docstatus == 1) & has_rule(order_item.pricing_rules))
+			.where(
+				(order.docstatus == 1)
+				& (order_item.item_code == self.item_code)
+				& (order_item.uom == self.uom)
+				& has_rule(order_item.pricing_rules)
+			)
 		)
 		returned = total(
 			frappe.qb.from_(invoice_item)
@@ -102,11 +114,32 @@ class PromotionRow:
 				& (invoice.is_return == 1)
 				& (original_invoice.docstatus == 1)
 				& (original_invoice.is_return == 0)
-				& (Coalesce(original.so_detail, "") == "")
+				& (original.item_code == self.item_code)
+				& (original.uom == self.uom)
 				& has_rule(original.pricing_rules)
 			)
 		)
 		return sold + ordered + returned
+
+	def get_live_rule(self) -> tuple[str, str]:
+		"""(promotion, rule) of the matching row in the last submitted promotion of the amended chain."""
+		promotion, rule = self.parent, self.pricing_rule
+		seen = {promotion}
+		while True:
+			amended = frappe.db.get_value(
+				"Sales Promotion", {"amended_from": promotion, "docstatus": 1}, "name"
+			)
+			if not amended or amended in seen:
+				return promotion, rule
+			seen.add(amended)
+			live_rule = frappe.db.get_value(
+				"Sales Promotion Item",
+				{"parent": amended, "item_code": self.item_code, "uom": self.uom},
+				"pricing_rule",
+			)
+			if not live_rule:
+				return promotion, rule
+			promotion, rule = amended, live_rule
 
 	def refresh(self) -> None:
 		self.qty_sold = self.get_sold_qty()
