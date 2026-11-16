@@ -4,7 +4,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import add_days, cint, flt, today
+from frappe.utils import add_days, cint, flt, getdate, today
 
 from sabaa.sabaa.promotion import (
 	STATUS_ACTIVE,
@@ -43,7 +43,7 @@ class SalesPromotion(Document):
 			return STATUS_CANCELLED
 		if self.docstatus == 0:
 			return STATUS_DRAFT
-		if self.valid_upto and self.valid_upto < today():
+		if self.valid_upto and getdate(self.valid_upto) < getdate(today()):
 			return STATUS_EXPIRED
 		if all(flt(row.qty_sold) >= flt(row.qty_limit) for row in self.items):
 			return STATUS_QTY_REACHED

@@ -9,6 +9,7 @@ from sabaa.sabaa.promotion import (
 	STATUS_CANCELLED,
 	STATUS_DRAFT,
 	STATUS_EXPIRED,
+	STATUS_QTY_REACHED,
 	STATUSES,
 	PromotionSetupError,
 )
@@ -103,3 +104,45 @@ class TestSalesPromotionSetup(FrappeTestCase):
 		)
 		with self.assertRaises(PromotionSetupError):
 			promo.save()
+
+
+class TestSalesPromotionGetStatus(FrappeTestCase):
+	def setUp(self):
+		frappe.db.savepoint("test_sales_promotion_get_status")
+		self.addCleanup(lambda: frappe.db.rollback(save_point="test_sales_promotion_get_status"))
+		self.item = make_test_item()
+
+	def make_promo(self, **kwargs):
+		return make_sales_promotion([{"item_code": self.item, "qty_limit": 10}], **kwargs)
+
+	def sell_all(self, promo):
+		frappe.db.set_value("Sales Promotion Item", promo.items[0].name, "qty_sold", 10)
+		promo.reload()
+
+	def test_draft(self):
+		self.assertEqual(self.make_promo(submit=False).get_status(), STATUS_DRAFT)
+
+	def test_cancelled(self):
+		promo = self.make_promo()
+		promo.cancel()
+		self.assertEqual(promo.get_status(), STATUS_CANCELLED)
+
+	def test_active(self):
+		promo = self.make_promo()
+		promo.reload()
+		self.assertEqual(promo.get_status(), STATUS_ACTIVE)
+
+	def test_quantity_reached(self):
+		promo = self.make_promo()
+		self.sell_all(promo)
+		self.assertEqual(promo.get_status(), STATUS_QTY_REACHED)
+
+	def test_expired_from_loaded_document(self):
+		promo = self.make_promo(valid_from="2020-01-01")
+		promo.reload()
+		self.assertEqual(promo.get_status(), STATUS_EXPIRED)
+
+	def test_expired_wins_over_quantity_reached(self):
+		promo = self.make_promo(valid_from="2020-01-01")
+		self.sell_all(promo)
+		self.assertEqual(promo.get_status(), STATUS_EXPIRED)
