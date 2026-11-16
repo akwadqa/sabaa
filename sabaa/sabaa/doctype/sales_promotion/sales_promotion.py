@@ -4,7 +4,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import add_days, cint, flt, getdate, today
+from frappe.utils import add_days, cint, flt, getdate, now_datetime, today
 
 from sabaa.sabaa.promotion import (
 	STATUS_ACTIVE,
@@ -14,6 +14,7 @@ from sabaa.sabaa.promotion import (
 	STATUS_QTY_REACHED,
 	PromotionSetupError,
 )
+from sabaa.sabaa.promotion.rules import PromotionRules
 
 SYSTEM_ROW_FIELDS = ("qty_sold", "is_limit_reached", "pricing_rule")
 
@@ -29,8 +30,29 @@ class SalesPromotion(Document):
 	def before_submit(self):
 		self.status = STATUS_ACTIVE
 
+	def on_submit(self):
+		PromotionRules(self).create()
+
+	def on_update_after_submit(self):
+		self.refresh_status()
+
 	def on_cancel(self):
-		self.db_set("status", STATUS_CANCELLED)
+		self.refresh_status()
+
+	def refresh_status(self) -> None:
+		"""Apply the status rules to rows, status and rules. Every status change goes through here."""
+		for row in self.items:
+			row.db_set("is_limit_reached", int(flt(row.qty_sold) >= flt(row.qty_limit)))
+
+		status = self.get_status()
+		self.db_set("status", status)
+
+		if status == STATUS_ACTIVE:
+			self.db_set("ended_on", None)
+		elif status in (STATUS_EXPIRED, STATUS_QTY_REACHED) and not self.ended_on:
+			self.db_set("ended_on", now_datetime())
+
+		PromotionRules(self).sync()
 
 	def run_setup_checks(self):
 		self.keep_system_fields()

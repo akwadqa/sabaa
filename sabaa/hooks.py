@@ -164,6 +164,7 @@ after_migrate = ["sabaa.sabaa.custom_html_block.sync_custom_html_blocks"]
 # }
 
 doc_events = {
+	"Pricing Rule": {"validate": "sabaa.sabaa.promotion.rules.prevent_manual_edit"},
 	"Purchase Order": {
 		"validate": [
 			"sabaa.override.purchase_order_gross_weight.calculate_total_gross_weight",
