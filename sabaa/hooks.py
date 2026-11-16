@@ -203,23 +203,11 @@ doc_events = {
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"sabaa.tasks.all"
-# 	],
-# 	"daily": [
-# 		"sabaa.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"sabaa.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"sabaa.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"sabaa.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+	"daily": [
+		"sabaa.sabaa.promotion.expiry.end_expired_promotions",
+	],
+}
 
 # Testing
 # -------
