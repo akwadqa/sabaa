@@ -23,8 +23,14 @@ SYSTEM_ROW_FIELDS = ("qty_sold", "is_limit_reached", "pricing_rule")
 @frappe.validate_and_sanitize_search_inputs
 def get_item_uoms(doctype, txt, searchfield, start, page_len, filters):
 	"""Link query: the stock UOM and the UOM Conversion Detail rows of the item."""
-	item_code = (filters or {}).get("item_code")
-	if not item_code or not frappe.has_permission("Item", doc=item_code):
+	if isinstance(filters, str):
+		try:
+			filters = frappe.parse_json(filters)
+		except ValueError:
+			return []
+
+	item_code = filters.get("item_code") if isinstance(filters, dict) else None
+	if not item_code or not isinstance(item_code, str) or not frappe.has_permission("Item", doc=item_code):
 		return []
 
 	uoms = frappe.get_all(

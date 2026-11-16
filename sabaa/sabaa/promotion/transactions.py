@@ -181,6 +181,8 @@ def keep_ordered_promotion_price(doc, method=None) -> None:
 			filters={"name": ("in", [row.so_detail for row in rows])},
 			fields=[
 				"name",
+				"item_code",
+				"uom",
 				"pricing_rules",
 				"price_list_rate",
 				"rate",
@@ -208,13 +210,21 @@ def keep_ordered_promotion_price(doc, method=None) -> None:
 	)
 
 	for row in rows:
-		ordered_rules = [rule for rule in applied.get(row.so_detail, []) if rule in promotion_rules]
-		if not ordered_rules or set(ordered_rules) <= set(get_applied_pricing_rules(row.get("pricing_rules"))):
+		order_row = order_rows.get(row.so_detail)
+		if not order_row or (row.item_code, row.uom) != (order_row.item_code, order_row.uom):
 			continue
 
-		order_row = order_rows[row.so_detail]
-		for field in ("pricing_rules", "price_list_rate", "rate", "discount_percentage", "discount_amount"):
+		ordered_rules = [rule for rule in applied[row.so_detail] if rule in promotion_rules]
+		current_rules = get_applied_pricing_rules(row.get("pricing_rules"))
+		if not ordered_rules or set(ordered_rules) <= set(current_rules):
+			continue
+
+		for field in ("price_list_rate", "rate", "discount_percentage", "discount_amount"):
 			row.set(field, order_row[field])
+
+		# plain Pricing Rules stay with ERPNext: only the ordered promotion rules are added
+		added = [rule for rule in ordered_rules if rule not in current_rules]
+		row.pricing_rules = frappe.as_json(current_rules + added)
 
 		if doc.meta.has_field("pricing_rules"):
 			add_pricing_rule_details(doc, row, ordered_rules)

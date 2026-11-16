@@ -11,6 +11,7 @@ from sabaa.sabaa.promotion.tests.factories import (
 	make_test_item,
 	set_item_price,
 )
+from sabaa.sabaa.promotion.transactions import keep_ordered_promotion_price
 
 
 class TestOrderedPromotionPrice(FrappeTestCase):
@@ -84,3 +85,53 @@ class TestOrderedPromotionPrice(FrappeTestCase):
 		invoice = frappe.get_doc(make_sales_invoice(order.name))
 		invoice.insert()
 		self.assertNotIn(plain.name, invoice.items[0].pricing_rules or "")
+
+	def test_changed_uom_is_not_restored(self):
+		item = make_test_item(uoms=[{"uom": "Ctn", "conversion_factor": 24}])
+		set_item_price(item, 10)
+		set_item_price(item, 200, uom="Ctn")
+		promo = make_sales_promotion([{"item_code": item, "discount_percentage": 10}])
+		order = make_sales_order(item, 5)
+		promo.reload()
+		promo.cancel()
+		invoice = frappe.get_doc(make_sales_invoice(order.name))
+		invoice.insert()
+		self.assertEqual(invoice.items[0].rate, 9)
+
+		# ERPNext refuses to save this change later (validate_with_previous_doc), so call the hook alone
+		row = invoice.items[0]
+		row.update({"uom": "Ctn", "conversion_factor": 24, "pricing_rules": "", "rate": 200})
+		row.price_list_rate = 200
+		keep_ordered_promotion_price(invoice)
+		self.assertFalse(row.pricing_rules)
+		self.assertEqual(row.rate, 200)
+
+	def test_plain_rule_of_the_order_row_is_not_restored(self):
+		order = make_sales_order(self.item, 5)
+		plain = frappe.get_doc(
+			{
+				"doctype": "Pricing Rule",
+				"title": "Plain",
+				"apply_on": "Item Code",
+				"items": [{"item_code": self.item}],
+				"selling": 1,
+				"company": COMPANY,
+				"rate_or_discount": "Discount Percentage",
+				"discount_percentage": 5,
+				"disable": 1,
+			}
+		).insert()
+		promotion_rule = self.promo.items[0].pricing_rule
+		frappe.db.set_value(
+			"Sales Order Item",
+			order.items[0].name,
+			"pricing_rules",
+			frappe.as_json([promotion_rule, plain.name]),
+		)
+		self.promo.reload()
+		self.promo.cancel()
+		invoice = frappe.get_doc(make_sales_invoice(order.name))
+		invoice.insert()
+		rules = invoice.items[0].pricing_rules or ""
+		self.assertIn(promotion_rule, rules)
+		self.assertNotIn(plain.name, rules)

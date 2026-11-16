@@ -219,3 +219,8 @@ class TestItemUomQuery(FrappeTestCase):
 		item = make_test_item(uoms=[{"uom": "Box", "conversion_factor": 12}])
 		self.assertEqual(get_item_uoms("UOM", "", "name", 0, 20, {"item_code": item}), [["Pcs"], ["Box"]])
 		self.assertEqual(get_item_uoms("UOM", "", "name", 0, 20, {}), [])
+
+	def test_malformed_arguments_return_nothing(self):
+		self.assertEqual(get_item_uoms("UOM", "", "name", 0, 20, {"item_code": ["a"]}), [])
+		self.assertEqual(get_item_uoms("UOM", "", "name", 0, 20, "not json"), [])
+		self.assertEqual(get_item_uoms("UOM", "", "name", 0, 20, ["item_code"]), [])
