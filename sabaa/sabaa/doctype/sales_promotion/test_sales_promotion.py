@@ -14,7 +14,7 @@ from sabaa.sabaa.promotion import (
 	STATUSES,
 	PromotionSetupError,
 )
-from sabaa.sabaa.doctype.sales_promotion.sales_promotion import refresh_promotion
+from sabaa.sabaa.doctype.sales_promotion.sales_promotion import get_item_uoms, refresh_promotion
 from sabaa.sabaa.promotion.tests.factories import make_sales_promotion, make_test_item
 
 
@@ -212,3 +212,10 @@ class TestSalesPromotionGetStatus(FrappeTestCase):
 		promo = self.make_promo(valid_from="2020-01-01")
 		self.sell_all(promo)
 		self.assertEqual(promo.get_status(), STATUS_EXPIRED)
+
+
+class TestItemUomQuery(FrappeTestCase):
+	def test_lists_only_the_uoms_of_the_item(self):
+		item = make_test_item(uoms=[{"uom": "Box", "conversion_factor": 12}])
+		self.assertEqual(get_item_uoms("UOM", "", "name", 0, 20, {"item_code": item}), [["Pcs"], ["Box"]])
+		self.assertEqual(get_item_uoms("UOM", "", "name", 0, 20, {}), [])

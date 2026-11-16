@@ -1,6 +1,7 @@
 import frappe
 from frappe import _
 from frappe.query_builder import DocType
+from frappe.query_builder.custom import ConstantColumn
 from frappe.query_builder.functions import Coalesce, Sum
 from frappe.utils import flt
 
@@ -63,6 +64,27 @@ class PromotionRow:
 		return [rule for rule in rules if rule]
 
 	def get_sold_qty(self) -> float:
+		queries = self._get_queries()
+		return sum(flt(query.select(Sum(item.qty)).run()[0][0]) for _doctype, query, _header, item in queries)
+
+	def get_counted_rows(self) -> list[dict]:
+		"""The document rows that get_sold_qty adds up, built from the same filters."""
+		rows = []
+		for doctype, query, header, item in self._get_queries():
+			date = header.transaction_date if doctype == "Sales Order" else header.posting_date
+			rows += query.select(
+				ConstantColumn(doctype).as_("document_type"),
+				header.name.as_("document"),
+				date.as_("date"),
+				header.customer,
+				item.item_code,
+				item.uom,
+				item.qty,
+			).run(as_dict=True)
+		return sorted(rows, key=lambda row: (row.date, row.document))
+
+	def _get_queries(self) -> list[tuple]:
+		"""(document type, query without select, header table, item table) for sales, orders and returns."""
 		rules = self.get_rule_names()
 		invoice, invoice_item = DocType("Sales Invoice"), DocType("Sales Invoice Item")
 		order, order_item = DocType("Sales Order"), DocType("Sales Order Item")
@@ -75,14 +97,10 @@ class PromotionRow:
 				condition = condition | field.like(f'%"{rule}"%')
 			return condition
 
-		def total(query):
-			return flt(query.run()[0][0])
-
-		sold = total(
+		sold = (
 			frappe.qb.from_(invoice_item)
 			.join(invoice)
 			.on(invoice.name == invoice_item.parent)
-			.select(Sum(invoice_item.qty))
 			.where(
 				(invoice.docstatus == 1)
 				& (invoice.is_return == 0)
@@ -92,11 +110,10 @@ class PromotionRow:
 				& has_rule(invoice_item.pricing_rules)
 			)
 		)
-		ordered = total(
+		ordered = (
 			frappe.qb.from_(order_item)
 			.join(order)
 			.on(order.name == order_item.parent)
-			.select(Sum(order_item.qty))
 			.where(
 				(order.docstatus == 1)
 				& (order_item.item_code == self.item_code)
@@ -104,7 +121,7 @@ class PromotionRow:
 				& has_rule(order_item.pricing_rules)
 			)
 		)
-		returned = total(
+		returned = (
 			frappe.qb.from_(invoice_item)
 			.join(invoice)
 			.on(invoice.name == invoice_item.parent)
@@ -112,7 +129,6 @@ class PromotionRow:
 			.on(original.name == invoice_item.sales_invoice_item)
 			.join(original_invoice)
 			.on(original_invoice.name == original.parent)
-			.select(Sum(invoice_item.qty))
 			.where(
 				(invoice.docstatus == 1)
 				& (invoice.is_return == 1)
@@ -125,7 +141,11 @@ class PromotionRow:
 				& has_rule(original.pricing_rules)
 			)
 		)
-		return sold + ordered + returned
+		return [
+			("Sales Invoice", sold, invoice, invoice_item),
+			("Sales Order", ordered, order, order_item),
+			("Sales Invoice", returned, invoice, invoice_item),
+		]
 
 	def get_live_rule(self) -> tuple[str, str]:
 		"""(promotion, rule) of the matching row in the last submitted promotion of the amended chain.

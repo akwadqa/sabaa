@@ -19,6 +19,25 @@ from sabaa.sabaa.promotion.rules import PromotionRules
 SYSTEM_ROW_FIELDS = ("qty_sold", "is_limit_reached", "pricing_rule")
 
 
+@frappe.whitelist()
+@frappe.validate_and_sanitize_search_inputs
+def get_item_uoms(doctype, txt, searchfield, start, page_len, filters):
+	"""Link query: the stock UOM and the UOM Conversion Detail rows of the item."""
+	item_code = (filters or {}).get("item_code")
+	if not item_code or not frappe.has_permission("Item", doc=item_code):
+		return []
+
+	uoms = frappe.get_all(
+		"UOM Conversion Detail",
+		filters={"parent": item_code, "parenttype": "Item", "uom": ("like", f"%{txt}%")},
+		pluck="uom",
+		order_by="idx",
+		limit_start=start,
+		limit_page_length=page_len,
+	)
+	return [[uom] for uom in uoms]
+
+
 def refresh_promotion(name: str) -> None:
 	"""Refresh the status and Pricing Rules of a Sales Promotion from current database values.
 
