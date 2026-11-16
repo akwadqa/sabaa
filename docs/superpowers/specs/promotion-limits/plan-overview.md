@@ -65,5 +65,5 @@
 | 1 | `phase-1-doctypes-and-rules.md` | 1, 2, 3 | DocTypes, setup validation, owned Pricing Rules |
 | 2 | `phase-2-count-and-block.md` | 4, 5 | Count per row (with linked returns), block at the limit, status rules |
 | 3 | `phase-3-expiry-extension-and-guards.md` | 6, 7 | Daily expiry, extension, guard for ended rows on drafts |
-| 4 | `phase-4-reporting-and-flags.md` | 8, 9 | Under-price flag skip, Promotion Usage report |
-| 5 | `phase-5-validation-and-handover.md` | 10 | Staging checks for ERP and Mobile, user guide |
+| 4 | `phase-4-reporting-and-flags.md` | 8, 9, 10 | Under-price flag skip, Promotion Usage report, ordered price kept on documents made from a Sales Order |
+| 5 | `phase-5-validation-and-handover.md` | 11 | Staging checks for ERP and Mobile, user guide |

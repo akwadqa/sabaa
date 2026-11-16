@@ -123,6 +123,96 @@ git add sabaa/sabaa/report/promotion_usage sabaa/sabaa/promotion sabaa/sabaa/doc
 git commit -m "feat(promotion): add Promotion Usage report and form helpers"
 ```
 
-- [ ] **Step 7: Phase gate**
 
-Run `frappe-code-review` on the phase diff. Update the progress file.
+### Task 10: Keep the ordered promotion price on documents made from a Sales Order
+
+Read `design.md` 6.7a first (user decision Q15).
+
+**Files:**
+- Modify: `sabaa/sabaa/promotion/transactions.py`
+- Create: `sabaa/sabaa/promotion/tests/test_ordered_price.py`
+- Modify: `sabaa/hooks.py` (`before_validate` for Sales Invoice, after the guard and before excise; `before_validate` for Delivery Note, keeping its existing hooks)
+
+**Interfaces:**
+- Consumes: factories (`make_test_item`, `set_item_price`, `make_sales_promotion`, `make_sales_order`), ERPNext `make_sales_invoice` and `make_delivery_note` from `erpnext.selling.doctype.sales_order.sales_order`, and `make_sales_invoice` from `erpnext.stock.doctype.delivery_note.delivery_note` (sabaa overrides that path; use the whitelisted method the desk calls).
+- Produces: `keep_ordered_promotion_price(doc, method=None) -> None` in `transactions.py`.
+
+- [ ] **Step 1: Write the failing tests**
+
+```python
+class TestOrderedPromotionPrice(FrappeTestCase):
+	def setUp(self):
+		frappe.db.savepoint("test_ordered_price")
+		self.addCleanup(lambda: frappe.db.rollback(save_point="test_ordered_price"))
+		self.item = make_test_item()
+		set_item_price(self.item, 10)
+		self.promo = make_sales_promotion([{"item_code": self.item, "discount_percentage": 10}])
+
+	def test_invoice_made_after_end_keeps_ordered_price(self):
+		order = make_sales_order(self.item, 5)
+		self.promo.reload()
+		self.promo.cancel()
+		invoice = frappe.get_doc(make_sales_invoice(order.name))
+		invoice.insert()
+		invoice.submit()
+		row = invoice.items[0]
+		self.assertEqual(row.rate, 9)
+		self.assertIn(self.promo.items[0].pricing_rule, row.pricing_rules)
+		self.assertEqual(frappe.db.get_value("Sales Promotion Item", self.promo.items[0].name, "qty_sold"), 5)
+
+	def test_delivery_note_and_its_invoice_keep_ordered_price(self):
+		order = make_sales_order(self.item, 5)
+		self.promo.reload()
+		self.promo.cancel()
+		note = frappe.get_doc(make_delivery_note(order.name))
+		note.insert()
+		self.assertEqual(note.items[0].rate, 9)
+
+	def test_user_edit_after_restore_is_kept(self):
+		order = make_sales_order(self.item, 5)
+		self.promo.reload()
+		self.promo.cancel()
+		invoice = frappe.get_doc(make_sales_invoice(order.name))
+		invoice.insert()
+		invoice.items[0].rate = 9.5
+		invoice.save()
+		self.assertEqual(invoice.items[0].rate, 9.5)
+
+	def test_plain_rule_is_left_to_erpnext(self):
+		other = make_test_item()
+		set_item_price(other, 10)
+		plain = frappe.get_doc({"doctype": "Pricing Rule", "title": "Plain", "apply_on": "Item Code",
+			"items": [{"item_code": other}], "selling": 1, "company": "Saba Trading Group",
+			"rate_or_discount": "Discount Percentage", "discount_percentage": 10}).insert()
+		order = make_sales_order(other, 5)
+		frappe.db.set_value("Pricing Rule", plain.name, "disable", 1)
+		invoice = frappe.get_doc(make_sales_invoice(order.name))
+		invoice.insert()
+		self.assertNotIn(plain.name, invoice.items[0].pricing_rules or "")
+```
+
+If the Delivery Note needs stock or a warehouse on this site, give the Sales Order a warehouse with stock (`make_stock_entry`) or set the factory's warehouse. Say what you did.
+
+- [ ] **Step 2: Run the tests to make sure they fail**
+
+Run: `bench --site sabaa.local run-tests --app sabaa --module sabaa.sabaa.promotion.tests.test_ordered_price`
+Expected: the first three tests FAIL (rate 10 after mapping).
+
+- [ ] **Step 3: Write `keep_ordered_promotion_price` and register it**
+
+Return at once for returns. Collect rows with `so_detail`. Read their Sales Order Items in one `frappe.get_all` (`pricing_rules`, `price_list_rate`, `rate`, `discount_percentage`, `discount_amount`), then the rules among them that have `sales_promotion` set in one more query. Restore as `design.md` 6.7a. Add a `Pricing Rule Detail` row (`pricing_rule`, `item_code`, `child_docname = row.name`, `rule_applied = 1`) when the document has that table.
+
+- [ ] **Step 4: Run the tests to make sure they pass**
+
+Run: the command from Step 2, then `test_guard`, `test_block`, `test_counter`. Expected: PASS.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add sabaa/sabaa/promotion sabaa/hooks.py
+git commit -m "feat(promotion): keep the ordered promotion price on documents made from a sales order"
+```
+
+### Phase gate
+
+After Task 10, run `frappe-code-review` on the phase diff and update the progress file.

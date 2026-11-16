@@ -2,7 +2,7 @@
 
 Read `plan-overview.md` and `test-plan.md` (section "Manual checks") first.
 
-### Task 10: Full test run, staging checks and user guide
+### Task 11: Full test run, staging checks and user guide
 
 **Files:**
 - Create: `docs/promotion-limits-user-guide.md`

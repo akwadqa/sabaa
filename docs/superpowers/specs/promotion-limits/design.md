@@ -77,6 +77,7 @@ Code:
 | Q11 | Approach | B: a new Sales Promotion DocType that owns its Pricing Rules. |
 | Q12 | Overlapping promotions | Allowed. ERPNext priority picks the rule. |
 | Q13 | A draft holds an ended row | On save or submit, the row goes back to the normal price, and the user sees a message. |
+| Q15 | Invoice made from a Sales Order after the promotion ended | Keeps the ordered promotion price (user decision, 16 Nov 2026). Delivery Notes made from the Sales Order keep it too. |
 | Q14 | "Under price list rate" flag | Rows with a Sales Promotion rule do not set the flag. |
 
 ## 5. Approaches
@@ -205,6 +206,15 @@ Skip returns, and skip Sales Invoice rows made from a Sales Order (6.3 counted r
 4. Show one message that lists the changed rows: "Row {idx} ({item_code}): the promotion has ended for this row."
 
 The block (6.4) also refuses with the retry message when the locked row's promotion is no longer Active, which closes the window between the guard's unlocked read and the lock.
+
+### 6.7a Keep the ordered price (Sales Invoice and Delivery Note `before_validate`)
+
+When ERPNext maps a Sales Order to a Sales Invoice or Delivery Note after the promotion ended, it looks for rules again, finds the rule disabled or out of date, and re-prices the row at the normal price. For each row with `so_detail` whose Sales Order Item carries a Sales Promotion rule that the row no longer carries:
+
+1. Copy `pricing_rules`, `price_list_rate`, `rate`, `discount_percentage` and `discount_amount` from the Sales Order Item, and add the matching `Pricing Rule Detail` row.
+2. Do this only when the row lacks the Sales Order row's promotion rule, so a user's later edit to the price is kept.
+
+ERPNext's validate reuses rules that are already on a row without checking the end date, so the restored price stays. These rows do not count (6.3) and the guard (6.7) skips them. Plain Pricing Rules are left to ERPNext.
 
 ### 6.8 "Under price list rate" flag
 
