@@ -11,7 +11,7 @@ The Mobile App needs no API change (Q8). Phase 5 checks the Mobile flow on stagi
 - Create: `sabaa/sabaa/promotion/tests/test_price_flag.py`
 
 **Interfaces:**
-- Consumes: `get_promotion_rules`, `get_row_promotion_rules` (Task 4).
+- Consumes: nothing from Phase 2 except the rule that a promotion rule has `sales_promotion` set.
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -41,7 +41,7 @@ Expected: `test_promotion_row_does_not_set_flag` FAILS.
 
 - [ ] **Step 3: Change `validate_under_price_list_rate`**
 
-Get the document's promotion rules once with `get_promotion_rules(doc)`. Skip a row when `get_row_promotion_rules(row, set(rules))` is not empty. Change nothing else in this function. Its broad `try/except` with `log_error` is outside this task. Report it in the final message.
+Read the rules of all rows once (`get_applied_pricing_rules` on each row's `pricing_rules`), then find which of them have `sales_promotion` set with one `frappe.get_all("Pricing Rule", {"name": ["in", names], "sales_promotion": ["is", "set"]}, pluck="name")`. Skip a row when any of its rules is in that set. Do not use `get_promotion_rules(doc)` here: it returns live rules only and drops rows made from a Sales Order, which would miss rows that carry a pre-amendment rule (Phase 2 final fix note). Change nothing else in this function. Its broad `try/except` with `log_error` is outside this task. Report it in the final message.
 
 - [ ] **Step 4: Run the tests to make sure they pass**
 
