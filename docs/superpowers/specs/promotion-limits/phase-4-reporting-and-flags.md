@@ -1,17 +1,17 @@
-# Phase 4: Reporting and Flags
+# Phase 4: Reporting, Flags and Form
 
-Read `plan-overview.md` and `design.md` sections 6.7 and 6.8 first.
+Read `plan-overview.md` and `design.md` sections 6.8 and 6.9 first.
 
-The Mobile App needs no API change (Q8 = backend only). Phase 5 checks the Mobile flow on staging.
+The Mobile App needs no API change (Q8). Phase 5 checks the Mobile flow on staging.
 
-### Task 7: Skip promotion rows in the "under price list rate" flag
+### Task 8: Skip promotion rows in the "under price list rate" flag
 
 **Files:**
 - Modify: `sabaa/override/sales_invoice_under_price_list.py`
 - Create: `sabaa/sabaa/promotion/tests/test_price_flag.py`
 
 **Interfaces:**
-- Consumes: `get_promotion_rules` is per document. This task needs a per-row check, so add `get_row_promotion_rules(row, promotion_rules: set[str]) -> list[str]` to `transactions.py` and use it in both places.
+- Consumes: `get_promotion_rules`, `get_row_promotion_rules` (Task 4).
 
 - [ ] **Step 1: Write the failing tests**
 
@@ -24,7 +24,7 @@ class TestPromotionPriceFlag(FrappeTestCase):
 		set_item_price(self.item, 10)
 
 	def test_promotion_row_does_not_set_flag(self):
-		make_promotion(self.item, discount_percentage=10)
+		make_sales_promotion([{"item_code": self.item}])
 		self.assertEqual(make_invoice(self.item, 5, submit=False).under_price_list_rate_detected, 0)
 
 	def test_manual_discount_still_sets_flag(self):
@@ -32,10 +32,6 @@ class TestPromotionPriceFlag(FrappeTestCase):
 		invoice.items[0].rate = 8
 		invoice.save()
 		self.assertEqual(invoice.under_price_list_rate_detected, 1)
-
-	def test_plain_rule_still_sets_flag(self):
-		make_promotion(self.item, is_promotion=0, discount_percentage=10)
-		self.assertEqual(make_invoice(self.item, 5, submit=False).under_price_list_rate_detected, 1)
 ```
 
 - [ ] **Step 2: Run the tests to make sure they fail**
@@ -45,11 +41,11 @@ Expected: `test_promotion_row_does_not_set_flag` FAILS.
 
 - [ ] **Step 3: Change `validate_under_price_list_rate`**
 
-Get the document's promotion rules once with `get_promotion_rules(doc)`. Skip a row when `get_row_promotion_rules(row, rules)` is not empty. Change nothing else in this function. Report its broad `try/except` with `log_error` in the final message, because it is outside this task's scope.
+Get the document's promotion rules once with `get_promotion_rules(doc)`. Skip a row when `get_row_promotion_rules(row, set(rules))` is not empty. Change nothing else in this function. Its broad `try/except` with `log_error` is outside this task. Report it in the final message.
 
 - [ ] **Step 4: Run the tests to make sure they pass**
 
-Run: the command from Step 2. Expected: PASS (3 tests).
+Run: the command from Step 2. Expected: PASS (2 tests).
 
 - [ ] **Step 5: Commit**
 
@@ -58,17 +54,15 @@ git add sabaa/override/sales_invoice_under_price_list.py sabaa/sabaa/promotion
 git commit -m "feat(promotion): skip promotion rows in the under price list flag"
 ```
 
-### Task 8: Promotion Usage report
+### Task 9: Promotion Usage report and form polish
 
 **Files:**
-- Create: `sabaa/sabaa/report/promotion_usage/__init__.py`
-- Create: `sabaa/sabaa/report/promotion_usage/promotion_usage.json` (Script Report, module Sabaa, ref DocType Pricing Rule, roles Sales Manager and Sales User)
-- Create: `sabaa/sabaa/report/promotion_usage/promotion_usage.py`
-- Create: `sabaa/sabaa/report/promotion_usage/promotion_usage.js`
-- Create: `sabaa/sabaa/report/promotion_usage/test_promotion_usage.py`
+- Create: `sabaa/sabaa/report/promotion_usage/{__init__.py, promotion_usage.json, promotion_usage.py, promotion_usage.js, test_promotion_usage.py}`
+- Modify: `sabaa/sabaa/promotion/counter.py`
+- Modify: `sabaa/sabaa/doctype/sales_promotion/sales_promotion.js`, `sales_promotion_list.js`
 
 **Interfaces:**
-- Consumes: `Promotion` (Task 4). Add `Promotion.get_counted_rows(from_date=None, to_date=None) -> list[dict]` that uses the same filters as `get_sold_qty`, so the report and the counter cannot disagree.
+- Consumes: `PromotionRow` (Task 4). Add `PromotionRow.get_counted_rows() -> list[dict]` that uses the same filters as `get_sold_qty`, so the report and the counter cannot disagree.
 - Produces: `execute(filters) -> tuple[list, list, None, None, list]` (columns, data, message, chart, report summary).
 
 - [ ] **Step 1: Write the failing tests**
@@ -78,28 +72,22 @@ class TestPromotionUsage(FrappeTestCase):
 	def setUp(self):
 		frappe.db.savepoint("test_promotion_usage")
 		self.addCleanup(lambda: frappe.db.rollback(save_point="test_promotion_usage"))
-		self.item = make_test_item(uoms=[{"uom": "Ctn", "conversion_factor": 24}])
+		self.item = make_test_item()
 		set_item_price(self.item, 10)
-		self.rule = make_promotion(self.item, qty_limit=100)
+		self.promo = make_sales_promotion([{"item_code": self.item, "qty_limit": 100}])
 
-	def test_rows_match_counter(self):
-		make_invoice(self.item, 30)
-		make_invoice(self.item, 1, uom="Ctn")
-		columns, data, _, _, summary = execute({"promotion": self.rule.name})
-		self.assertEqual(sum(row["stock_qty"] for row in data), 54)
-		values = {s["label"]: s["value"] for s in summary}
-		self.assertEqual((values["Sold"], values["Remaining"]), (54, 46))
-
-	def test_cancelled_and_returns_are_excluded(self):
+	def test_rows_match_counter_including_returns(self):
 		invoice = make_invoice(self.item, 30)
-		invoice.cancel()
-		_, data, _, _, _ = execute({"promotion": self.rule.name})
-		self.assertEqual(data, [])
+		make_return(invoice, 5)
+		_, data, _, _, summary = execute({"sales_promotion": self.promo.name})
+		self.assertEqual(sum(row["qty"] for row in data), 25)
+		values = {s["label"]: s["value"] for s in summary}
+		self.assertEqual((values["Sold"], values["Quantity Limit"]), (25, 100))
 
-	def test_remaining_never_negative(self):
-		make_invoice(self.item, 105)
-		_, _, _, _, summary = execute({"promotion": self.rule.name})
-		self.assertEqual({s["label"]: s["value"] for s in summary}["Remaining"], 0)
+	def test_cancelled_documents_are_excluded(self):
+		make_invoice(self.item, 30).cancel()
+		_, data, _, _, _ = execute({"sales_promotion": self.promo.name})
+		self.assertEqual(data, [])
 
 	def test_promotion_filter_is_required(self):
 		with self.assertRaises(frappe.ValidationError):
@@ -111,23 +99,28 @@ class TestPromotionUsage(FrappeTestCase):
 Run: `bench --site sabaa.local run-tests --app sabaa --module sabaa.sabaa.report.promotion_usage.test_promotion_usage`
 Expected: FAIL. `ImportError`.
 
-- [ ] **Step 3: Write the report**
+- [ ] **Step 3: Write the report and the form scripts**
 
-Columns from `design.md` 6.8. Summary labels, exactly: `Quantity Limit`, `Sold`, `Remaining`, `Status`, `End Date`, `Ended On`. `Remaining = max(limit - sold, 0)`. In `promotion_usage.js`:
-- Set the `promotion` filter `reqd: 1` with `get_query` returning `{filters: {is_promotion: 1}}`.
-- Add a `formatter` that renders Link column values as `<a href="/app/{doctype-slug}/{name}" target="_blank" rel="noopener">`. This follows the Frappe below v16 rule for new reports.
+- Report columns and filters from `design.md` 6.9. Summary labels, exactly: `Quantity Limit`, `Sold`, `Status`, `End Date`, `Ended On`. The JSON lists `System Manager` only.
+- `promotion_usage.js`: mark `sales_promotion` `reqd: 1`. Add a `formatter` that renders Link values as `<a href="/app/{doctype-slug}/{name}" target="_blank" rel="noopener">` (Frappe below v16 rule for new reports).
+- `sales_promotion.js`: filter `uom` to the item's UOMs, and toggle `rate` and `discount_percentage` by `rate_or_discount`. On a submitted promotion, add a "Promotion Usage" button that opens the report with the filter set.
+- `sales_promotion_list.js`: status indicators (`Active` blue, `Ended - Quantity Reached` orange, `Ended - Expired` gray, `Draft` red, `Cancelled` gray).
 
 - [ ] **Step 4: Migrate and run the tests to make sure they pass**
 
-Run: `bench --site sabaa.local migrate`, then the command from Step 2. Expected: PASS (4 tests).
+Run: `bench --site sabaa.local migrate`, then the command from Step 2. Expected: PASS (3 tests).
 
-- [ ] **Step 5: Commit**
+- [ ] **Step 5: Check the form in the browser**
+
+Open `/app/sales-promotion/new` on sabaa.local. Create a promotion with one Rate row and one Discount row, submit it, and open the report from the button. Expected: the right price field shows per row, the UOM list has only the item's UOMs, the list shows the status color.
+
+- [ ] **Step 6: Commit**
 
 ```bash
-git add sabaa/sabaa/report/promotion_usage sabaa/sabaa/promotion
-git commit -m "feat(promotion): add Promotion Usage report"
+git add sabaa/sabaa/report/promotion_usage sabaa/sabaa/promotion sabaa/sabaa/doctype/sales_promotion
+git commit -m "feat(promotion): add Promotion Usage report and form helpers"
 ```
 
-- [ ] **Step 6: Phase gate**
+- [ ] **Step 7: Phase gate**
 
 Run `frappe-code-review` on the phase diff. Update the progress file.

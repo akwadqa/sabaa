@@ -2,7 +2,7 @@
 
 Read `plan-overview.md` and `test-plan.md` (section "Manual checks") first.
 
-### Task 9: Full test run, staging checks and user guide
+### Task 10: Full test run, staging checks and user guide
 
 **Files:**
 - Create: `docs/promotion-limits-user-guide.md`
@@ -13,7 +13,8 @@ Read `plan-overview.md` and `test-plan.md` (section "Manual checks") first.
 Run, from `/home/work/saba-bench`, one module at a time:
 
 ```bash
-for m in test_fields test_setup test_counter test_expiry test_guard test_price_flag; do
+bench --site sabaa.local run-tests --app sabaa --module sabaa.sabaa.doctype.sales_promotion.test_sales_promotion
+for m in test_rules test_counter test_block test_expiry test_guard test_price_flag; do
   bench --site sabaa.local run-tests --app sabaa --module sabaa.sabaa.promotion.tests.$m
 done
 bench --site sabaa.local run-tests --app sabaa --module sabaa.sabaa.report.promotion_usage.test_promotion_usage
@@ -32,15 +33,24 @@ Fix the findings that are in scope. List the rest in the PR description.
 
 - [ ] **Step 4: Deploy to staging**
 
-Follow the `akwad-staging-deploy` skill. The deploy needs `bench migrate` and `bench restart` on staging (patch, report, hooks, scheduler). The user runs these steps.
+Follow the `akwad-staging-deploy` skill. The deploy needs `bench migrate` and `bench restart` on staging (DocTypes, patch, report, hooks, scheduler). The user runs these steps. After the deploy, an administrator adds roles to Sales Promotion and Promotion Usage from the desk (Role Permission Manager).
 
-- [ ] **Step 5: Run the manual checks M1 to M7 from `test-plan.md` on staging**
+- [ ] **Step 5: Run the manual checks M1 to M8 from `test-plan.md` on staging**
 
 Record the result of each check, with document names, in the progress file. If a check fails, stop and use `superpowers:systematic-debugging`.
 
 - [ ] **Step 6: Write the user guide**
 
-Write `docs/promotion-limits-user-guide.md` with the `technical-writing` skill. Cover how to create a promotion, how it ends, how to extend it, the Promotion Usage report, and what salesmen see in the Mobile App. Use the 7 days / 100 units example.
+Write `docs/promotion-limits-user-guide.md` with the `technical-writing` skill. Cover:
+- how to create a promotion (rows per item and UOM, rate or discount, limit),
+- how a row and the promotion end,
+- how to extend the days or raise a limit,
+- what a salesman sees when a sale is over the remaining quantity,
+- how returns give quantity back,
+- the Promotion Usage report,
+- the roles that an administrator must add from the desk.
+
+Use the 7 days / 100 units example.
 
 - [ ] **Step 7: Commit, push and open a draft PR**
 

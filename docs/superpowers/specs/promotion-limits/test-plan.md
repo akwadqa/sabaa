@@ -6,55 +6,61 @@ This plan lists every check for the feature. The automated tests are written in 
 
 - From `/home/work/saba-bench`, one module at a time: `bench --site sabaa.local run-tests --app sabaa --module <module>`. A full `--app` run is not used.
 - Integration tests use `FrappeTestCase` with a savepoint per test. No test commits.
-- Test data: company `Saba Trading Group`, price list `Standard Selling (Ministry)`, new test items from `make_test_item()`.
+- Test data: company `Saba Trading Group`, price list `Standard Selling (Ministry)`, new test items from `make_test_item()` with Pcs and Ctn (24).
 
 ## 2. Requirement coverage
 
 | Requirement | Tests |
 |---|---|
 | End after N days | `test_days_set_end_date`, `test_ends_promotion_after_last_day`, `test_keeps_promotion_on_last_day`, `test_draft_dated_after_end_date_uses_normal_price` |
-| End after N units sold | `test_submit_adds_qty`, `test_crossing_sale_keeps_promotion_and_ends_rule`, `test_next_sale_after_end_has_no_promotion`, `test_one_total_across_items` |
-| Whichever comes first | `test_skips_promotion_already_ended_by_quantity`, manual M2 and M3 |
-| Inactive automatically | `test_crossing_sale_keeps_promotion_and_ends_rule` (`disable = 1`), `test_ends_promotion_after_last_day` |
-| ERP and Mobile | Automated tests use the same server path as the Mobile endpoint (`set_missing_values`, `insert`, `submit`). Manual M4 and M5 check the real Mobile App. |
-| Not per salesman | `test_one_total_across_items`. Manual M6 uses two salesmen. |
+| End after N units sold, per item and UOM | `test_submit_counts_on_matching_uom_row_only`, `test_row_reaching_limit_disables_its_rule_only`, `test_all_rows_reached_ends_promotion`, `test_next_sale_after_row_end_has_normal_price` |
+| Whichever comes first | `test_expired_wins_over_quantity_reached`, manual M2 and M3 |
+| Inactive automatically | `test_row_reaching_limit_disables_its_rule_only`, `test_ends_promotion_after_last_day` |
+| Block the crossing sale | `test_sale_over_remaining_is_refused_with_remaining_in_message`, `test_sale_equal_to_remaining_is_allowed`, `test_rows_of_same_rule_in_one_document_are_summed`, `test_sales_order_is_blocked_too` |
+| Returns and cancels give quantity back and reopen | `test_cancel_subtracts`, `test_linked_return_lowers_count`, `test_linked_return_reopens_promotion`, `test_standalone_return_is_ignored` |
+| Extension | `test_raising_days_moves_rule_end_date`, `test_raising_days_reactivates_expired_promotion`, `test_raising_limit_reactivates_quantity_ended_promotion` |
+| Price as rate or discount | `test_submit_creates_one_rule_per_row`, `test_rate_row_needs_rate` |
+| ERP and Mobile | Automated tests use the same server path as the Mobile endpoint (`set_missing_values`, `insert`, `submit`). Manual M4 to M6 check the real Mobile App. |
+| Not per salesman | Counts are per promotion row. Manual M6 uses two salesmen. |
 
 ## 3. Automated tests per module
 
 | Module | Count | Covers |
 |---|---|---|
-| `sabaa.sabaa.promotion.tests.test_fields` | 3 | Fields, types, status options, read-only system fields |
-| `sabaa.sabaa.promotion.tests.test_setup` | 11 | Days to end date, rule type checks, limit below sold, status cannot be set by hand, reactivation |
-| `sabaa.sabaa.promotion.tests.test_counter` | 14 | Submit, cancel, stock UOM, crossing sale, SO count, SO to SI once, returns, drafts, recalculation, multi-item total, plain rule, notification |
-| `sabaa.sabaa.promotion.tests.test_expiry` | 5 | Daily end, last day kept, quantity-ended skipped, plain rule skipped, hook registered |
-| `sabaa.sabaa.promotion.tests.test_guard` | 6 | Draft after end, draft dated after end, SO draft, message, active untouched, plain rule untouched |
-| `sabaa.sabaa.promotion.tests.test_price_flag` | 3 | Promotion row skipped, manual discount flagged, plain rule flagged |
-| `sabaa.sabaa.report.promotion_usage.test_promotion_usage` | 4 | Rows match counter, cancels excluded, remaining not negative, filter required |
+| `sabaa.sabaa.doctype.sales_promotion.test_sales_promotion` | 13 | Schema, System Manager only, days to end date, status on submit and cancel, unique item and UOM, UOM on item, rate rules, limit below sold, protected status and sold |
+| `sabaa.sabaa.promotion.tests.test_rules` | 5 | One rule per row, cancel disables, extension moves end date, owned rule edit refused, plain rule editable |
+| `sabaa.sabaa.promotion.tests.test_counter` | 13 | Count per UOM row, cancel, row end, promotion end, SO count, SO to SI once, linked and standalone returns, reopen, drafts, recalculation, plain rule |
+| `sabaa.sabaa.promotion.tests.test_block` | 6 | Over remaining refused, equal allowed, rows summed, SO blocked, returns never blocked, locked read |
+| `sabaa.sabaa.promotion.tests.test_expiry` | 6 | Daily end, last day kept, reopen by days, reopen by limit, expired wins, hook registered |
+| `sabaa.sabaa.promotion.tests.test_guard` | 6 | Draft after row end, draft dated after end, SO draft, message, active untouched, plain rule untouched |
+| `sabaa.sabaa.promotion.tests.test_price_flag` | 2 | Promotion row skipped, manual discount flagged |
+| `sabaa.sabaa.report.promotion_usage.test_promotion_usage` | 3 | Rows match counter with returns, cancels excluded, filter required |
 
 ## 4. Edge cases and where they are pinned
 
 | Case | Expected | Pinned by |
 |---|---|---|
-| Two submits at the same moment at 98 of 100 | Total equals the sum of submitted rows | Row lock + `test_counter_recalculates_from_rows_not_delta`. Manual M6. |
-| Sold in Ctn, 1 Ctn = 24 Pcs | Counted as 24 per Ctn | `test_count_uses_stock_qty` |
+| Two sales at the same moment at 98 of 100, 2 each | One succeeds, one is refused | Row lock in `before_submit` (`test_block_uses_locked_count`). Manual M6. |
+| Same item in Pcs and Ctn rows | Each UOM counts on its own row | `test_submit_counts_on_matching_uom_row_only` |
 | Pre-Order SO invoiced later | Counted once | `test_invoice_from_sales_order_is_not_counted_again` |
-| Cancel after the promotion ended | Total goes down, status stays ended | `test_cancel_after_end_keeps_promotion_ended` |
-| Credit note for promotion goods | Not counted, total unchanged | `test_return_does_not_count` |
-| Draft held over the end | Normal price on save or submit | `test_draft_submitted_after_end_uses_normal_price` |
+| Linked return after the end, days left | Row and promotion Active again | `test_linked_return_reopens_promotion` |
+| Return with no link to a promoted row | No change | `test_standalone_return_is_ignored` |
+| Draft held over the end | Normal price on save or submit | `test_draft_submitted_after_row_end_uses_normal_price` |
 | Limit lowered below sold | Save refused | `test_limit_cannot_go_below_sold` |
-| Ended promotion enabled again with no change | Save refused | `test_ended_promotion_cannot_be_enabled_while_condition_holds` |
-| Existing Pricing Rule without a promotion | No change in behavior | `test_rule_without_promotion_is_ignored`, `test_plain_rule_untouched`, `test_skips_plain_rule` |
+| User edits an owned Pricing Rule | Save refused | `test_manual_edit_of_owned_rule_is_refused` |
+| Existing Pricing Rule without a promotion | No change in behavior | `test_plain_rule_is_ignored`, `test_plain_rule_untouched`, `test_plain_rule_can_still_be_edited` |
 
 ## 5. Manual checks (staging, Phase 5)
 
-Use one test item with a price in the Mobile App's default price list. Record document names in the progress file.
+Use one test item with Pcs and Ctn prices in the Mobile App's default price list. Record document names in the progress file.
 
 | ID | Steps | Expected |
 |---|---|---|
-| M1 | Create a promotion: 10% off, 2 days, limit 10 Pcs. | End date is start + 1 day. Status Active. Section "Promotion Limits" is clear on the form. |
-| M2 | Desk: submit invoices for 4, then 7 Pcs. | Sold 4, then 11. Status "Ended - Quantity Reached". Rule disabled. Sales Manager gets a notification. |
-| M3 | New promotion, 1 day, limit 1000. Run `bench --site <site> execute sabaa.sabaa.promotion.expiry.end_expired_promotions` the next day. | Status "Ended - Expired". Rule disabled. |
-| M4 | Mobile App, Van Sales user: open the catalogue for the promoted item. | Price shows 10% off. |
-| M5 | Mobile App, Van Sales user: sell 3 Pcs. Then Pre-Order user: order 2 Pcs. | Invoice and order rows carry the promotion at 10% off. Sold goes up by 5. |
-| M6 | Two salesmen sell the last units at about the same time from the Mobile App. | Both sales succeed. Sold equals the sum in the Promotion Usage report. Status ends. |
-| M7 | Desk: save a draft invoice while the promotion is active. End the promotion. Submit the draft. | Row uses the normal price. A message names the row. |
+| M1 | Create a promotion, 2 days: row 1 item Pcs, rate 8, limit 10. Row 2 item Ctn, 10% off, limit 2. Submit. | End date is start + 1 day. Status Active. Two Pricing Rules exist, each linked to the promotion. |
+| M2 | Desk: invoice 10 Pcs, then 2 Ctn. | Row 1 ends after the first invoice, row 2 after the second. Status "Ended - Quantity Reached". |
+| M3 | New promotion, 1 day. Run `bench --site <site> execute sabaa.sabaa.promotion.expiry.end_expired_promotions` the next day. Then raise the days to 5. | Status "Ended - Expired", then Active again with a new end date. |
+| M4 | Mobile App, Van Sales user: open the catalogue for the promoted item. | Pcs shows rate 8. Ctn shows 10% off. |
+| M5 | Mobile App, Van Sales user: sell 3 Pcs. Pre-Order user: order 2 Pcs. Then try to sell 6 Pcs. | The first two pass at the promotion price. The third fails with "Only 5 Pcs ... are left". |
+| M6 | Two salesmen sell the last 2 Pcs, 2 each, at about the same time from the Mobile App. | One sale passes, one fails with the remaining-quantity message. |
+| M7 | Desk: make a credit note against the M2 Pcs invoice for 3 Pcs while days are left. | Row 1 sold goes from 10 to 7. Promotion Active again. |
+| M8 | Desk: save a draft invoice while row 1 is active. End row 1 with another invoice. Submit the draft. | The row uses the normal price. A message names the row. |
