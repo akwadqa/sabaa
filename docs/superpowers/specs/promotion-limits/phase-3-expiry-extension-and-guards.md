@@ -165,7 +165,7 @@ Expected: the first 4 tests FAIL. The rate stays 9.
 
 - [ ] **Step 3: Write `drop_ended_promotions` and register it**
 
-Do `design.md` 6.7 steps 1 to 3. Return at once for `doc.is_return`. Get the document date from `doc.get("posting_date") or doc.get("transaction_date")`. Read the rules' `disable` and `valid_upto` in one `frappe.get_all`. Write the new `pricing_rules` with `frappe.as_json(remaining)`, or `""` when none remain. Show one `frappe.msgprint` for the whole document. Register it as the first `before_validate` entry for `Sales Invoice` (before the excise hook) and as `before_validate` for `Sales Order`.
+Do `design.md` 6.7 steps 1 to 3. Return at once for `doc.is_return`. Skip rows that do not count under the shared predicate from Phase 2 (`row_counts` in `transactions.py`): a Sales Invoice row made from a Sales Order keeps the promotion price it was ordered at, even after the promotion ends (Phase 2 final review, I2). Add a test: SO submitted while active, promotion ends, invoice made from the SO keeps the promotion rate. Get the document date from `doc.get("posting_date") or doc.get("transaction_date")`. Read the rules' `disable` and `valid_upto` in one `frappe.get_all`. Write the new `pricing_rules` with `frappe.as_json(remaining)`, or `""` when none remain. Show one `frappe.msgprint` for the whole document. Register it as the first `before_validate` entry for `Sales Invoice` (before the excise hook) and as `before_validate` for `Sales Order`.
 
 - [ ] **Step 4: Run the tests to make sure they pass**
 

@@ -144,26 +144,29 @@ The promotion writes its rules with `ignore_permissions=True`, with a comment. T
 
 ### 6.3 Counting (Sales Invoice and Sales Order `on_submit` and `on_cancel`)
 
-1. Find the promotion rules that the document touches:
-   - Sales rows: the rules in each row's `pricing_rules` (`erpnext.accounts.doctype.pricing_rule.utils.get_applied_pricing_rules`) that have `sales_promotion` set.
-   - Return rows (`is_return = 1`): the rules in the `pricing_rules` of the original row named in `sales_invoice_item`.
-2. For each rule, in name order:
-   1. Lock the parent Sales Promotion first, then read the row: `frappe.db.get_value("Sales Promotion", parent, "name", for_update=True)`, then the Sales Promotion Item row with `for_update=True`. One lock order (parent, then rows) for every writer prevents deadlocks under MariaDB REPEATABLE-READ. It serializes sales of the same promotion only.
-   2. Recalculate `qty_sold` from the source rows. Do not add or subtract a delta. `qty_sold` is the sum of `qty` over:
-      - Sales Invoice Item rows: parent `docstatus = 1`, `is_return = 0`, `so_detail` empty, `pricing_rules` contains `"<rule>"` (with the quotes).
-      - Sales Order Item rows: parent `docstatus = 1`, `pricing_rules` contains `"<rule>"`.
-      - Return rows: Sales Invoice Item rows with parent `docstatus = 1` and `is_return = 1`, whose `sales_invoice_item` names a submitted, non-return Sales Invoice Item row that carries the rule (with or without `so_detail`, so returns of invoices made from a Pre-Order Sales Order count too). Their `qty` is negative, so they lower the sum.
-   3. The rule matches only its UOM, so `qty` is already in the row's UOM.
-   4. Amendments (user decision, 16 Nov 2026): "the rule" means every rule of a row with the same `item_code` and `uom` in this promotion and in each promotion it was amended from (follow `amended_from` back to the first one). Sales made under the cancelled original count toward the amended promotion's limit. When an amended promotion is submitted, every row is recounted at once.
-   4. Store `qty_sold` and run the status rules in 6.5.
+**Counted rows.** One shared rule decides which document rows count. A Sales Order row counts. A Sales Invoice row counts, except a row with `so_detail` (made from a Sales Order that was already counted, directly or through a Delivery Note). A return row counts only when its `sales_invoice_item` names a submitted, non-return Sales Invoice Item row that carries the rule, with or without `so_detail`. A return row's `qty` is negative. The block (6.4) and the draft guard (6.7) use the same rule.
+
+**Which row.** A rule on a document row resolves to the live promotion row: follow `amended_from` forward from the rule's promotion through submitted and cancelled amendments, and take the matching `item_code` + `uom` row of the last submitted promotion (user decision, 16 Nov 2026: sales under a cancelled and amended promotion keep counting toward the amended one). Returns read their rules from the original row.
+
+**Steps.** For each live row, sorted by (live promotion name, rule name):
+
+1. Lock the parent Sales Promotion, then the row (`for_update`). Every writer takes locks in this order: promotion, rows, Pricing Rules.
+2. Add the document's counted `qty` for this live row to the locked `qty_sold` on submit, and subtract it on cancel.
+3. Store `qty_sold`, then run the status rules in 6.5 (`refresh_promotion`).
+
+**Why a delta.** MariaDB runs REPEATABLE-READ. A SUM over the sales tables inside the request reads an old snapshot and misses sales committed in the meantime, so a recount from rows would lose counts. The locked `qty_sold` is a current read. A locking SUM would deadlock with the sale that holds the promotion lock.
+
+**Full recount.** `PromotionRow.get_sold_qty()` sums all counted rows of every rule in the amendment chain. It runs when an amended promotion is submitted (no sale can hold its rows yet) and feeds the Promotion Usage report.
+
+**Lock conflict.** With `innodb_snapshot_isolation = ON`, a sale that read before another sale committed fails when it takes the lock. The block and the count turn that error into: "Another sale of this promotion is being saved at the same time. Send the order again." (`PromotionLimitError`).
 
 ### 6.4 Block at the limit (Sales Invoice and Sales Order `before_submit`)
 
-Skip returns. For each promotion rule on the document:
+Skip returns. For each live row that the document touches, in the order of 6.3:
 
-1. Lock the promotion row as in 6.3 step 2.1. The lock holds until the end of the transaction, so the count in `on_submit` runs under the same lock.
+1. Lock the promotion and the row as in 6.3 step 1. The lock holds until the end of the transaction, so the count in `on_submit` runs under the same lock.
 2. `remaining = qty_limit - qty_sold`.
-3. Sum the document's `qty` on rows with this rule. If the sum is above `remaining`, refuse the submit with `frappe.throw(msg, exc=PromotionLimitError)`:
+3. Sum the document's counted `qty` (6.3 counted rows) on rows whose rules resolve to this live row. Invoice rows made from a Sales Order do not count, so invoicing a counted Pre-Order is never refused. If the sum is above `remaining`, refuse the submit with `frappe.throw(msg, exc=PromotionLimitError)`:
    "Only {remaining} {uom} of {item_code} are left at the promotion price in {promotion title}. Lower the quantity to {remaining} or less."
 
 A Mobile sale gets the same message as an error. The salesman lowers the quantity and sends the order again.
@@ -194,7 +197,7 @@ Promotion (checked after every count, on update after submit and in the daily jo
 
 ### 6.7 Guard for ended rows (Sales Invoice and Sales Order `before_validate`)
 
-Skip returns. For each row whose `pricing_rules` contains a Sales Promotion rule that is disabled, or whose `valid_upto` is before the document date (`posting_date` or `transaction_date`):
+Skip returns, and skip Sales Invoice rows made from a Sales Order (6.3 counted rows: they keep the price they were ordered at). For each other row whose `pricing_rules` contains a Sales Promotion rule that is disabled, or whose `valid_upto` is before the document date (`posting_date` or `transaction_date`):
 
 1. Remove that rule from the row `pricing_rules`, and remove the matching `Pricing Rule Detail` row.
 2. Set `discount_percentage = 0`, `discount_amount = 0` and `rate = 0`. ERPNext then sets `rate` from `price_list_rate` in `calculate_taxes_and_totals`.
