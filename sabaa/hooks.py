@@ -181,6 +181,7 @@ doc_events = {
 		"on_cancel": "sabaa.sabaa.promotion.transactions.update_promotion_counts",
         "before_validate": [
 			"sabaa.sabaa.promotion.transactions.drop_ended_promotions",
+			"sabaa.sabaa.promotion.transactions.keep_ordered_promotion_price",
 			"sabaa.override.excise.calculate_item_excise"
 		],
         "validate": [
@@ -195,6 +196,7 @@ doc_events = {
 		"on_cancel": "sabaa.sabaa.promotion.transactions.update_promotion_counts",
 	},
 	"Delivery Note": {
+		"before_validate": "sabaa.sabaa.promotion.transactions.keep_ordered_promotion_price",
         "validate": ["sabaa.override.total_qty_by_uom.calculate_total_qty_by_uom"]
     }
 }

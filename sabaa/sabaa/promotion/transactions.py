@@ -159,6 +159,84 @@ def update_promotion_counts(doc, method=None) -> None:
 			PromotionRow(live_rule, for_update=True).add_sold_qty(sign * promotions.get_qty(live_rule))
 
 
+def keep_ordered_promotion_price(doc, method=None) -> None:
+	"""before_validate hook of Sales Invoice and Delivery Note.
+
+	ERPNext prices a row made from a Sales Order again, so a promotion that ended after the order goes back
+	to the normal price. The row gets the ordered price back when it lacks the promotion rule of its Sales
+	Order row. A document with "Ignore Pricing Rule" ticked is left alone: that is how a user sets another
+	price, because ERPNext applies the rules of a row again on every save.
+	"""
+	if doc.get("is_return") or doc.get("ignore_pricing_rule"):
+		return
+
+	rows = [row for row in doc.items if row.get("so_detail")]
+	if not rows:
+		return
+
+	order_rows = {
+		order_row.name: order_row
+		for order_row in frappe.get_all(
+			"Sales Order Item",
+			filters={"name": ("in", [row.so_detail for row in rows])},
+			fields=[
+				"name",
+				"pricing_rules",
+				"price_list_rate",
+				"rate",
+				"discount_percentage",
+				"discount_amount",
+			],
+		)
+		if order_row.pricing_rules
+	}
+	if not order_rows:
+		return
+
+	applied = {
+		name: get_applied_pricing_rules(order_row.pricing_rules) for name, order_row in order_rows.items()
+	}
+	promotion_rules = set(
+		frappe.get_all(
+			"Pricing Rule",
+			filters={
+				"name": ("in", list({rule for rules in applied.values() for rule in rules})),
+				"sales_promotion": ("is", "set"),
+			},
+			pluck="name",
+		)
+	)
+
+	for row in rows:
+		ordered_rules = [rule for rule in applied.get(row.so_detail, []) if rule in promotion_rules]
+		if not ordered_rules or set(ordered_rules) <= set(get_applied_pricing_rules(row.get("pricing_rules"))):
+			continue
+
+		order_row = order_rows[row.so_detail]
+		for field in ("pricing_rules", "price_list_rate", "rate", "discount_percentage", "discount_amount"):
+			row.set(field, order_row[field])
+
+		if doc.meta.has_field("pricing_rules"):
+			add_pricing_rule_details(doc, row, ordered_rules)
+
+
+def add_pricing_rule_details(doc, row, rules: list[str]) -> None:
+	existing = {
+		detail.pricing_rule for detail in doc.get("pricing_rules") or [] if detail.child_docname == row.name
+	}
+	for rule in rules:
+		if rule not in existing:
+			doc.append(
+				"pricing_rules",
+				{
+					"pricing_rule": rule,
+					"item_code": row.item_code,
+					"child_docname": row.name,
+					"rule_applied": 1,
+				},
+			)
+
+
 def drop_ended_promotions(doc, method=None) -> None:
 	"""before_validate hook of Sales Invoice and Sales Order.
 
