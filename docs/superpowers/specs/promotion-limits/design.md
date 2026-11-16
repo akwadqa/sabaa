@@ -200,8 +200,11 @@ Promotion (checked after every count, on update after submit and in the daily jo
 Skip returns, and skip Sales Invoice rows made from a Sales Order (6.3 counted rows: they keep the price they were ordered at). For each other row whose `pricing_rules` contains a Sales Promotion rule that is disabled, or whose `valid_upto` is before the document date (`posting_date` or `transaction_date`):
 
 1. Remove that rule from the row `pricing_rules`, and remove the matching `Pricing Rule Detail` row.
-2. Set `discount_percentage = 0`, `discount_amount = 0` and `rate = 0`. ERPNext then sets `rate` from `price_list_rate` in `calculate_taxes_and_totals`.
-3. Show one message that lists the changed rows: "Row {idx} ({item_code}): the promotion has ended. The row now uses the normal price."
+2. Get the normal price list rate again (`erpnext.stock.get_item_details.get_price_list_rate`, as ERPNext does when it removes a rate rule) and set `price_list_rate`. A Rate-type rule writes its rate into `price_list_rate`, so keeping the old value would sell at the promotion price with no rule and no count. If the item has no price, refuse the save (`PromotionLimitError`): "Row {idx} ({item_code}): the promotion has ended and the item has no price in price list {price_list}. Add an Item Price or enter the rate."
+3. Set `discount_percentage = 0`, `discount_amount = 0` and `rate = 0`. ERPNext then sets `rate` from `price_list_rate`, or applies another rule that matches (for example the amended promotion's rule).
+4. Show one message that lists the changed rows: "Row {idx} ({item_code}): the promotion has ended for this row."
+
+The block (6.4) also refuses with the retry message when the locked row's promotion is no longer Active, which closes the window between the guard's unlocked read and the lock.
 
 ### 6.8 "Under price list rate" flag
 
