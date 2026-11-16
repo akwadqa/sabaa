@@ -4,7 +4,7 @@ import frappe
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from frappe.tests.utils import FrappeTestCase
 
-from sabaa.sabaa.promotion import PromotionLimitError
+from sabaa.sabaa.promotion import STATUS_CANCELLED, PromotionLimitError
 from sabaa.sabaa.promotion.counter import PromotionRow
 from sabaa.sabaa.promotion.tests.factories import (
 	make_invoice,
@@ -110,3 +110,10 @@ class TestPromotionBlock(FrappeTestCase):
 		with patch("sabaa.sabaa.promotion.transactions.PromotionRow", side_effect=open_row):
 			with self.assertRaisesRegex(PromotionLimitError, LOCK_CONFLICT_MESSAGE):
 				block_over_limit(invoice)
+
+	def test_promotion_ended_after_guard_asks_to_send_again(self):
+		invoice = make_invoice(self.item, 5, submit=False)
+		self.assertTrue(invoice.items[0].pricing_rules)
+		frappe.db.set_value("Sales Promotion", self.promo.name, "status", STATUS_CANCELLED)
+		with self.assertRaisesRegex(PromotionLimitError, LOCK_CONFLICT_MESSAGE):
+			block_over_limit(invoice)

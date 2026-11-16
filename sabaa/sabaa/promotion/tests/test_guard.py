@@ -3,6 +3,7 @@ from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days
 
+from sabaa.sabaa.promotion import PromotionLimitError
 from sabaa.sabaa.promotion.tests.factories import (
 	make_invoice,
 	make_sales_order,
@@ -49,7 +50,9 @@ class TestPromotionGuard(FrappeTestCase):
 		draft.reload()
 		frappe.clear_messages()
 		draft.save()
-		self.assertIn("Row 1", str(frappe.local.message_log))
+		self.assertIn(
+			f"Row 1 ({self.item}): the promotion has ended for this row.", str(frappe.local.message_log)
+		)
 
 	def test_active_row_untouched(self):
 		draft = make_invoice(self.item, 5, submit=False)
@@ -86,3 +89,44 @@ class TestPromotionGuard(FrappeTestCase):
 		invoice.save()
 		self.assertEqual(invoice.items[0].rate, 9)
 		self.assertTrue(invoice.items[0].pricing_rules)
+
+	def test_rate_promotion_row_returns_to_price_list_rate(self):
+		item = make_test_item()
+		set_item_price(item, 10)
+		promo = make_sales_promotion([{"item_code": item, "rate_or_discount": "Rate", "rate": 7}])
+		draft = make_invoice(item, 5, submit=False)
+		self.assertEqual(draft.items[0].rate, 7)
+		promo.cancel()
+		draft.reload()
+		draft.submit()
+		self.assertEqual((draft.items[0].price_list_rate, draft.items[0].rate), (10, 10))
+		self.assertFalse(draft.items[0].pricing_rules)
+		self.assertEqual(frappe.db.get_value("Sales Promotion Item", promo.items[0].name, "qty_sold"), 0)
+
+	def test_rate_promotion_row_without_item_price_is_refused(self):
+		item = make_test_item()
+		promo = make_sales_promotion([{"item_code": item, "rate_or_discount": "Rate", "rate": 7}])
+		draft = make_invoice(item, 5, submit=False)
+		self.assertEqual(draft.items[0].rate, 7)
+		promo.cancel()
+		draft.reload()
+		with self.assertRaisesRegex(PromotionLimitError, "has no price in price list"):
+			draft.save()
+
+	def test_draft_moves_to_amended_promotion(self):
+		draft = make_invoice(self.item, 5, submit=False)
+		self.assertEqual(draft.items[0].rate, 9)
+		self.promo.cancel()
+		amended = frappe.copy_doc(self.promo)
+		amended.docstatus = 0
+		amended.amended_from = self.promo.name
+		amended.name = f"{self.promo.name}-1"
+		amended.items[0].discount_percentage = 20
+		amended.insert()
+		amended.submit()
+		draft.reload()
+		draft.submit()
+		rule = amended.items[0].pricing_rule
+		self.assertEqual(draft.items[0].rate, 8)
+		self.assertIn(rule, draft.items[0].pricing_rules)
+		self.assertEqual(frappe.db.get_value("Sales Promotion Item", amended.items[0].name, "qty_sold"), 5)

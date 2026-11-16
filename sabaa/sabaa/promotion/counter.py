@@ -5,7 +5,7 @@ from frappe.query_builder.functions import Coalesce, Sum
 from frappe.utils import flt
 
 from sabaa.sabaa.doctype.sales_promotion.sales_promotion import refresh_promotion
-from sabaa.sabaa.promotion import PromotionSetupError
+from sabaa.sabaa.promotion import STATUS_ACTIVE, PromotionSetupError
 
 
 class PromotionRow:
@@ -20,9 +20,10 @@ class PromotionRow:
 				exc=PromotionSetupError,
 			)
 
-		if for_update:
-			# parent first, then the row: one lock order for every writer
-			frappe.db.get_value("Sales Promotion", parent, "name", for_update=True)
+		# parent first, then the row: one lock order for every writer
+		self.title, self.status = frappe.db.get_value(
+			"Sales Promotion", parent, ["title", "status"], for_update=for_update
+		)
 
 		row = frappe.db.get_value(
 			"Sales Promotion Item",
@@ -37,7 +38,10 @@ class PromotionRow:
 		self.uom = row.uom
 		self.qty_limit = flt(row.qty_limit)
 		self.qty_sold = flt(row.qty_sold)
-		self.title = frappe.db.get_value("Sales Promotion", self.parent, "title")
+
+	@property
+	def is_active(self) -> bool:
+		return self.status == STATUS_ACTIVE
 
 	@property
 	def remaining(self) -> float:

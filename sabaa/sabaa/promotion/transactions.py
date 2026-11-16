@@ -2,6 +2,7 @@ from contextlib import contextmanager
 
 import frappe
 from erpnext.accounts.doctype.pricing_rule.utils import get_applied_pricing_rules
+from erpnext.stock.get_item_details import get_price_list_rate
 from frappe import _
 from frappe.query_builder import DocType
 from frappe.utils import flt, getdate
@@ -101,6 +102,13 @@ def get_promotion_rules(doc) -> list[str]:
 	return DocumentPromotions(doc).live_rules
 
 
+def throw_lock_conflict() -> None:
+	frappe.throw(
+		_("Another sale of this promotion is being saved at the same time. Send the order again."),
+		exc=PromotionLimitError,
+	)
+
+
 @contextmanager
 def lock_conflict_message():
 	"""Show a retry message when the promotion row lock conflicts with another sale.
@@ -110,10 +118,7 @@ def lock_conflict_message():
 	try:
 		yield
 	except frappe.QueryDeadlockError:
-		frappe.throw(
-			_("Another sale of this promotion is being saved at the same time. Send the order again."),
-			exc=PromotionLimitError,
-		)
+		throw_lock_conflict()
 
 
 def block_over_limit(doc, method=None) -> None:
@@ -125,6 +130,10 @@ def block_over_limit(doc, method=None) -> None:
 	for live_rule in promotions.live_rules:
 		with lock_conflict_message():
 			row = PromotionRow(live_rule, for_update=True)
+
+		if not row.is_active:
+			# the promotion was cancelled or ended after the guard ran
+			throw_lock_conflict()
 
 		if promotions.get_qty(live_rule) > row.remaining:
 			remaining = frappe.format(row.remaining, {"fieldtype": "Float"})
@@ -160,12 +169,51 @@ def drop_ended_promotions(doc, method=None) -> None:
 		return
 
 	rows = [row for row in doc.items if row_counts(doc, row) and row.get("pricing_rules")]
-	applied = {rule for row in rows for rule in get_applied_pricing_rules(row.pricing_rules)}
-	if not applied:
+	ended_rules = get_ended_promotion_rules(doc, rows)
+	if not ended_rules:
 		return
 
+	stripped_rows = set()
+	messages = []
+	for row in rows:
+		applied = get_applied_pricing_rules(row.pricing_rules)
+		remaining = [rule for rule in applied if rule not in ended_rules]
+		if len(remaining) == len(applied):
+			continue
+
+		# a Rate rule wrote its rate into price_list_rate: fetch the normal price again
+		row.price_list_rate = get_normal_price_list_rate(doc, row)
+		row.pricing_rules = frappe.as_json(remaining) if remaining else ""
+		row.discount_percentage = 0
+		row.discount_amount = 0
+		row.rate = 0
+		stripped_rows.add(row.name)
+		messages.append(
+			_("Row {0} ({1}): the promotion has ended for this row.").format(row.idx, row.item_code)
+		)
+
+	if not messages:
+		return
+
+	doc.set(
+		"pricing_rules",
+		[
+			detail
+			for detail in doc.get("pricing_rules") or []
+			if not (detail.child_docname in stripped_rows and detail.pricing_rule in ended_rules)
+		],
+	)
+	frappe.msgprint("<br>".join(messages))
+
+
+def get_ended_promotion_rules(doc, rows) -> set[str]:
+	"""Promotion rules on the rows that are disabled or end before the document date."""
+	applied = {rule for row in rows for rule in get_applied_pricing_rules(row.pricing_rules)}
+	if not applied:
+		return set()
+
 	document_date = getdate(doc.get("posting_date") or doc.get("transaction_date"))
-	ended_rules = {
+	return {
 		rule.name
 		for rule in frappe.get_all(
 			"Pricing Rule",
@@ -174,32 +222,42 @@ def drop_ended_promotions(doc, method=None) -> None:
 		)
 		if rule.disable or (rule.valid_upto and getdate(rule.valid_upto) < document_date)
 	}
-	if not ended_rules:
-		return
 
-	messages = []
-	for row in rows:
-		remaining = [rule for rule in get_applied_pricing_rules(row.pricing_rules) if rule not in ended_rules]
-		if len(remaining) == len(get_applied_pricing_rules(row.pricing_rules)):
-			continue
 
-		row.pricing_rules = frappe.as_json(remaining) if remaining else ""
-		row.discount_percentage = 0
-		row.discount_amount = 0
-		row.rate = 0
-		doc.set(
-			"pricing_rules",
-			[
-				detail
-				for detail in doc.get("pricing_rules") or []
-				if not (detail.child_docname == row.name and detail.pricing_rule in ended_rules)
-			],
+def get_normal_price_list_rate(doc, row) -> float:
+	"""Price list rate of the row without pricing rules, fetched as ERPNext does when it removes a Rate
+	rule. Refuses the save when the item has no price, so the row is not sold at rate 0."""
+	price_list = doc.get("selling_price_list") or frappe.db.get_single_value(
+		"Selling Settings", "selling_price_list"
+	)
+	args = frappe._dict(
+		doctype=doc.doctype,
+		parenttype=doc.doctype,
+		company=doc.company,
+		customer=doc.get("customer"),
+		currency=doc.get("currency"),
+		conversion_rate=doc.get("conversion_rate"),
+		price_list=price_list,
+		price_list_currency=doc.get("price_list_currency"),
+		plc_conversion_rate=doc.get("plc_conversion_rate"),
+		transaction_date=doc.get("posting_date") or doc.get("transaction_date"),
+		transaction_type="selling",
+		item_code=row.item_code,
+		uom=row.uom,
+		stock_uom=row.get("stock_uom"),
+		conversion_factor=flt(row.conversion_factor) or 1,
+		qty=row.qty,
+		batch_no=row.get("batch_no"),
+		price_list_rate=0,
+		rate=0,
+	)
+	price = get_price_list_rate(args, frappe.get_cached_doc("Item", row.item_code))
+	if not flt(price.get("price_list_rate")):
+		frappe.throw(
+			_(
+				"Row {0} ({1}): the promotion has ended and the item has no price in price list {2}. "
+				"Add an Item Price or enter the rate."
+			).format(row.idx, row.item_code, price_list),
+			exc=PromotionLimitError,
 		)
-		messages.append(
-			_("Row {0} ({1}): the promotion has ended. The row now uses the normal price.").format(
-				row.idx, row.item_code
-			)
-		)
-
-	if messages:
-		frappe.msgprint("<br>".join(messages))
+	return flt(price.price_list_rate)
