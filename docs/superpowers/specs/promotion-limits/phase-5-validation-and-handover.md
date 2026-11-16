@@ -14,7 +14,7 @@ Run, from `/home/work/saba-bench`, one module at a time:
 
 ```bash
 bench --site sabaa.local run-tests --app sabaa --module sabaa.sabaa.doctype.sales_promotion.test_sales_promotion
-for m in test_rules test_counter test_block test_expiry test_guard test_price_flag; do
+for m in test_rules test_counter test_block test_expiry test_guard test_price_flag test_ordered_price; do
   bench --site sabaa.local run-tests --app sabaa --module sabaa.sabaa.promotion.tests.$m
 done
 bench --site sabaa.local run-tests --app sabaa --module sabaa.sabaa.report.promotion_usage.test_promotion_usage
@@ -35,7 +35,9 @@ Fix the findings that are in scope. List the rest in the PR description.
 
 Follow the `akwad-staging-deploy` skill. The deploy needs `bench migrate` and `bench restart` on staging (DocTypes, patch, report, hooks, scheduler). The user runs these steps. After the deploy, an administrator adds roles to Sales Promotion and Promotion Usage from the desk (Role Permission Manager).
 
-- [ ] **Step 5: Run the manual checks M1 to M8 from `test-plan.md` on staging**
+- [ ] **Step 5: Run the manual checks M1 to M10 from `test-plan.md` on staging**
+
+First record the staging values of Selling Settings `maintain_same_sales_rate` and MariaDB `innodb_snapshot_isolation` in the progress file. Both change how ERPNext behaves in M6 and M9.
 
 Record the result of each check, with document names, in the progress file. If a check fails, stop and use `superpowers:systematic-debugging`.
 

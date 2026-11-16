@@ -25,15 +25,18 @@ This plan lists every check for the feature. The automated tests are written in 
 
 ## 3. Automated tests per module
 
+Counts as of Phase 4 (16 Nov 2026), 102 tests in total.
+
 | Module | Count | Covers |
 |---|---|---|
-| `sabaa.sabaa.doctype.sales_promotion.test_sales_promotion` | 13 | Schema, System Manager only, days to end date, status on submit and cancel, unique item and UOM, UOM on item, rate rules, limit below sold, protected status and sold |
-| `sabaa.sabaa.promotion.tests.test_rules` | 5 | One rule per row, cancel disables, extension moves end date, owned rule edit refused, plain rule editable |
-| `sabaa.sabaa.promotion.tests.test_counter` | 13 | Count per UOM row, cancel, row end, promotion end, SO count, SO to SI once, linked and standalone returns, reopen, drafts, recalculation, plain rule |
-| `sabaa.sabaa.promotion.tests.test_block` | 6 | Over remaining refused, equal allowed, rows summed, SO blocked, returns never blocked, locked read |
-| `sabaa.sabaa.promotion.tests.test_expiry` | 6 | Daily end, last day kept, reopen by days, reopen by limit, expired wins, hook registered |
-| `sabaa.sabaa.promotion.tests.test_guard` | 6 | Draft after row end, draft dated after end, SO draft, message, active untouched, plain rule untouched |
-| `sabaa.sabaa.promotion.tests.test_price_flag` | 2 | Promotion row skipped, manual discount flagged |
+| `sabaa.sabaa.doctype.sales_promotion.test_sales_promotion` | 27 | Schema, permissions, setup checks, status rules and `get_status`, row add/remove after submit, priority, title length, currency, `refresh_promotion`, UOM link query |
+| `sabaa.sabaa.promotion.tests.test_rules` | 10 | One rule per row, sync only on change, cancel disables, extension moves end date, owned rule edit refused, plain rule editable |
+| `sabaa.sabaa.promotion.tests.test_counter` | 22 | Delta count per UOM row, cancel, row and promotion end, SO count, SO to SI once, linked returns (also of SO invoices), standalone returns, amendment chains, lock conflict |
+| `sabaa.sabaa.promotion.tests.test_block` | 11 | Over remaining refused, equal allowed, rows summed incl. amended rules, SO blocked, SO invoice not blocked, returns, locked read, promotion ended under the lock |
+| `sabaa.sabaa.promotion.tests.test_expiry` | 6 | Daily end, last day kept, reopen by days and by limit, expired wins, hook registered |
+| `sabaa.sabaa.promotion.tests.test_guard` | 14 | Draft after row end, after end date, SO draft, message, active untouched, plain rule untouched, SO invoice keeps rate, Rate rule re-price, no price refused, Discount keeps typed price, fallback list, drift case |
+| `sabaa.sabaa.promotion.tests.test_price_flag` | 3 | Promotion row skipped, manual discount flagged, mixed rows |
+| `sabaa.sabaa.promotion.tests.test_ordered_price` | 6 | SO to SI and SO to DN to SI keep the ordered price after the end, ignore-pricing-rule edit kept, plain rule left to ERPNext, changed UOM not restored, plain rule of the order row not copied |
 | `sabaa.sabaa.report.promotion_usage.test_promotion_usage` | 3 | Rows match counter with returns, cancels excluded, filter required |
 
 ## 4. Edge cases and where they are pinned
@@ -48,6 +51,7 @@ This plan lists every check for the feature. The automated tests are written in 
 | Draft held over the end | Normal price on save or submit | `test_draft_submitted_after_row_end_uses_normal_price` |
 | Limit lowered below sold | Save refused | `test_limit_cannot_go_below_sold` |
 | User edits an owned Pricing Rule | Save refused | `test_manual_edit_of_owned_rule_is_refused` |
+| Invoice or Delivery Note made from a Sales Order after the promotion ended | Keeps the ordered promotion price, not counted | `test_ordered_price` |
 | Existing Pricing Rule without a promotion | No change in behavior | `test_plain_rule_is_ignored`, `test_plain_rule_untouched`, `test_plain_rule_can_still_be_edited` |
 
 ## 5. Manual checks (staging, Phase 5)
@@ -64,3 +68,5 @@ Use one test item with Pcs and Ctn prices in the Mobile App's default price list
 | M6 | Two salesmen sell the last 2 Pcs, 2 each, at about the same time from the Mobile App. | One sale passes, one fails with the remaining-quantity message. |
 | M7 | Desk: make a credit note against the M2 Pcs invoice for 3 Pcs while days are left. | Row 1 sold goes from 10 to 7. Promotion Active again. |
 | M8 | Desk: save a draft invoice while row 1 is active. End row 1 with another invoice. Submit the draft. | The row uses the normal price. A message names the row. |
+| M9 | Desk: Pre-Order Sales Order for 2 Pcs while row 1 is active. End the promotion (cancel it or let it expire). Make an invoice from the order, and separately a Delivery Note and then an invoice from that note. Then try to change the UOM of one draft invoice row to Ctn and save. | Both invoices and the note keep the ordered promotion rate. Row 1 sold does not change. ERPNext refuses the UOM change on a row made from the order ("UOM must be equal to ..."). (Q15, design 6.7a.) |
+| M10 | Browser: create a promotion and check the form; open the Promotion Usage report from the submitted promotion; click a document link; open the Sales Promotion list. | The UOM list shows only the item's UOMs. Rate or Discount % shows by the row's type. The report opens with the promotion filter set. Links open in a new tab. List colors: Active blue, Ended - Quantity Reached orange, Ended - Expired gray, Draft red, Cancelled gray. |

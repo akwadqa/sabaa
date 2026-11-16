@@ -10,8 +10,8 @@ Branch: `feat/promotion-limits`. Analysis Artifact with the saved answers: https
 | 1 DocTypes and owned rules | 1, 2, 3 | Done (bb470c7..86424b0) | test_sales_promotion 25 OK, test_rules 10 OK | Task reviews + final review (frappe-code-review) clean after 1 fix wave |
 | 2 Count and block | 4, 5 | Done (ddfc799..1feb0a2) | test_counter 22, test_block 10 OK | Task reviews + final review (frappe-code-review) clean after 1 fix wave |
 | 3 Expiry, extension and guards | 6, 7 | Done (4daf30e..a09fcd0) | test_guard 10, test_expiry 6 OK | Task reviews + final review (frappe-code-review) after 1 fix wave; 1 Important carried to Phase 4 Task 8 |
-| 4 Reporting, flags and form | 8, 9 | Not started | | |
-| 5 Validation and handover | 10 | Not started | | |
+| 4 Reporting, flags, form and ordered price | 8, 9, 10 | Done (75b4b3b..e97047a) | 102 tests in 9 modules OK | Task reviews + final review (frappe-code-review) clean after 1 fix wave |
+| 5 Validation and handover | 11 | Not started | | |
 
 ## Decisions
 
@@ -88,3 +88,22 @@ Deferred minor findings:
 - The daily job has no per-promotion failure isolation (one bad promotion rolls back the run; the date filter still stops expired prices).
 - The guard checks `valid_upto` only, not `valid_from` (backdated drafts).
 - A row with no `price_list_rate` (no Item Price) is a site-data issue; Item Price is empty on the local copy.
+
+## Phase 4 notes (16 Nov 2026)
+
+Decisions and rulings:
+- User decision Q15: invoices and delivery notes made from a Sales Order keep the ordered promotion price after the promotion ends (design 6.7a). The restore runs once, only for the same item and UOM, adds only the Sales Promotion rules, and is skipped when "Ignore Pricing Rule" is ticked (ERPNext re-applies a rule's discount on every save, so ticking it is how a user sets another price).
+- Guard (carried from Phase 3): re-fetches the price only for Rate rules, mirrors ERPNext's default-price-list fallback, and tells the user to add an Item Price or re-add the row.
+- Under-price flag skips rows that carry a Sales Promotion rule (matched by rule owner, not live rule).
+- Promotion Usage report: rows come from the same queries as the counter; summary "Sold" is the stored live count; Link columns open in a new tab.
+
+Not verified yet (Phase 5):
+- Browser check of the form, report button, new-tab links and list colors (no web server ran locally). Manual check M10.
+- Staging Selling Settings `maintain_same_sales_rate` (affects M9) and MariaDB `innodb_snapshot_isolation` (affects M6).
+
+Deferred minor findings (for the PR):
+- `validate_under_price_list_rate` keeps its pre-existing broad try/except.
+- A promotion row with a manual price below the promotion price is not flagged (by design).
+- Summary Sold/Limit are promotion totals even with the item filter. Say so in the user guide.
+- Ticking "Ignore Pricing Rule" drops the ordered price for every row of that document.
+- `test_ordered_price` needs a Driver record (site data).
