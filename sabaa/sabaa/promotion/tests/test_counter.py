@@ -1,8 +1,11 @@
+from unittest.mock import patch
+
 import frappe
 from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from frappe.tests.utils import FrappeTestCase
 
-from sabaa.sabaa.promotion import STATUS_ACTIVE, STATUS_QTY_REACHED
+from sabaa.sabaa.promotion import STATUS_ACTIVE, STATUS_QTY_REACHED, PromotionLimitError
+from sabaa.sabaa.promotion.counter import PromotionRow
 from sabaa.sabaa.promotion.tests.factories import (
 	make_invoice,
 	make_return,
@@ -11,6 +14,7 @@ from sabaa.sabaa.promotion.tests.factories import (
 	make_test_item,
 	set_item_price,
 )
+from sabaa.sabaa.promotion.transactions import update_promotion_counts
 
 
 class TestPromotionCounter(FrappeTestCase):
@@ -144,11 +148,37 @@ class TestPromotionCounter(FrappeTestCase):
 		make_invoice(self.item, 30, submit=False)
 		self.assertEqual(self._row(0).qty_sold, 0)
 
-	def test_counter_recalculates_from_rows_not_delta(self):
+	def test_submit_and_cancel_change_locked_count_by_document_qty(self):
+		invoice = make_invoice(self.item, 30)
+		# stands in for a sale that another transaction committed: a snapshot recount would not see it
+		frappe.db.set_value("Sales Promotion Item", self.promo.items[0].name, "qty_sold", 50)
+		make_invoice(self.item, 5)
+		self.assertEqual(self._row(0).qty_sold, 55)
+		invoice.cancel()
+		self.assertEqual(self._row(0).qty_sold, 25)
+
+	def test_amended_promotion_submit_recounts_from_rows(self):
 		make_invoice(self.item, 30)
 		frappe.db.set_value("Sales Promotion Item", self.promo.items[0].name, "qty_sold", 90)
-		make_invoice(self.item, 5)
-		self.assertEqual(self._row(0).qty_sold, 35)
+		amended = self._amend()
+		self.assertEqual(frappe.db.get_value("Sales Promotion Item", amended.items[0].name, "qty_sold"), 30)
+
+	def test_cancel_of_first_of_two_invoices_keeps_second(self):
+		first = make_invoice(self.item, 30)
+		make_invoice(self.item, 20)
+		first.cancel()
+		self.assertEqual(self._row(0).qty_sold, 20)
+
+	def test_cancel_of_linked_return_restores_count(self):
+		invoice = make_invoice(self.item, 30)
+		make_return(invoice, 10).cancel()
+		self.assertEqual(self._row(0).qty_sold, 30)
+
+	def test_lock_conflict_while_counting_asks_to_send_again(self):
+		invoice = make_invoice(self.item, 5, submit=False)
+		with patch.object(PromotionRow, "add_sold_qty", side_effect=frappe.QueryDeadlockError):
+			with self.assertRaisesRegex(PromotionLimitError, "Another sale of this promotion is being saved"):
+				update_promotion_counts(invoice)
 
 	def test_amended_promotion_keeps_counting(self):
 		make_invoice(self.item, 30)

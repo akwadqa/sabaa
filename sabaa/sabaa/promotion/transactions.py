@@ -1,6 +1,9 @@
+from contextlib import contextmanager
+
 import frappe
 from erpnext.accounts.doctype.pricing_rule.utils import get_applied_pricing_rules
 from frappe import _
+from frappe.query_builder import DocType
 from frappe.utils import flt
 
 from sabaa.sabaa.promotion import PromotionLimitError
@@ -11,37 +14,106 @@ def get_row_promotion_rules(row, promotion_rules: set[str]) -> list[str]:
 	return [rule for rule in get_applied_pricing_rules(row.get("pricing_rules")) if rule in promotion_rules]
 
 
-def get_document_rows(doc) -> list:
-	"""Rows that carry the pricing rules of the document. A return reads the rows it returns."""
+def row_counts(doc, row) -> bool:
+	"""Whether a document row counts toward its promotion.
+
+	A Sales Invoice row made from a Sales Order (directly or through a Delivery Note) was counted on the
+	order. A return row counts only when it is linked to the sale row it returns.
+	"""
+	if doc.get("is_return"):
+		return bool(row.get("sales_invoice_item"))
+	return not (doc.doctype == "Sales Invoice" and row.get("so_detail"))
+
+
+def get_counted_rows(doc) -> list[tuple[float, list[str]]]:
+	"""(qty, applied pricing rules) of every row that counts. A return row has a negative qty and the
+	rules of the submitted sale row it returns."""
+	rows = [row for row in doc.items if row_counts(doc, row)]
 	if not doc.get("is_return"):
-		return doc.items
+		return [(flt(row.qty), get_applied_pricing_rules(row.get("pricing_rules"))) for row in rows]
 
-	original_rows = [row.sales_invoice_item for row in doc.items if row.get("sales_invoice_item")]
-	return frappe.get_all(
-		"Sales Invoice Item", filters={"name": ("in", original_rows)}, fields=["pricing_rules"]
+	if not rows:
+		return []
+
+	item, invoice = DocType("Sales Invoice Item"), DocType("Sales Invoice")
+	originals = (
+		frappe.qb.from_(item)
+		.join(invoice)
+		.on(invoice.name == item.parent)
+		.select(item.name, item.pricing_rules)
+		.where(
+			item.name.isin(list({row.sales_invoice_item for row in rows}))
+			& (invoice.docstatus == 1)
+			& (invoice.is_return == 0)
+		)
+		.run(as_dict=True)
 	)
+	rules_by_row = {row.name: get_applied_pricing_rules(row.pricing_rules) for row in originals}
+	return [
+		(flt(row.qty), rules_by_row[row.sales_invoice_item])
+		for row in rows
+		if row.sales_invoice_item in rules_by_row
+	]
 
 
-def get_live_rule_by_rule(rows) -> dict[str, str]:
-	"""Maps every promotion rule on the rows to the live rule of its amended chain (the rule of the
-	last submitted amendment). An amended promotion keeps the count of its originals, so the live row counts."""
-	applied = {rule for row in rows for rule in get_applied_pricing_rules(row.get("pricing_rules"))}
-	if not applied:
-		return {}
+class DocumentPromotions:
+	"""The promotion rows that one Sales Invoice or Sales Order counts toward, resolved once per hook.
 
-	promotion_rules = frappe.get_all(
-		"Pricing Rule",
-		filters={"name": ("in", list(applied)), "sales_promotion": ("is", "set")},
-		pluck="name",
-	)
-	return {rule: PromotionRow(rule).get_live_rule()[1] for rule in promotion_rules}
+	Every promotion rule on the counted rows maps to the live rule of its amended chain (the rule of the
+	last submitted amendment): an amended promotion keeps the count of its originals.
+	"""
+
+	def __init__(self, doc):
+		self.counted_rows = get_counted_rows(doc)
+		self.live_rule_by_rule = {}
+		self.live_rules = []
+
+		applied = {rule for qty, rules in self.counted_rows for rule in rules}
+		if not applied:
+			return
+
+		promotion_rules = frappe.get_all(
+			"Pricing Rule",
+			filters={"name": ("in", list(applied)), "sales_promotion": ("is", "set")},
+			pluck="name",
+		)
+		live = set()
+		for rule in promotion_rules:
+			promotion, live_rule = PromotionRow(rule).get_live_rule()
+			self.live_rule_by_rule[rule] = live_rule
+			live.add((promotion, live_rule))
+
+		# sorted by (live Sales Promotion, rule): one global lock order across documents
+		self.live_rules = [rule for promotion, rule in sorted(live)]
+
+	def get_qty(self, live_rule: str) -> float:
+		"""Counted qty of the document for a live row. A draft can still carry an older rule of the same
+		item and UOM, so every rule that resolves to the live row is summed."""
+		return sum(
+			qty
+			for qty, rules in self.counted_rows
+			if any(self.live_rule_by_rule.get(rule) == live_rule for rule in rules)
+		)
 
 
 def get_promotion_rules(doc) -> list[str]:
-	"""Live promotion rules the document touches, sorted by (Sales Promotion, rule) for one global lock order."""
-	live_rule_by_rule = get_live_rule_by_rule(get_document_rows(doc))
-	live = {PromotionRow(rule).get_live_rule() for rule in set(live_rule_by_rule.values())}
-	return [rule for promotion, rule in sorted(live)]
+	"""Live promotion rules the document counts toward, sorted by (Sales Promotion, rule)."""
+	return DocumentPromotions(doc).live_rules
+
+
+@contextmanager
+def lock_conflict_message():
+	"""Show a retry message when the promotion row lock conflicts with another sale.
+
+	Frappe raises QueryDeadlockError for a deadlock and for a snapshot conflict (ER_CHECKREAD).
+	"""
+	try:
+		yield
+	except frappe.QueryDeadlockError:
+		frappe.throw(
+			_("Another sale of this promotion is being saved at the same time. Send the order again."),
+			exc=PromotionLimitError,
+		)
 
 
 def block_over_limit(doc, method=None) -> None:
@@ -49,19 +121,12 @@ def block_over_limit(doc, method=None) -> None:
 	if doc.get("is_return"):
 		return
 
-	live_rule_by_rule = get_live_rule_by_rule(doc.items)
-	for live_rule in get_promotion_rules(doc):
-		row = PromotionRow(live_rule, for_update=True)
-		# a draft can still carry an older rule of the same item and UOM, so sum every rule of the live row
-		qty = sum(
-			flt(item.qty)
-			for item in doc.items
-			if any(
-				live_rule_by_rule.get(rule) == live_rule
-				for rule in get_applied_pricing_rules(item.get("pricing_rules"))
-			)
-		)
-		if qty > row.remaining:
+	promotions = DocumentPromotions(doc)
+	for live_rule in promotions.live_rules:
+		with lock_conflict_message():
+			row = PromotionRow(live_rule, for_update=True)
+
+		if promotions.get_qty(live_rule) > row.remaining:
 			remaining = frappe.format(row.remaining, {"fieldtype": "Float"})
 			frappe.throw(
 				_(
@@ -73,6 +138,13 @@ def block_over_limit(doc, method=None) -> None:
 
 
 def update_promotion_counts(doc, method=None) -> None:
-	"""on_submit and on_cancel hook of Sales Invoice and Sales Order."""
-	for rule in get_promotion_rules(doc):
-		PromotionRow(rule, for_update=True).refresh()
+	"""on_submit and on_cancel hook of Sales Invoice and Sales Order.
+
+	Adds the document's counted qty to the locked qty_sold (subtracts it on cancel). A recount would read
+	a snapshot and miss sales that other transactions committed after it.
+	"""
+	sign = -1 if doc.docstatus == 2 else 1
+	promotions = DocumentPromotions(doc)
+	for live_rule in promotions.live_rules:
+		with lock_conflict_message():
+			PromotionRow(live_rule, for_update=True).add_sold_qty(sign * promotions.get_qty(live_rule))

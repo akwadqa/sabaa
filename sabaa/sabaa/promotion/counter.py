@@ -112,6 +112,8 @@ class PromotionRow:
 			.where(
 				(invoice.docstatus == 1)
 				& (invoice.is_return == 1)
+				& (invoice_item.item_code == self.item_code)
+				& (invoice_item.uom == self.uom)
 				& (original_invoice.docstatus == 1)
 				& (original_invoice.is_return == 0)
 				& (original.item_code == self.item_code)
@@ -152,7 +154,16 @@ class PromotionRow:
 				live = (promotion, rule)
 
 	def refresh(self) -> None:
-		self.qty_sold = self.get_sold_qty()
+		"""Recount qty_sold from the submitted documents. Only for a promotion that is being submitted:
+		the sums are snapshot reads and miss sales that other transactions commit at the same time."""
+		self.set_sold_qty(self.get_sold_qty())
+
+	def add_sold_qty(self, qty: float) -> None:
+		"""Add qty (negative to subtract) to qty_sold. Open the row with for_update=True first."""
+		self.set_sold_qty(self.qty_sold + qty)
+
+	def set_sold_qty(self, qty: float) -> None:
+		self.qty_sold = flt(qty)
 		# system counter, user does not edit
 		frappe.db.set_value("Sales Promotion Item", self.name, "qty_sold", self.qty_sold)
 		refresh_promotion(self.parent)
