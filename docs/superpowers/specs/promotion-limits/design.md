@@ -152,7 +152,7 @@ The promotion writes its rules with `ignore_permissions=True`, with a comment. T
    2. Recalculate `qty_sold` from the source rows. Do not add or subtract a delta. `qty_sold` is the sum of `qty` over:
       - Sales Invoice Item rows: parent `docstatus = 1`, `is_return = 0`, `so_detail` empty, `pricing_rules` contains `"<rule>"` (with the quotes).
       - Sales Order Item rows: parent `docstatus = 1`, `pricing_rules` contains `"<rule>"`.
-      - Return rows: Sales Invoice Item rows with parent `docstatus = 1` and `is_return = 1`, whose `sales_invoice_item` names a row in the first set. Their `qty` is negative, so they lower the sum.
+      - Return rows: Sales Invoice Item rows with parent `docstatus = 1` and `is_return = 1`, whose `sales_invoice_item` names a submitted, non-return Sales Invoice Item row that carries the rule (with or without `so_detail`, so returns of invoices made from a Pre-Order Sales Order count too). Their `qty` is negative, so they lower the sum.
    3. The rule matches only its UOM, so `qty` is already in the row's UOM.
    4. Amendments (user decision, 16 Nov 2026): "the rule" means every rule of a row with the same `item_code` and `uom` in this promotion and in each promotion it was amended from (follow `amended_from` back to the first one). Sales made under the cancelled original count toward the amended promotion's limit. When an amended promotion is submitted, every row is recounted at once.
    4. Store `qty_sold` and run the status rules in 6.5.
