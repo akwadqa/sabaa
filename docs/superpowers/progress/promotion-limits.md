@@ -123,3 +123,4 @@ Rulings:
 - Fix wave: c01248b (C1), ef65c9c (C2, hooks on Sales Order Item because ERPNext saves rows before the order), 0b7af42 (I1 safeguard; not reproducible on 15.124.5), 1396da1 (M1), f25559b (M2), 938f379 (M3). 11 modules, 112 tests OK.
 - Parked: Update Items can still change a promotion row's UOM or conversion factor (C2 blocks qty, add and remove). Rare; one more check if wanted.
 - Parked: C1 copies back the four price fields, not margin fields (margins are unlikely on promotion items).
+- User decision (17 Nov 2026): Delivery Notes not made from a Sales Order are out of scope (Q16 in the design).

@@ -78,6 +78,7 @@ Code:
 | Q12 | Overlapping promotions | Allowed. ERPNext priority picks the rule. |
 | Q13 | A draft holds an ended row | On save or submit, the row goes back to the normal price, and the user sees a message. |
 | Q15 | Invoice made from a Sales Order after the promotion ended | Keeps the ordered promotion price (user decision, 16 Nov 2026). Delivery Notes made from the Sales Order keep it too. |
+| Q16 | Delivery Note not made from a Sales Order | Out of scope (user decision, 17 Nov 2026). The flow is retired: 3 such notes since August 2026 on the local copy. Such a note gets ERPNext's normal pricing with no block and no count; its invoice is handled like any direct invoice. |
 | Q14 | "Under price list rate" flag | Rows with a Sales Promotion rule do not set the flag. |
 
 ## 5. Approaches
