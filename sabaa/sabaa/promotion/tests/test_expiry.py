@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, today
@@ -25,6 +27,19 @@ class TestPromotionExpiry(FrappeTestCase):
 		self.assertIn(promo.name, end_expired_promotions())
 		self.assertEqual(frappe.db.get_value("Sales Promotion", promo.name, "status"), STATUS_EXPIRED)
 		self.assertEqual(frappe.db.get_value("Pricing Rule", promo.items[0].pricing_rule, "disable"), 1)
+
+	def test_processes_promotions_in_name_order(self):
+		names = []
+		for _ in range(2):
+			promo = make_sales_promotion([{"item_code": self.item}], days=7, valid_from=add_days(today(), -6))
+			frappe.db.set_value("Sales Promotion", promo.name, "valid_upto", add_days(today(), -1))
+			names.append(promo.name)
+
+		# the same lock order as the sales: promotion name first
+		with patch("sabaa.sabaa.promotion.expiry.refresh_promotion") as refresh:
+			end_expired_promotions()
+		processed = [call.args[0] for call in refresh.call_args_list if call.args[0] in names]
+		self.assertEqual(processed, sorted(names))
 
 	def test_keeps_promotion_on_last_day(self):
 		promo = make_sales_promotion([{"item_code": self.item}], days=7, valid_from=add_days(today(), -6))

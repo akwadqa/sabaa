@@ -15,6 +15,8 @@ def end_expired_promotions() -> list[str]:
 			"valid_upto": ["<", today()],
 		},
 		fields=["name", "status"],
+		# the global lock order of the sales: promotion name first
+		order_by="name asc",
 	)
 	changed = []
 	for row in rows:
