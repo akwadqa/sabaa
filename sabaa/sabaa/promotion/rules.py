@@ -100,10 +100,17 @@ class PromotionRules:
 
 
 def prevent_manual_edit(doc, method=None) -> None:
-	if doc.get("sales_promotion") and not frappe.flags.from_sales_promotion:
+	"""validate hook of Pricing Rule. The stored value is checked too, so clearing the link does not open
+	the rule for edits."""
+	if frappe.flags.from_sales_promotion:
+		return
+
+	before = doc.get_doc_before_save()
+	promotion = doc.get("sales_promotion") or (before and before.get("sales_promotion"))
+	if promotion:
 		frappe.throw(
 			_("This Pricing Rule belongs to Sales Promotion {0}. Change the promotion instead.").format(
-				doc.sales_promotion
+				promotion
 			),
 			exc=PromotionSetupError,
 		)

@@ -54,6 +54,14 @@ class TestPromotionRules(FrappeTestCase):
 		with self.assertRaises(PromotionSetupError):
 			rule.save()
 
+	def test_clearing_promotion_link_to_edit_rule_is_refused(self):
+		promo = make_sales_promotion([{"item_code": self.item}])
+		rule = frappe.get_doc("Pricing Rule", promo.items[0].pricing_rule)
+		rule.sales_promotion = None
+		rule.discount_percentage = 50
+		with self.assertRaises(PromotionSetupError):
+			rule.save()
+
 	def test_plain_rule_can_still_be_edited(self):
 		rule = frappe.get_doc(
 			{
