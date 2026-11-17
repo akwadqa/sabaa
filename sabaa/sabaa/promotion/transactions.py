@@ -162,10 +162,12 @@ def update_promotion_counts(doc, method=None) -> None:
 def keep_ordered_promotion_price(doc, method=None) -> None:
 	"""before_validate hook of Sales Invoice and Delivery Note.
 
-	ERPNext prices a row made from a Sales Order again, so a promotion that ended after the order goes back
-	to the normal price. The row gets the ordered price back when it lacks the promotion rule of its Sales
-	Order row. A document with "Ignore Pricing Rule" ticked is left alone: that is how a user sets another
-	price, because ERPNext applies the rules of a row again on every save.
+	ERPNext prices a row made from a Sales Order again with the rules active now. A row keeps the Sales
+	Promotion rules and the price of its Sales Order row: a promotion that ended after the order is put back,
+	and a promotion the order did not have is removed (the row is not counted, so it must not sell at a
+	promotion price). Plain Pricing Rules stay with ERPNext. A document with "Ignore Pricing Rule" ticked is
+	left alone: that is how a user sets another price, because ERPNext applies the rules of a row again on
+	every save.
 	"""
 	if doc.get("is_return") or doc.get("ignore_pricing_rule"):
 		return
@@ -190,19 +192,20 @@ def keep_ordered_promotion_price(doc, method=None) -> None:
 				"discount_amount",
 			],
 		)
-		if order_row.pricing_rules
 	}
-	if not order_rows:
-		return
-
 	applied = {
 		name: get_applied_pricing_rules(order_row.pricing_rules) for name, order_row in order_rows.items()
 	}
+	all_rules = {rule for rules in applied.values() for rule in rules}
+	all_rules.update(rule for row in rows for rule in get_applied_pricing_rules(row.get("pricing_rules")))
+	if not all_rules:
+		return
+
 	promotion_rules = set(
 		frappe.get_all(
 			"Pricing Rule",
 			filters={
-				"name": ("in", list({rule for rules in applied.values() for rule in rules})),
+				"name": ("in", list(all_rules)),
 				"sales_promotion": ("is", "set"),
 			},
 			pluck="name",
@@ -215,26 +218,39 @@ def keep_ordered_promotion_price(doc, method=None) -> None:
 			continue
 
 		ordered_rules = [rule for rule in applied[row.so_detail] if rule in promotion_rules]
-		current_rules = get_applied_pricing_rules(row.get("pricing_rules"))
-		if not ordered_rules or set(ordered_rules) <= set(current_rules):
-			continue
-
-		for field in ("price_list_rate", "rate", "discount_percentage", "discount_amount"):
-			row.set(field, order_row[field])
-
-		# plain Pricing Rules stay with ERPNext: only the ordered promotion rules are added
-		added = [rule for rule in ordered_rules if rule not in current_rules]
-		row.pricing_rules = frappe.as_json(current_rules + added)
-
-		if doc.meta.has_field("pricing_rules"):
-			add_pricing_rule_details(doc, row, ordered_rules)
+		keep_order_row_promotions(doc, row, order_row, ordered_rules, promotion_rules)
 
 
-def add_pricing_rule_details(doc, row, rules: list[str]) -> None:
-	existing = {
-		detail.pricing_rule for detail in doc.get("pricing_rules") or [] if detail.child_docname == row.name
-	}
-	for rule in rules:
+def keep_order_row_promotions(
+	doc, row, order_row, ordered_rules: list[str], promotion_rules: set[str]
+) -> None:
+	"""Give the row the promotion rules and the price of its Sales Order row when its promotion rules
+	differ."""
+	current_rules = get_applied_pricing_rules(row.get("pricing_rules"))
+	missing = [rule for rule in ordered_rules if rule not in current_rules]
+	extra = [rule for rule in current_rules if rule in promotion_rules and rule not in ordered_rules]
+	if not missing and not extra:
+		return
+
+	for field in ("price_list_rate", "rate", "discount_percentage", "discount_amount"):
+		row.set(field, order_row[field])
+
+	# "[]" when no rule is left: ERPNext then keeps the copied price instead of looking for rules again
+	row.pricing_rules = frappe.as_json([rule for rule in current_rules if rule not in extra] + missing)
+
+	if doc.meta.has_field("pricing_rules"):
+		update_pricing_rule_details(doc, row, missing, extra)
+
+
+def update_pricing_rule_details(doc, row, added: list[str], removed: list[str]) -> None:
+	details = [
+		detail
+		for detail in doc.get("pricing_rules") or []
+		if not (detail.child_docname == row.name and detail.pricing_rule in removed)
+	]
+	existing = {detail.pricing_rule for detail in details if detail.child_docname == row.name}
+	doc.set("pricing_rules", details)
+	for rule in added:
 		if rule not in existing:
 			doc.append(
 				"pricing_rules",

@@ -135,3 +135,44 @@ class TestOrderedPromotionPrice(FrappeTestCase):
 		rules = invoice.items[0].pricing_rules or ""
 		self.assertIn(promotion_rule, rules)
 		self.assertNotIn(plain.name, rules)
+
+
+class TestOrderedNormalPrice(FrappeTestCase):
+	"""An order placed at the normal price keeps it when a promotion starts before it is invoiced."""
+
+	def setUp(self):
+		frappe.db.savepoint("test_ordered_normal_price")
+		self.addCleanup(lambda: frappe.db.rollback(save_point="test_ordered_normal_price"))
+		self.item = make_test_item()
+		set_item_price(self.item, 10)
+		self.order = make_sales_order(self.item, 5)
+		self.promo = make_sales_promotion([{"item_code": self.item, "discount_percentage": 10}])
+
+	def assert_normal_price(self, row):
+		self.assertEqual(row.rate, 10)
+		self.assertNotIn(self.promo.items[0].pricing_rule, row.pricing_rules or "")
+
+	def get_qty_sold(self):
+		return frappe.db.get_value("Sales Promotion Item", self.promo.items[0].name, "qty_sold")
+
+	def test_invoice_made_during_promotion_keeps_order_price(self):
+		invoice = frappe.get_doc(make_sales_invoice(self.order.name))
+		invoice.insert()
+		self.assert_normal_price(invoice.items[0])
+		self.assertFalse(
+			[d for d in invoice.pricing_rules if d.pricing_rule == self.promo.items[0].pricing_rule]
+		)
+
+		invoice.save()
+		self.assert_normal_price(invoice.items[0])
+		invoice.submit()
+		self.assert_normal_price(invoice.items[0])
+		self.assertEqual(self.get_qty_sold(), 0)
+
+	def test_delivery_note_made_during_promotion_keeps_order_price(self):
+		make_stock_entry(item_code=self.item, target=self.order.set_warehouse, qty=10, rate=5)
+		note = frappe.get_doc(make_delivery_note(self.order.name))
+		note.driver = frappe.db.get_value("Driver", {}, "name", order_by="name")
+		note.insert()
+		self.assert_normal_price(note.items[0])
+		self.assertEqual(note.items[0].rate, 10)
