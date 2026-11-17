@@ -121,6 +121,13 @@ def lock_conflict_message():
 		throw_lock_conflict()
 
 
+def keep_return_price(doc, method=None) -> None:
+	"""before_validate hook of Sales Invoice. A return made against an invoice refunds the original price,
+	as ERPNext desk returns do: the Mobile return API copies the rate but leaves pricing rules on."""
+	if doc.get("is_return") and doc.get("return_against"):
+		doc.ignore_pricing_rule = 1
+
+
 def block_over_limit(doc, method=None) -> None:
 	"""before_submit hook of Sales Invoice and Sales Order. The row lock holds until on_submit counts."""
 	if doc.get("is_return"):
