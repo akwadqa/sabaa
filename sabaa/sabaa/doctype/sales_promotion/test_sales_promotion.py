@@ -5,6 +5,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, today
 
+from sabaa.sabaa.doctype.sales_promotion.sales_promotion import get_item_uoms, refresh_promotion
 from sabaa.sabaa.promotion import (
 	STATUS_ACTIVE,
 	STATUS_CANCELLED,
@@ -14,7 +15,6 @@ from sabaa.sabaa.promotion import (
 	STATUSES,
 	PromotionSetupError,
 )
-from sabaa.sabaa.doctype.sales_promotion.sales_promotion import get_item_uoms, refresh_promotion
 from sabaa.sabaa.promotion.tests.factories import make_sales_promotion, make_test_item
 
 
