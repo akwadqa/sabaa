@@ -11,7 +11,7 @@ Branch: `feat/promotion-limits`. Analysis Artifact with the saved answers: https
 | 2 Count and block | 4, 5 | Done (ddfc799..1feb0a2) | test_counter 22, test_block 10 OK | Task reviews + final review (frappe-code-review) clean after 1 fix wave |
 | 3 Expiry, extension and guards | 6, 7 | Done (4daf30e..a09fcd0) | test_guard 10, test_expiry 6 OK | Task reviews + final review (frappe-code-review) after 1 fix wave; 1 Important carried to Phase 4 Task 8 |
 | 4 Reporting, flags, form and ordered price | 8, 9, 10 | Done (75b4b3b..e97047a) | 102 tests in 9 modules OK | Task reviews + final review (frappe-code-review) clean after 1 fix wave |
-| 5 Validation and handover | 11 | Not started | | |
+| 5 Validation and handover | 11 | Local steps done (lint, whole-branch review + fix wave, browser check, user guide). Staging deploy and manual checks M1-M9 pending. | 112 tests in 11 modules OK | Whole-branch review clean after 1 fix wave |
 
 ## Decisions
 
@@ -107,3 +107,19 @@ Deferred minor findings (for the PR):
 - Summary Sold/Limit are promotion totals even with the item filter. Say so in the user guide.
 - Ticking "Ignore Pricing Rule" drops the ordered price for every row of that document.
 - `test_ordered_price` needs a Driver record (site data).
+
+## Phase 5 notes (17 Nov 2026)
+
+- Lint: ruff 0.8.1 (pinned in .pre-commit-config.yaml, run with uvx) on the branch's Python files. One new finding fixed (import order, b55e3b4). Five lint and two format findings in `hooks.py` and `sales_invoice_under_price_list.py` existed before this branch and were left alone.
+- Browser check M10 done locally (bench serve): UOM list shows only the item's UOMs; Rate / Discount % toggle; submit gives status Active and one Pricing Rule; "Promotion Usage" button opens the report with the filter set; links open in a new tab and escape text; names with "/" open the right form; list colors match. Test records removed afterwards.
+- Found during M10: a cancelled Sales Promotion cannot be deleted from the desk (it and its Pricing Rules link to each other). Documented in the user guide.
+- Whole-branch review (opus): C1 order-mapped rows can pick up a promotion the order never had (uncounted); C2 Sales Order "Update Items" changes qty without count; I1 Mobile returns re-priced by an active promotion; I2 direct Delivery Notes outside the design (user question); minors: expiry job lock order, prevent_manual_edit can be bypassed by clearing the link, report lacks a read permission check, over-billing allowance not counted.
+
+Rulings:
+- C1: the ordered-price restore works both ways on rows made from a Sales Order: it also removes a Sales Promotion rule the order row does not carry and copies back the order row's price.
+- C2: on a submitted Sales Order, "Update Items" may not change qty, add or remove rows that carry a Sales Promotion rule; the message tells the user to cancel and amend.
+- I1: returns made against an invoice set Ignore Pricing Rule, as ERPNext desk returns do, so the refund uses the original price.
+- M1-M3: expiry job processes promotions in name order; prevent_manual_edit also checks the stored value; the report checks read permission on the promotion.
+- Fix wave: c01248b (C1), ef65c9c (C2, hooks on Sales Order Item because ERPNext saves rows before the order), 0b7af42 (I1 safeguard; not reproducible on 15.124.5), 1396da1 (M1), f25559b (M2), 938f379 (M3). 11 modules, 112 tests OK.
+- Parked: Update Items can still change a promotion row's UOM or conversion factor (C2 blocks qty, add and remove). Rare; one more check if wanted.
+- Parked: C1 copies back the four price fields, not margin fields (margins are unlikely on promotion items).

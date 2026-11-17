@@ -14,7 +14,7 @@ Run, from `/home/work/saba-bench`, one module at a time:
 
 ```bash
 bench --site sabaa.local run-tests --app sabaa --module sabaa.sabaa.doctype.sales_promotion.test_sales_promotion
-for m in test_rules test_counter test_block test_expiry test_guard test_price_flag test_ordered_price; do
+for m in test_rules test_counter test_block test_expiry test_guard test_price_flag test_ordered_price test_update_items test_return_price; do
   bench --site sabaa.local run-tests --app sabaa --module sabaa.sabaa.promotion.tests.$m
 done
 bench --site sabaa.local run-tests --app sabaa --module sabaa.sabaa.report.promotion_usage.test_promotion_usage

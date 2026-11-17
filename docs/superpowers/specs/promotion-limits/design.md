@@ -214,7 +214,17 @@ When ERPNext maps a Sales Order to a Sales Invoice or Delivery Note after the pr
 1. Copy `pricing_rules`, `price_list_rate`, `rate`, `discount_percentage` and `discount_amount` from the Sales Order Item, and add the matching `Pricing Rule Detail` row.
 2. Do this only when the row lacks the Sales Order row's promotion rule. Skip documents with `ignore_pricing_rule` set: that is how a user sets another price (ERPNext re-applies a rule's discount on every save while the row carries the rule).
 
+The restore also works the other way: when the mapped row picked up a Sales Promotion rule that the Sales Order row does not carry (the order was placed at the normal price and invoiced during a promotion), the hook removes that rule and its `Pricing Rule Detail` row and copies the order row's price back. Rows made from an order never count, so a promotion price they did not order would be sold uncounted.
+
 ERPNext's validate reuses rules that are already on a row without checking the end date, so the restored price stays. These rows do not count (6.3) and the guard (6.7) skips them. Plain Pricing Rules are left to ERPNext.
+
+### 6.7b Update Items on a submitted Sales Order
+
+ERPNext "Update Items" saves a submitted Sales Order as an update after submit, so the guard, the block and the count do not run. ERPNext saves and deletes the order rows one by one before it saves the order, so the checks sit on Sales Order Item: `before_update_after_submit` refuses a qty change and `before_cancel` refuses removing a row. Together they refuse a change of `qty`, or an added or removed row, on rows that carry a Sales Promotion rule: "Row {idx} ({item_code}) has a promotion price. Quantities on promotion rows cannot be changed with Update Items. Cancel and amend the order instead." Other rows keep working.
+
+### 6.7c Returns keep the original price
+
+A return made against an invoice (`is_return` and `return_against` set) gets `ignore_pricing_rule = 1` in `before_validate`, as ERPNext desk returns do. The Mobile return API copies the original rate, and an active promotion must not re-price the refund. On ERPNext 15.124.5 a return row's negative qty already stops rules from matching, so this is a safeguard against a future ERPNext change. Counting still reads the original row's rules (6.3).
 
 ### 6.8 "Under price list rate" flag
 

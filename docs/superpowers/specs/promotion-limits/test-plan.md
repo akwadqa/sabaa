@@ -25,19 +25,21 @@ This plan lists every check for the feature. The automated tests are written in 
 
 ## 3. Automated tests per module
 
-Counts as of Phase 4 (16 Nov 2026), 102 tests in total.
+Counts as of Phase 5 (17 Nov 2026), 112 tests in total.
 
 | Module | Count | Covers |
 |---|---|---|
 | `sabaa.sabaa.doctype.sales_promotion.test_sales_promotion` | 27 | Schema, permissions, setup checks, status rules and `get_status`, row add/remove after submit, priority, title length, currency, `refresh_promotion`, UOM link query |
-| `sabaa.sabaa.promotion.tests.test_rules` | 10 | One rule per row, sync only on change, cancel disables, extension moves end date, owned rule edit refused, plain rule editable |
+| `sabaa.sabaa.promotion.tests.test_rules` | 11 | One rule per row, sync only on change, cancel disables, extension moves end date, owned rule edit refused, plain rule editable |
 | `sabaa.sabaa.promotion.tests.test_counter` | 22 | Delta count per UOM row, cancel, row and promotion end, SO count, SO to SI once, linked returns (also of SO invoices), standalone returns, amendment chains, lock conflict |
 | `sabaa.sabaa.promotion.tests.test_block` | 11 | Over remaining refused, equal allowed, rows summed incl. amended rules, SO blocked, SO invoice not blocked, returns, locked read, promotion ended under the lock |
-| `sabaa.sabaa.promotion.tests.test_expiry` | 6 | Daily end, last day kept, reopen by days and by limit, expired wins, hook registered |
+| `sabaa.sabaa.promotion.tests.test_expiry` | 7 | Daily end, last day kept, reopen by days and by limit, expired wins, hook registered |
 | `sabaa.sabaa.promotion.tests.test_guard` | 14 | Draft after row end, after end date, SO draft, message, active untouched, plain rule untouched, SO invoice keeps rate, Rate rule re-price, no price refused, Discount keeps typed price, fallback list, drift case |
 | `sabaa.sabaa.promotion.tests.test_price_flag` | 3 | Promotion row skipped, manual discount flagged, mixed rows |
-| `sabaa.sabaa.promotion.tests.test_ordered_price` | 6 | SO to SI and SO to DN to SI keep the ordered price after the end, ignore-pricing-rule edit kept, plain rule left to ERPNext, changed UOM not restored, plain rule of the order row not copied |
-| `sabaa.sabaa.report.promotion_usage.test_promotion_usage` | 3 | Rows match counter with returns, cancels excluded, filter required |
+| `sabaa.sabaa.promotion.tests.test_ordered_price` | 8 | SO to SI and SO to DN to SI keep the ordered price after the end, ignore-pricing-rule edit kept, plain rule left to ERPNext, changed UOM not restored, plain rule of the order row not copied, an order at normal price does not pick up a later promotion (SI and DN) |
+| `sabaa.sabaa.promotion.tests.test_update_items` | 3 | Update Items refuses qty change and row removal on promotion rows; plain rows still work |
+| `sabaa.sabaa.promotion.tests.test_return_price` | 2 | Returns against an invoice keep the original rate and still lower the count |
+| `sabaa.sabaa.report.promotion_usage.test_promotion_usage` | 4 | Rows match counter with returns, cancels excluded, filter required, read permission checked |
 
 ## 4. Edge cases and where they are pinned
 
