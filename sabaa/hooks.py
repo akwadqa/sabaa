@@ -195,6 +195,11 @@ doc_events = {
 		"on_submit": "sabaa.sabaa.promotion.transactions.update_promotion_counts",
 		"on_cancel": "sabaa.sabaa.promotion.transactions.update_promotion_counts",
 	},
+	# ERPNext "Update Items" saves and deletes these rows one by one
+	"Sales Order Item": {
+		"before_update_after_submit": "sabaa.sabaa.promotion.transactions.refuse_promotion_row_update",
+		"before_cancel": "sabaa.sabaa.promotion.transactions.refuse_promotion_row_update",
+	},
 	"Delivery Note": {
 		"before_validate": "sabaa.sabaa.promotion.transactions.keep_ordered_promotion_price",
         "validate": ["sabaa.override.total_qty_by_uom.calculate_total_qty_by_uom"]

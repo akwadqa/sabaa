@@ -378,3 +378,32 @@ def get_normal_price_list_rate(doc, row) -> float:
 			exc=PromotionLimitError,
 		)
 	return flt(price.price_list_rate)
+
+
+def refuse_promotion_row_update(row, method=None) -> None:
+	"""before_update_after_submit and before_cancel hook of Sales Order Item.
+
+	ERPNext "Update Items" saves and deletes the rows of a submitted Sales Order one by one before it saves
+	the order as an update after submit, so the block and the count do not run. A Sales Order hook would
+	compare rows that are already saved; only these row events see the change. ERPNext saves or cancels a
+	submitted Sales Order Item on its own only on this path.
+	"""
+	before = row.get_doc_before_save()
+	rules = get_applied_pricing_rules(row.get("pricing_rules"))
+	if before:
+		rules += get_applied_pricing_rules(before.get("pricing_rules"))
+
+	is_qty_changed = row.docstatus == 2 or not before or flt(before.qty) != flt(row.qty)
+	if not rules or not is_qty_changed:
+		return
+
+	if frappe.get_all(
+		"Pricing Rule", filters={"name": ("in", rules), "sales_promotion": ("is", "set")}, limit=1
+	):
+		frappe.throw(
+			_(
+				"Row {0} ({1}) has a promotion price. Quantities on promotion rows cannot be changed with "
+				"Update Items. Cancel and amend the order instead."
+			).format(row.idx, row.item_code),
+			exc=PromotionLimitError,
+		)
