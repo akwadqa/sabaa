@@ -13,6 +13,7 @@ def execute(filters=None):
 		frappe.throw(_("Sales Promotion is required."), exc=frappe.MandatoryError)
 
 	promotion = frappe.get_doc("Sales Promotion", filters.sales_promotion)
+	promotion.check_permission("read")
 	rows = [row for row in promotion.items if row.pricing_rule]
 	if filters.item_code:
 		rows = [row for row in rows if row.item_code == filters.item_code]

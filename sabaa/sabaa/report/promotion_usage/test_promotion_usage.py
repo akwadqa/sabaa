@@ -38,3 +38,17 @@ class TestPromotionUsage(FrappeTestCase):
 	def test_promotion_filter_is_required(self):
 		with self.assertRaises(frappe.ValidationError):
 			execute({})
+
+	def test_user_without_read_permission_is_refused(self):
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": f"promo-usage-{frappe.generate_hash(length=8)}@example.com",
+				"first_name": "No Promotion Access",
+				"send_welcome_email": 0,
+			}
+		).insert()
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user(user.name)
+		with self.assertRaises(frappe.PermissionError):
+			execute({"sales_promotion": self.promo.name})
