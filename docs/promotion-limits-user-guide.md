@@ -97,6 +97,7 @@ Open the report from the **Promotion Usage** button on a submitted promotion, or
 
 - Invoices with promotion rows do not set the **Under Price List Rate** flag. Manual discounts on other rows still set it.
 - An invoice or delivery note made from a Sales Order keeps the order's price both ways: an order placed at the normal price does not get a promotion that started later.
+- A free line sent by the Mobile App (rate 0) stays free. A promotion does not price it and does not count it toward the limit. On the desk, tick **Free Item** on the row for the same result.
 - A credit note made against an invoice refunds the invoice price, even when a promotion is active.
 - If you invoice more than the order quantity (over-billing allowance), the extra quantity is not counted toward the promotion.
 - A cancelled promotion cannot be deleted from the desk, because it and its Pricing Rules link to each other. Keep it as a record.
