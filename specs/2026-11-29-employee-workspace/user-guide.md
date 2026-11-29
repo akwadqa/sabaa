@@ -17,7 +17,14 @@ You need the HR User or HR Manager role.
 - Click **Nearest Expiry** to show the employee whose paper expires first at the top.
 - Click **Open Report** to open the same employees in the Employee Master Info report. Use the report to export or print.
 
-On a phone, tap the menu button next to the page title to see the filters.
+Click the menu button next to the page title to hide or show the filters. On a phone, tap it to open the filters.
+
+## Add an employee
+
+1. In the list, click **Add Employee**.
+2. Enter the required fields: name, gender, date of birth, date of joining, status and company.
+3. Click **Save**. The new employee opens in the page.
+4. Fill in the rest of the data and record the papers in **Official Documents**.
 
 ## Change employee data
 

@@ -22,9 +22,23 @@ sabaa.employee_workspace.ListView = class ListView {
 		page.set_secondary_action(__("Open Report"), () =>
 			frappe.set_route("query-report", "Employee Master Info", this.report_filters())
 		);
+		if (frappe.model.can_create("Employee")) {
+			page.set_primary_action(__("Add Employee"), () => this.add_employee(), "add");
+		}
 		page.main.html(this.layout());
 		this.bind();
 		this.load();
+	}
+
+	// Ask for the required fields only, then open the new employee here to fill in the rest.
+	add_employee() {
+		frappe.ui.form.make_quick_entry(
+			"Employee",
+			(doc) => this.workspace.open_employee(doc.name),
+			null,
+			null,
+			true
+		);
 	}
 
 	read_state() {

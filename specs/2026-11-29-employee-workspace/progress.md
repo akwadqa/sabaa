@@ -43,6 +43,7 @@ The questions are in the [questions Artifact](https://claude.ai/artifact/48ZMjjL
 - 2026-11-29: Branch made. Design, plan and test plan written. Questions sent to the user.
 - 2026-11-29: Answers read. Design, plan and test plan updated. Q11 still open. Task comment written.
 - 2026-11-29: Phases 1–3, Task 9, Task 11, Task 13 and the Task 12 leave type built on `feat/employee-workspace`. Q11 stays open.
+- 2026-11-29: Review fixes on the page. Section links in the employee sidebar opened "Page not found" (the Frappe router reads every `#...` href as a route), so they are now buttons. The page owns its sidebar toggle and keeps the open or closed state when the user comes back from another page. The list has **Add Employee**: a dialog with the required fields, then the new employee opens in the page.
 
 ## Test results (2026-11-29, sabaa.local)
 
@@ -73,6 +74,9 @@ Ruff and ESLint pass on the changed files.
 | 9 | Approve: new expiry in Official Documents | OK |
 | 15 | Phone width: no page scroll, filters open from the menu button | OK |
 | 18 | Employee Master Info: Link columns open in a new tab | OK |
+| 19 | Section buttons in the employee sidebar scroll to the section, the URL stays the same, and refresh works | OK |
+| 20 | Sidebar toggle: closes and opens on desktop, opens as a menu on a phone, keeps its state after a visit to the HR workspace | OK |
+| 21 | Add Employee: dialog with the required fields, Save opens the new employee in the page | OK |
 | 6, 8, 10–14, 16, 17 | Not run in the browser. 6, 8, 10, 11, 13 are covered by automated tests | Open for staging |
 
 

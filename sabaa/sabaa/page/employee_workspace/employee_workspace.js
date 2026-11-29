@@ -7,10 +7,7 @@ frappe.pages["employee-workspace"].on_page_load = (wrapper) => {
 		single_column: false,
 	});
 	frappe.breadcrumbs.add("HR");
-	// akwad_frappe_fixes collapses page sidebars by default. The filters live in this sidebar.
-	// On a phone, .overlay-sidebar keeps it off screen until the menu button opens it.
-	page.sidebar.show();
-	page.update_sidebar_icon();
+	setup_sidebar_toggle(page, wrapper);
 
 	const base = "/assets/sabaa/js/employee_workspace/";
 	frappe.require(
@@ -25,5 +22,31 @@ frappe.pages["employee-workspace"].on_page_load = (wrapper) => {
 };
 
 frappe.pages["employee-workspace"].on_page_show = (wrapper) => {
+	wrapper.page.sidebar.toggle(wrapper.is_sidebar_open);
+	wrapper.page.update_sidebar_icon();
 	wrapper.employee_workspace?.show();
 };
+
+// akwad_frappe_fixes hides page sidebars and binds the toggle handler of every page to every
+// toggle button, so a click on another page can hide this sidebar. This page owns its toggle and
+// opens with the sidebar shown, because the filters live there. On a phone, .overlay-sidebar keeps
+// the sidebar off screen until the toggle opens it.
+function setup_sidebar_toggle(page, wrapper) {
+	wrapper.is_sidebar_open = true;
+	page.sidebar.show();
+	page.update_sidebar_icon();
+
+	$(wrapper)
+		.find(".sidebar-toggle-btn")
+		.off("click")
+		.on("click", (e) => {
+			e.stopImmediatePropagation();
+			if (frappe.utils.is_xs() || frappe.utils.is_sm()) {
+				page.setup_overlay_sidebar();
+			} else {
+				wrapper.is_sidebar_open = !wrapper.is_sidebar_open;
+				page.sidebar.toggle(wrapper.is_sidebar_open);
+			}
+			page.update_sidebar_icon();
+		});
+}

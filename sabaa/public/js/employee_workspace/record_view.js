@@ -114,12 +114,10 @@ sabaa.employee_workspace.RecordView = class RecordView {
 			<p class="ews-side-title">${__("Sections")}</p>
 			<nav aria-label="${__("Sections")}">${links
 			.map(
-				([
-					key,
-					title,
-					badge,
-				]) => `<a class="ews-side-filter" href="#ews-sec-${key}" data-section="${key}">
-					<span>${esc(title)}</span>${badge ? `<span class="indicator-pill red">${badge}</span>` : ""}</a>`
+				([key, title, badge]) => `<button class="ews-side-filter" data-section="${key}">
+					<span>${esc(title)}</span>${
+					badge ? `<span class="indicator-pill red">${badge}</span>` : ""
+				}</button>`
 			)
 			.join("")}</nav>
 		</div>`);
@@ -292,8 +290,8 @@ sabaa.employee_workspace.RecordView = class RecordView {
 		page.main.on("click.ews", ".ews-open-paper", (e) =>
 			this.renewal.select(e.currentTarget.dataset.paper, true)
 		);
-		page.sidebar.on("click.ews", "a[data-section]", (e) => {
-			e.preventDefault();
+		// Buttons, not "#" links: the Frappe router reads every "#..." href as a route.
+		page.sidebar.on("click.ews", "button[data-section]", (e) => {
 			const key = e.currentTarget.dataset.section;
 			this.collapsed[key] = false;
 			page.main.find(`#ews-sec-${key} .ews-section-body`).removeClass("hidden");
