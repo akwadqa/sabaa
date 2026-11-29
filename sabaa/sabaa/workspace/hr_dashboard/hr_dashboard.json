@@ -17,7 +17,7 @@
  "is_hidden": 0,
  "label": "HR Dashboard",
  "links": [],
- "modified": "2026-11-29 14:00:00.000000",
+ "modified": "2026-11-29 16:30:00.000000",
  "modified_by": "Administrator",
  "module": "Sabaa",
  "name": "HR Dashboard",
@@ -25,7 +25,11 @@
  "owner": "Administrator",
  "public": 1,
  "quick_lists": [],
- "roles": [],
+ "roles": [
+  {
+   "role": "HR Dashboard Access"
+  }
+ ],
  "sequence_id": 0.0,
  "shortcuts": [
   {
