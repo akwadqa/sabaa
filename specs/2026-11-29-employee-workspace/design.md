@@ -1,0 +1,127 @@
+# Employee Workspace: Design
+
+**Status:** Answers received 2026-11-29 from the [questions Artifact](https://claude.ai/artifact/48ZMjjLb74XPz9gokHUjZr). Q11 (Work Accident Leave) is still open.
+
+**Plan:** [plan.md](plan.md) · **Tests:** [test-plan.md](test-plan.md) · **Progress:** [progress.md](progress.md)
+
+## Why
+
+HR at Saba works in the standard Employee form. That form is long, the official papers sit in a separate report, and HR cannot see which papers expire soon. HR asked for one page that shows each employee, their papers and their renewals.
+
+The client will use a new Desk page, "Employee Workspace", for daily work. The Employee DocType stays the database behind the page. HR does not need to open the Employee form.
+
+The approved layout is **Option D** in the design canvas: [Option D list](https://claude.ai/artifact/HCRdQt9gZwWrJ5d4eUmi7j#artboard-EmployeeDesk) and [Option D employee](https://claude.ai/artifact/HCRdQt9gZwWrJ5d4eUmi7j#artboard-EmployeeDeskRecord).
+
+## What exists now
+
+| Item | State |
+|---|---|
+| Official papers | `Employee Reference` DocType. One record per paper copy. `is_current` marks the valid copy. `previous_reference` links a renewal to the old copy. Live data: 70 QID, 19 Passport, 6 Health Insurance, 4 Driving License, 8 Sponsorship. |
+| Paper fields on Employee | Removed by `remove_qid_passport_health_insurance_fields_from_employee`. Data was moved into `Employee Reference`. |
+| Renewal | `make_renewal()` makes a new copy at once. There is no approval. |
+| "View Official Papers" button | On Employee. Opens the `Employee References` report. |
+| Expiry notifications | 4 notifications on Employee (QID, Passport, Health Insurance, Driving License), 30 days before. **They are broken.** They use fields that the removal patch deleted. |
+| Employee Master Sheet | Standard print format in sabaa. |
+| HR Dashboard | Standard workspace in sabaa. The `HR` and `Payroll` workspaces are in `akwad_erpnext_fixes`. |
+| Vehicle | ERPNext `Vehicle`. Custom field `vehicle_type`. `fuel_type` options are Petrol, Diesel, Natural Gas, Electric. All 60 vehicles are Petrol. Employee links to Vehicle with `license_plate`. |
+| Leave types | Annual, Casual, Sick, Unpaid. Two leave policies. |
+| Frontend | sabaa has no Vue frontend. Desk only. |
+
+## Decisions
+
+The user answered the questions on 2026-11-29. Each decision names its question. Items marked **Follow-up** go in the task comment for HR to confirm (see [progress.md, Task comment](progress.md#task-comment)).
+
+1. **Desk Page, not a Vue app (Q1).** The page is a Frappe Desk Page `employee-workspace` in module Sabaa, at `/app/employee-workspace`. Option D copies the Desk list view and the Desk form, so Desk controls and Desk CSS variables match it.
+2. **One owner for paper data: `Employee Reference` (Q2).** We do not add paper number and expiry fields back on Employee. The page, the report and the notifications read the current copy of each paper from `Employee Reference`.
+3. **Paper types (Q3).** The page shows six papers: QID, Passport, Health Card, Health Certificate, Insurance, Driving License. We add `Health Card` and `Health Certificate` to the `document` options. A patch renames `Health Insurance` to `Insurance` on the 6 records. Sponsorship and Contract Document stay in the options but do not show in the Official Documents table.
+4. **Renewal approval with a `status` field (Q7).** `Employee Reference` gets `status`: Draft, Pending Approval, Approved, Rejected. No Frappe `Workflow`. The controller enforces the transitions. On Approve, the new copy becomes current and the old copy stops being current, in one transaction. Existing records get `Approved` by patch. One approval level: HR User submits, HR Manager approves. **Follow-up:** HR confirms the levels and signatories. If HR wants two levels, `status` gets one more state.
+5. **"Correct" without approval.** HR can fix a typing mistake on a current or old copy without a new approval, as Option D shows. The change shows in the document version history (`track_changes` is on).
+6. **Overview fields (Q4).** New custom fields on Employee: `custom_full_name_ar` (Data) and `custom_last_vacation_entry_date` (Date). The existing `custom_return_from_vacation` field stays as it is. **Follow-up:** check with HR whether "Return From Vacation" and "Last Vacation Entry Date" are the same date. If yes, we merge them later. The other fields exist: `department`, `designation`, `nationality`, `date_of_birth`, `date_of_joining`, `cell_number`, `bank_name`, `iban`, `current_address`, emergency contact fields, `reports_to`, `company_email`, `attendance_device_id`, `custom_hfdevice`, `holiday_list`, `default_shift`, approvers, `salary_mode`, `bank_ac_no`, `payroll_cost_center`.
+7. **Employee form layout (Q5).** The client uses the page, so we do not rearrange the Employee form tabs. We only add the two new fields.
+8. **Vehicle (Q6).** New custom fields on Vehicle: `custom_vehicle_owner`, `custom_istimara_no`, `custom_istimara_expiry`. A Property Setter changes `fuel_type` options to `Normal` and `Premium`. There is no data patch. The 60 vehicles keep the old value `Petrol` until HR changes them. The page shows the vehicle from `Employee.license_plate` and saves vehicle fields on the Vehicle record.
+   - Effect: Frappe refuses to save a Select field with a value that is not in its options. A vehicle that still has `Petrol` cannot be saved until HR picks Normal or Premium. The page shows an empty fuel type for these vehicles, so HR must pick one before Save.
+   - **Follow-up:** HR sets the fuel type on the 60 vehicles.
+9. **Notifications (Q8).** We delete the 4 broken Employee notifications. We add standard Notifications (module Sabaa, not fixtures):
+   - `Employee Paper Expiry 60 Days` and `Employee Paper Expiry 30 Days` on `Employee Reference`, `expiry_date`, condition: current, approved, and the employee is Active.
+   - `Vehicle Istimara Expiry 60 Days` and `Vehicle Istimara Expiry 30 Days` on `Vehicle`, `custom_istimara_expiry`.
+   - Default recipients: role HR Manager. **Follow-up:** HR confirms the recipients. A change is an edit of the recipient row.
+10. **Renewal print format (Q9).** Print format `Document Renewal Form` on `Employee Reference`. The user has HR's approved format and will share it. We build the print format from that file. Task 10 starts when the file arrives.
+11. **Employee Master Info report (Q10).** Script Report in sabaa. One row per employee: overview fields, and the number and expiry date of each of the six papers, with a status color. No vehicle columns. Link columns open the record in a new browser tab (Frappe 15 rule). The page's "Export" uses the same query.
+12. **Leave (Q11, open).** Patch creates Leave Type `Work Accident Leave`: paid (`is_lwp = 0`), `max_continuous_days_allowed = 180`. The page Leave section is read-only: balance per leave type and leave history from approved Leave Applications. Leave Ledger, Employee Leave Balance and Employee Leave Balance Summary are standard HRMS reports. We only check them. How employees get the days is still open. See [Work Accident Leave and the current policies](#work-accident-leave-and-the-current-policies).
+13. **Permissions (Q12–Q15).**
+    - Page `employee-workspace`: roles HR Manager and HR User (Q12).
+    - Named users (Q13): Mr. Husein = Hussien Said (`hussien@sabagroup.net`). Mr. Ahmed Mustapha = Ahmed Mostafa (`hr@sabagroup.net`). Mr. Saad = Mohammed Saad (`msaad@sabagroup.net`).
+    - HR workspace and HR Dashboard (Q14): new role `HR Dashboard Access`, given to Hussien Said and Ahmed Mostafa. HR Dashboard belongs to sabaa, so its JSON gets the role. The `HR` workspace belongs to `akwad_erpnext_fixes`. sabaa sets its roles in an `after_migrate` hook, so an update of that app does not undo the limit. No change in `akwad_erpnext_fixes`.
+    - Payroll (Q15): only the Payroll workspace is limited. New role `Payroll Access`, given to Hussien Said and Mohammed Saad. The same `after_migrate` hook sets the Payroll workspace roles. Payroll DocType permissions do not change, so HR users with a payroll role can still open payroll documents by link or from the search bar.
+    - Role assignment to users is site data. We do it on the site during handover, not in code.
+14. **"View Official Papers" button (Q16).** We remove the button from Employee. We keep the `Employee References` report.
+
+### Work Accident Leave and the current policies
+
+The user asked why we cannot add the new leave type to the current policies. The live data gives the reason.
+
+- The site has two Leave Policies: "Less Than 5 Years" and "More Than 5 Years". Both are submitted.
+- In HRMS, the leave types table of a submitted Leave Policy cannot change. Its fields do not allow edits after submit.
+- To add a leave type, HR must cancel the policy and amend it. A policy cannot be cancelled while submitted Leave Policy Assignments link to it. 8 assignments link to the first policy and 3 to the second.
+- Each assignment makes its Leave Allocations once, when it is submitted (`leaves_allocated = 1`). An amended policy does not add days to employees who already have an assignment. HR must cancel and submit each assignment again, and this also cancels and makes again their other allocations.
+- Only 11 of the 75 active employees have a Leave Policy Assignment. The other 64 get no allocation from a policy now.
+
+There are three ways forward. The user picks one:
+
+1. **Manual allocation (recommended).** After an accident, HR makes a Leave Allocation of up to 180 days of Work Accident Leave for that employee. No change to the policies. This fits a leave that only some employees need.
+2. **Amend the policies for new assignments only.** Amend both policies to add Work Accident Leave with 180 days. Only employees who get an assignment after the change get the days. The 11 current employees get a manual allocation.
+3. **Amend the policies and assign again.** Amend both policies, then cancel and submit again the 11 assignments. HR must do this on the site, and it needs a check of the leave already taken.
+
+## Page behavior (Option D)
+
+### List view
+
+- Breadcrumb `HR / Employee Workspace`.
+- Left sidebar filters: **Papers** (Expired, Due in 30 Days, Due in 60 Days, with counts) and **Department** (with counts). A second click on a filter clears it.
+- Filter bar: ID, Full Name, Designation, Status (default Active), Clear filters, Nearest Expiry sort.
+- Columns: Full Name, Status, Department, Designation, Nationality, QID Expiry, Passport Expiry, Papers (worst status of the six papers), ID.
+- Page size 20, 100, 500. Count text "12 of 75 active employees".
+- Empty state with a Clear filters button.
+- Click a row to open the employee.
+
+Paper status rule, from the expiry date and today:
+
+| Status | Rule | Color |
+|---|---|---|
+| Expired | expiry < today | red |
+| Due in 30 Days | today ≤ expiry ≤ today + 30 | orange |
+| Due in 60 Days | today + 30 < expiry ≤ today + 60 | yellow |
+| Valid | expiry > today + 60 | green |
+| Pending Approval | a renewal waits for approval | blue |
+| Not Recorded | no current copy | gray |
+
+### Employee view
+
+- Header: name, status, "Not Saved" when there are changes, ID, previous and next employee, Print Master Sheet, Save.
+- Left rail: avatar, Arabic name, designation, section links. The Official Documents link shows the count of papers that need action.
+- Sections in one scroll, each one can collapse: Overview, Official Documents, Document Renewal, Vehicle, Leave, Address and Contact, Attendance and Shift, Approvers, Salary.
+- Save writes only the changed Employee fields in one request. The server accepts only an allow-list of fields. The server checks write permission on Employee.
+- If someone else saved the employee after the page loaded, Save fails with a clear message and the page reloads the record.
+
+### Document Renewal
+
+- Select a paper. The panel shows its status, Print Renewal Form and Renew (or Add Copy when there is no copy).
+- **Current Copy:** reference number, issue date, expiry date, receiving date, place of issue, attachment. "Update Current Copy" corrects it.
+- **New Copy** (after Renew): old document number (read-only), the same fields, new attachment. "Submit for Approval" makes an `Employee Reference` in Pending Approval. The current copy stays valid until approval.
+- **History:** all copies of this paper with status and approval. Approve and Reject show only for a user who can approve. "Correct" edits a row.
+- Renew is disabled while a renewal for the same paper is pending.
+
+## Out of scope
+
+- Custody transfer and allocation. HR uses the standard Asset Movement.
+- Leave Encashment Provision report.
+- Changes to the Employee form layout, except the two new fields.
+- Data entry for missing employee and vehicle data. HR does this after the release.
+
+## Risks
+
+- **Leave Policy change:** see [Work Accident Leave and the current policies](#work-accident-leave-and-the-current-policies).
+- **Payroll workspace limit:** the two named users must have `Payroll Access` before the release, or they lose the Payroll workspace. The limit hides the workspace only. It does not block payroll documents.
+- **HR workspace in another app:** `HR` belongs to `akwad_erpnext_fixes`. sabaa sets its roles after each migrate. If that app renames the workspace, the hook must change too.
+- **Approval levels not confirmed:** if HR wants two levels, `status` gets one more state. The controller and tests change.
+- **Old fuel type values:** vehicles that still have `Petrol` cannot be saved until HR picks a new value.
