@@ -31,12 +31,16 @@ The questions are in the [questions Artifact](https://claude.ai/artifact/48ZMjjL
 | Q8 | Notification recipients (HR) | Default role HR Manager. Follow-up: HR confirms recipients |
 | Q9 | Renewal print format (HR) | The user has the approved format and will share it |
 | Q10 | Report columns | Overview fields and the six papers |
-| Q11 | Work Accident Leave allocation (HR) | **Open.** The user asked why the current policies cannot take the new type. Explanation and options in [design.md](design.md#work-accident-leave-and-the-current-policies) |
+| Q11 | Work Accident Leave allocation (HR) | **Open, now O1.** The user asked why the current policies cannot take the new type. Explanation and options in [design.md](design.md#work-accident-leave-and-the-current-policies) |
 | Q12 | Page access | HR Manager and HR User |
 | Q13 | Named users | Yes: Hussien Said, Ahmed Mostafa, Mohammed Saad |
 | Q14 | HR workspace restriction method | sabaa sets the workspace roles after each migrate |
 | Q15 | Payroll restriction scope | Only the Payroll workspace |
 | Q16 | Remove "View Official Papers" | Remove the button. Keep the report |
+| O5 | How to change reminders later | Keep them in code |
+| O7 | Employee Master Sheet print format | Fix it in a separate task |
+| O8 | When to deploy to staging | Now, as a draft |
+| O10 | How other HR users open the page | The search bar is enough |
 
 ## Log
 

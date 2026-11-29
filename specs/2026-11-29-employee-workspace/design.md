@@ -60,19 +60,21 @@ The user answered the questions on 2026-11-29. Each decision names its question.
 
 ### Work Accident Leave and the current policies
 
-The user asked why we cannot add the new leave type to the current policies. The live data gives the reason.
+The user asked why we cannot add the new leave type to the current policies. Staging data on 2026-11-29 gives the reason.
 
-- The site has two Leave Policies: "Less Than 5 Years" and "More Than 5 Years". Both are submitted.
-- In HRMS, the leave types table of a submitted Leave Policy cannot change. Its fields do not allow edits after submit.
-- To add a leave type, HR must cancel the policy and amend it. A policy cannot be cancelled while submitted Leave Policy Assignments link to it. 8 assignments link to the first policy and 3 to the second.
-- Each assignment makes its Leave Allocations once, when it is submitted (`leaves_allocated = 1`). An amended policy does not add days to employees who already have an assignment. HR must cancel and submit each assignment again, and this also cancels and makes again their other allocations.
-- Only 11 of the 75 active employees have a Leave Policy Assignment. The other 64 get no allocation from a policy now.
+- The site has two submitted Leave Policies. One gives 21 days of Annual Leave, the other 30. Both also give Sick (14), Casual (3) and Unpaid (100) Leave.
+- 15 employees have a submitted Leave Policy Assignment (7 and 8). The assignments made 29 Leave Allocations. These employees have 21 approved Leave Applications.
+- The leave types table of a submitted Leave Policy cannot change (no allow on submit). To change it, HR must cancel and amend the policy.
+- Frappe blocks the cancel while submitted assignments link to the policy, and an assignment cannot be cancelled while its allocations are submitted.
+- An assignment makes its allocations once, at submit (`leaves_allocated = 1`).
+- One employee can have only one submitted assignment for the same dates (`validate_policy_assignment_overlap`). A second policy only for Work Accident Leave cannot go to the 15 employees.
+- A policy gives its days at assignment time. With a policy, every assigned employee shows 180 Work Accident days, with or without an accident.
 
-There are three ways forward. The user picks one:
+The options, as shown in O1 on the open questions page:
 
-1. **Manual allocation (recommended).** After an accident, HR makes a Leave Allocation of up to 180 days of Work Accident Leave for that employee. No change to the policies. This fits a leave that only some employees need.
-2. **Amend the policies for new assignments only.** Amend both policies to add Work Accident Leave with 180 days. Only employees who get an assignment after the change get the days. The 11 current employees get a manual allocation.
-3. **Amend the policies and assign again.** Amend both policies, then cancel and submit again the 11 assignments. HR must do this on the site, and it needs a check of the leave already taken.
+1. **HR allocates days per accident (recommended).** One Leave Allocation of up to 180 days for the injured employee. No change to policies or current data.
+2. **Rebuild the current policies.** Cancel the 29 allocations, the 15 assignments and the 2 policies. Amend the policies with Work Accident Leave, then assign the 15 employees again. All their allocations are made again. The 21 approved leaves count against the new allocations, so HR must check every balance.
+3. **A new policy for new assignments.** The 15 current employees keep their policy and still need option 1 until their assignment ends.
 
 ## Implementation notes
 
