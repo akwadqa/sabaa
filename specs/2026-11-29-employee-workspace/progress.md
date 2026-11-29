@@ -79,6 +79,7 @@ Ruff and ESLint pass on the changed files.
 | 19 | Section buttons in the employee sidebar scroll to the section, the URL stays the same, and refresh works | OK |
 | 20 | Sidebar toggle: closes and opens on desktop, opens as a menu on a phone, keeps its state after a visit to the HR workspace | OK |
 | 21 | Add Employee: dialog with the required fields, Save opens the new employee in the page | OK |
+| 22 | Add Employee dialog on a short screen and a phone: the date picker stays on screen, and closes when the dialog scrolls | OK |
 | 6, 8, 10–14, 16, 17 | Not run in the browser. 6, 8, 10, 11, 13 are covered by automated tests | Open for staging |
 
 

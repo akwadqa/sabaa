@@ -32,12 +32,38 @@ sabaa.employee_workspace.ListView = class ListView {
 
 	// Ask for the required fields only, then open the new employee here to fill in the rest.
 	add_employee() {
-		frappe.ui.form.make_quick_entry(
-			"Employee",
-			(doc) => this.workspace.open_employee(doc.name),
-			null,
-			null,
-			true
+		frappe.ui.form
+			.make_quick_entry(
+				"Employee",
+				(doc) => this.workspace.open_employee(doc.name),
+				null,
+				null,
+				true
+			)
+			.then((quick_entry) => ListView.keep_date_pickers_on_screen(quick_entry.dialog));
+	}
+
+	// Frappe opens a date picker below its field when it fits neither above nor below. The picker
+	// lives outside the dialog, so on a short screen it falls off the bottom and cannot be reached.
+	static keep_date_pickers_on_screen(dialog) {
+		if (!dialog) return;
+		const margin = 8;
+		const controls = Object.values(dialog.fields_dict).filter((control) => control.datepicker);
+		controls.forEach((control) => {
+			const set_position = control.update_datepicker_position.bind(control);
+			control.update_datepicker_position = () => {
+				set_position();
+				const $picker = control.datepicker.$datepicker;
+				const rect = $picker[0].getBoundingClientRect();
+				const overflow = rect.bottom - (window.innerHeight - margin);
+				if (overflow <= 0) return;
+				const shift = Math.min(overflow, rect.top - margin);
+				$picker.css("top", parseFloat($picker.css("top")) - shift);
+			};
+		});
+		// An open picker does not follow the dialog when it scrolls.
+		dialog.$wrapper.on("scroll", () =>
+			controls.forEach((control) => control.datepicker.hide())
 		);
 	}
 
