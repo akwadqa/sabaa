@@ -45,11 +45,14 @@ class PaperStatus:
 	@classmethod
 	def worst(cls, statuses):
 		"""The status of the paper that needs action first, for the Papers column."""
+		statuses = list(statuses)
 		needing_action = [status for status in statuses if status.needs_action]
-		if not needing_action:
-			return STATUSES["valid"]
+		if needing_action:
+			return min(needing_action, key=lambda status: status.rank)
 
-		return min(needing_action, key=lambda status: status.rank)
+		# Without a paper that needs action, show the best state: Valid, then Pending, then Not Recorded.
+		best = next((key for key in ("valid", "pending") if STATUSES[key] in statuses), "not_recorded")
+		return STATUSES[best]
 
 
 STATUS_ORDER = ("expired", "due_30", "due_60", "pending", "valid", "not_recorded")

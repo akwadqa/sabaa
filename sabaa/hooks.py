@@ -53,7 +53,6 @@ doctype_js = {
 	"Stock Entry": "public/js/overrides/stock_entry_custom.js",
 	"Sales Invoice": "public/js/overrides/sales_invoice.js",
 	"Sales Order": "public/js/overrides/sales_order.js",
-	"Employee": "public/js/overrides/employee_reference_button.js",
 	"Company": "public/js/overrides/company.js"
 }
 

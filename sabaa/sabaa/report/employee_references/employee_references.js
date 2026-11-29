@@ -2,7 +2,7 @@
 // For license information, please see license.txt
 
 frappe.query_reports["Employee References"] = {
-	"filters": [
+	filters: [
 		{
 			fieldname: "employee",
 			label: __("Employee"),
@@ -39,10 +39,15 @@ frappe.query_reports["Employee References"] = {
 		});
 	},
 	onload(report) {
-		report.page.add_inner_button(__("Add"), () => {
-			const employee = frappe.query_report.get_filter_value("employee");
-			frappe.new_doc("Employee Reference", { employee });
-		}, null, "primary");
+		report.page.add_inner_button(
+			__("Add"),
+			() => {
+				const employee = frappe.query_report.get_filter_value("employee");
+				frappe.new_doc("Employee Reference", { employee });
+			},
+			null,
+			"primary"
+		);
 
 		report.page.add_inner_button(__("Renew"), () => {
 			const indexes = frappe.query_report.datatable.rowmanager.getCheckedRows();
@@ -69,7 +74,9 @@ frappe.query_reports["Employee References"] = {
 			}
 
 			frappe.confirm(
-				__("Renew {0}? This will create a new reference and mark this one as replaced.", [row.name]),
+				__("Renew {0}? This will create a new reference and mark this one as replaced.", [
+					row.name,
+				]),
 				() => {
 					frappe.call({
 						method: "sabaa.sabaa.doctype.employee_reference.employee_reference.renew_reference",

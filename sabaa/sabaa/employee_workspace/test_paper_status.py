@@ -33,3 +33,6 @@ class TestPaperStatus(FrappeTestCase):
 	def test_worst_ignores_missing_and_pending_papers(self):
 		statuses = [STATUSES["not_recorded"], STATUSES["pending"], STATUSES["valid"]]
 		self.assertEqual(PaperStatus.worst(statuses).key, "valid")
+
+	def test_worst_without_any_paper_is_not_recorded(self):
+		self.assertEqual(PaperStatus.worst([STATUSES["not_recorded"]] * 6).key, "not_recorded")

@@ -22,7 +22,9 @@ frappe.ui.form.on("Employee Reference", {
 		}
 
 		if (frm.doc.status === "Pending Approval" && frappe.user.has_role("HR Manager")) {
-			frm.add_custom_button(__("Approve"), () => frm.call("approve").then(() => frm.reload_doc()));
+			frm.add_custom_button(__("Approve"), () =>
+				frm.call("approve").then(() => frm.reload_doc())
+			);
 			frm.add_custom_button(__("Reject"), () => {
 				frappe.prompt(
 					{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 },
