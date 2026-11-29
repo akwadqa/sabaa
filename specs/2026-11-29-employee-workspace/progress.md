@@ -13,7 +13,7 @@ Branch: `feat/employee-workspace` from `develop`.
 | 3. Desk Page | Done | Browser check done on sabaa.local, see below |
 | 4. Notifications and print format | Partly done | Task 9 done. Task 10 waits on the renewal format file |
 | 5. Report, leave, permissions | Partly done | Tasks 11 and 13 done. Task 12: leave type done, Leave Policy step waits on Q11 |
-| 6. Release | Not started | Staging deploy, staging test, PR |
+| 6. Release | Started | Deployed to staging as a draft on 2026-11-29. Migrate, restart and the staging test are open. PR not opened |
 
 ## Answers
 
@@ -44,6 +44,7 @@ The questions are in the [questions Artifact](https://claude.ai/artifact/48ZMjjL
 - 2026-11-29: Answers read. Design, plan and test plan updated. Q11 still open. Task comment written.
 - 2026-11-29: Phases 1–3, Task 9, Task 11, Task 13 and the Task 12 leave type built on `feat/employee-workspace`. Q11 stays open.
 - 2026-11-29: Review fixes on the page. Section links in the employee sidebar opened "Page not found" (the Frappe router reads every `#...` href as a route), so they are now buttons. The page owns its sidebar toggle and keeps the open or closed state when the user comes back from another page. The list has **Add Employee**: a dialog with the required fields, then the new employee opens in the page.
+- 2026-11-29: Branch pushed to `upstream/feat/employee-workspace` (bd62043). Deployed to staging (`nameer-remote`, `sabaa.akwad.qa`) as draft label `employee-workspace`, 73 files, on top of staging's branch `feat/customer-group-ledger-summary` (17e7667). No branch switch and no overwrite. `bench migrate` and `bench restart` must be run by hand on the server (0 post-remote hooks).
 
 ## Test results (2026-11-29, sabaa.local)
 
