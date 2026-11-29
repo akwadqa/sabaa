@@ -70,7 +70,7 @@ The user asked why we cannot add the new leave type to the current policies. Sta
 - One employee can have only one submitted assignment for the same dates (`validate_policy_assignment_overlap`). A second policy only for Work Accident Leave cannot go to the 15 employees.
 - A policy gives its days at assignment time. With a policy, every assigned employee shows 180 Work Accident days, with or without an accident.
 
-The options, as shown in O1 on the open questions page:
+HR decides when the days are given (H1) and what the six-month limit covers (H2) on the open questions page. If HR picks "up front", the team picks the setup (T1):
 
 1. **HR allocates days per accident (recommended).** One Leave Allocation of up to 180 days for the injured employee. No change to policies or current data.
 2. **Rebuild the current policies.** Cancel the 29 allocations, the 15 assignments and the 2 policies. Amend the policies with Work Accident Leave, then assign the 15 employees again. All their allocations are made again. The 21 approved leaves count against the new allocations, so HR must check every balance.

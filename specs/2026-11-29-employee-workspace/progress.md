@@ -31,7 +31,7 @@ The questions are in the [questions Artifact](https://claude.ai/artifact/48ZMjjL
 | Q8 | Notification recipients (HR) | Default role HR Manager. Follow-up: HR confirms recipients |
 | Q9 | Renewal print format (HR) | The user has the approved format and will share it |
 | Q10 | Report columns | Overview fields and the six papers |
-| Q11 | Work Accident Leave allocation (HR) | **Open, now O1.** The user asked why the current policies cannot take the new type. Explanation and options in [design.md](design.md#work-accident-leave-and-the-current-policies) |
+| Q11 | Work Accident Leave allocation (HR) | **Open, now H1, H2 and T1** on the open questions page. The user asked why the current policies cannot take the new type. Explanation and options in [design.md](design.md#work-accident-leave-and-the-current-policies) |
 | Q12 | Page access | HR Manager and HR User |
 | Q13 | Named users | Yes: Hussien Said, Ahmed Mostafa, Mohammed Saad |
 | Q14 | HR workspace restriction method | sabaa sets the workspace roles after each migrate |
@@ -41,6 +41,8 @@ The questions are in the [questions Artifact](https://claude.ai/artifact/48ZMjjL
 | O7 | Employee Master Sheet print format | Fix it in a separate task |
 | O8 | When to deploy to staging | Now, as a draft |
 | O10 | How other HR users open the page | The search bar is enough |
+
+The open questions page now has two parts. For HR: H1–H10 (business decisions, including five new ones: the six-month limit, who signs the renewal form, renewal messages, who can fix a current paper, vehicle owner). For the team: T1 (leave policy setup, only if HR picks "up front") and T2 (Salary Payout access).
 
 ## Log
 
