@@ -194,10 +194,20 @@ Read `frontend-desk.md` in `frappe-app-dev` before this phase. Use Desk controls
 - [x] HR Dashboard workspace JSON (sabaa): roles `HR Dashboard Access`.
 - [x] Write `apply_workspace_roles()` in `sabaa/sabaa/workspace_access/__init__.py`. It sets the roles of workspace `HR` to `HR Dashboard Access` and of workspace `Payroll` to `Payroll Access`. It skips a workspace that does not exist and changes nothing when the roles are already right.
 - [x] Add it to `after_migrate` in `hooks.py`, after `sync_custom_html_blocks`. It runs after `akwad_erpnext_fixes` syncs its workspaces, so its roles win.
-- [x] Do not change payroll DocType permissions (Q15).
+- [x] Do not change payroll DocType permissions (Q15). **Reversed on 2026-11-29**, see Task 13b.
 - [x] Write the handover checklist in user-guide.md: give `HR Dashboard Access` to Hussien Said and Ahmed Mostafa, and `Payroll Access` to Hussien Said and Mohammed Saad, before the release.
 - [x] Tests: after `apply_workspace_roles()` the HR and Payroll workspaces have only the new role, a second run changes nothing, and a user without the role does not get the workspace in the sidebar.
 - [x] Run `frappe-code-review`. Commit `feat(employee-workspace): restrict hr dashboard and payroll workspaces`.
+
+### Task 13b: Payroll record permissions
+
+The user corrected Q15 on 2026-11-29: "Payroll: Mr. Husein and Mr. Saad only" means payroll record permissions, not only the Payroll workspace. The open question H11 decides who else keeps access.
+
+- [ ] One patch (runs once, so admin changes after it are kept). For each non-child DocType in the Payroll module: make sure the DocType has Custom DocPerm rows (copy the standard rows first when it has none, so other roles keep their rights), remove the permlevel 0 rows of `HR Manager` and `HR User`, and add a `Payroll Access` row with the rights `HR Manager` had. Keep `Employee` and `Employee Self Service` rows (own salary slip). `System Manager` rows follow the H11 answer.
+- [ ] Payroll reports (Salary Register and the other Payroll module reports): the same role change.
+- [ ] Tests: a user with only `HR User` cannot read a Salary Slip, a user with `Payroll Access` can, an employee still reads their own slip, and a second run changes nothing.
+- [ ] Before the release: give `Payroll Access` to Hussien Said and Mohammed Saad, or they lose payroll access too.
+- [ ] Run `frappe-code-review`. Commit `feat(employee-workspace): limit payroll records to payroll access`.
 
 ## Phase 6: Release
 

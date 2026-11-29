@@ -12,7 +12,7 @@ Branch: `feat/employee-workspace` from `develop`.
 | 2. Workspace API | Done | |
 | 3. Desk Page | Done | Browser check done on sabaa.local, see below |
 | 4. Notifications and print format | Partly done | Task 9 done. Task 10 waits on the renewal format file |
-| 5. Report, leave, permissions | Partly done | Tasks 11 and 13 done. Task 12: leave type done, Leave Policy step waits on Q11 |
+| 5. Report, leave, permissions | Partly done. Task 13b (payroll record permissions) not started | Tasks 11 and 13 done. Task 12: leave type done, Leave Policy step waits on Q11 |
 | 6. Release | Started | Deployed to staging as a draft on 2026-11-29. Migrate, restart and the staging test are open. PR not opened |
 
 ## Answers
@@ -35,7 +35,7 @@ The questions are in the [questions Artifact](https://claude.ai/artifact/48ZMjjL
 | Q12 | Page access | HR Manager and HR User |
 | Q13 | Named users | Yes: Hussien Said, Ahmed Mostafa, Mohammed Saad |
 | Q14 | HR workspace restriction method | sabaa sets the workspace roles after each migrate |
-| Q15 | Payroll restriction scope | Only the Payroll workspace |
+| Q15 | Payroll restriction scope | Only the Payroll workspace. **Corrected 2026-11-29:** the client means payroll record permissions. Task 13b, open question H11 |
 | Q16 | Remove "View Official Papers" | Remove the button. Keep the report |
 | O5 | How to change reminders later | Keep them in code |
 | O7 | Employee Master Sheet print format | Fix it in a separate task |
