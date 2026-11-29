@@ -117,7 +117,7 @@ class EmployeeReference(Document):
 	@frappe.whitelist()
 	def reject(self, reason):
 		self.check_can_approve()
-		if not (reason or "").strip():
+		if not isinstance(reason, str) or not reason.strip():
 			frappe.throw(_("Enter a reason to reject the renewal."))
 
 		self.status = "Rejected"
