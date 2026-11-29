@@ -33,3 +33,4 @@ sabaa.patches.add_employee_workspace_fields
 sabaa.patches.set_employee_reference_status
 sabaa.patches.fill_employee_reference_employee_fields
 sabaa.patches.delete_broken_employee_expiry_notifications
+sabaa.patches.create_work_accident_leave_type

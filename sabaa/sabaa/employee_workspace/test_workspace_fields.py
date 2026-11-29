@@ -34,3 +34,11 @@ class TestEmployeeWorkspaceFields(EmployeeWorkspaceTestCase):
 		add_fields()
 
 		self.assertEqual(frappe.db.get_value("Vehicle", vehicle.name, "fuel_type"), "Petrol")
+
+	def test_work_accident_leave_type(self):
+		from sabaa.patches.create_work_accident_leave_type import execute as create_leave_type
+
+		create_leave_type()
+		leave_type = frappe.get_doc("Leave Type", "Work Accident Leave")
+		self.assertEqual(leave_type.is_lwp, 0)
+		self.assertEqual(leave_type.max_continuous_days_allowed, 180)
