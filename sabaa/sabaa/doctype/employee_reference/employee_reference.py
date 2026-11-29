@@ -4,6 +4,26 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
+from frappe.utils import now_datetime
+
+APPROVER_ROLE = "HR Manager"
+ALLOWED_TRANSITIONS = {
+	"Draft": {"Pending Approval"},
+	"Pending Approval": {"Approved", "Rejected"},
+}
+NEW_COPY_STATUSES = {"Draft", "Pending Approval"}
+
+
+class InvalidReferenceTransitionError(frappe.ValidationError):
+	pass
+
+
+class DuplicatePendingRenewalError(frappe.ValidationError):
+	pass
+
+
+class RenewalApprovalPermissionError(frappe.PermissionError):
+	pass
 
 
 def _pending_own_attachment_cache_key(reference_name):
@@ -11,15 +31,149 @@ def _pending_own_attachment_cache_key(reference_name):
 
 
 class EmployeeReference(Document):
+	def validate(self):
+		if self.is_new():
+			self.validate_new_copy()
+		else:
+			self.validate_status_transition()
+
+		if self.status == "Pending Approval":
+			self.validate_single_pending_renewal()
+
 	def before_save(self):
+		self.keep_previous_attachment()
+
+	def on_trash(self):
+		if frappe.db.exists("Employee Reference", {"previous_reference": self.name}):
+			frappe.throw(
+				_(
+					"Cannot delete {0}: a newer renewal reference links back to it as its previous reference."
+				).format(self.name)
+			)
+
+	def validate_new_copy(self):
+		self.status = self.status or "Draft"
+		if self.status not in NEW_COPY_STATUSES:
+			frappe.throw(
+				_("A new copy must start as Draft or Pending Approval."), exc=InvalidReferenceTransitionError
+			)
+
+		# A copy becomes current only through approve().
+		if self.is_current:
+			frappe.throw(
+				_("A new copy cannot be current before it is approved."), exc=InvalidReferenceTransitionError
+			)
+
+	def validate_status_transition(self):
+		if not self.has_value_changed("status"):
+			return
+
+		old_status = self.get_doc_before_save().status
+		if self.status not in ALLOWED_TRANSITIONS.get(old_status, set()):
+			frappe.throw(
+				_("Status cannot change from {0} to {1}.").format(_(old_status), _(self.status)),
+				exc=InvalidReferenceTransitionError,
+			)
+
+	def validate_single_pending_renewal(self):
+		pending = frappe.db.exists(
+			"Employee Reference",
+			{
+				"employee": self.employee,
+				"document": self.document,
+				"status": "Pending Approval",
+				"name": ("!=", self.name),
+			},
+		)
+		if pending:
+			frappe.throw(
+				_("A {0} renewal for this employee already waits for approval: {1}.").format(
+					_(self.document), pending
+				),
+				exc=DuplicatePendingRenewalError,
+			)
+
+	@frappe.whitelist()
+	def submit_for_approval(self):
+		self.check_permission("write")
+		self.status = "Pending Approval"
+		self.save()
+
+	@frappe.whitelist()
+	def approve(self):
+		self.check_can_approve()
+
+		current = self.get_current_copy(for_update=True)
+		if current:
+			current.is_current = 0
+			current.save()
+
+		self.status = "Approved"
+		self.is_current = 1
+		self.approved_by = frappe.session.user
+		self.approved_on = now_datetime()
+		self.save()
+
+	@frappe.whitelist()
+	def reject(self, reason):
+		self.check_can_approve()
+		if not (reason or "").strip():
+			frappe.throw(_("Enter a reason to reject the renewal."))
+
+		self.status = "Rejected"
+		self.rejection_reason = reason
+		self.save()
+
+	@frappe.whitelist()
+	def make_renewal(self):
+		new_reference = frappe.new_doc("Employee Reference")
+		new_reference.employee = self.employee
+		new_reference.document = self.document
+		new_reference.designation = self.designation
+		new_reference.license_type = self.license_type
+		new_reference.old_document_no = self.reference_no
+		new_reference.place_of_issue = self.place_of_issue
+		new_reference.previous_attachment = self.attachment
+		new_reference.previous_reference = self.name
+		new_reference.insert()
+
+		return new_reference.name
+
+	@property
+	def can_approve(self):
+		return APPROVER_ROLE in frappe.get_roles()
+
+	def check_can_approve(self):
+		self.check_permission("write")
+		if not self.can_approve:
+			frappe.throw(
+				_("Only a user with the {0} role can approve or reject a renewal.").format(_(APPROVER_ROLE)),
+				exc=RenewalApprovalPermissionError,
+			)
+
+		if self.status != "Pending Approval":
+			frappe.throw(_("Only a renewal that waits for approval can be approved or rejected."))
+
+	def get_current_copy(self, for_update=False):
+		name = frappe.db.get_value(
+			"Employee Reference",
+			{
+				"employee": self.employee,
+				"document": self.document,
+				"is_current": 1,
+				"name": ("!=", self.name),
+			},
+			"name",
+			for_update=for_update,
+		)
+		return frappe.get_doc("Employee Reference", name, for_update=for_update) if name else None
+
+	def keep_previous_attachment(self):
 		if self.is_new() or not self.is_current:
 			return
 
 		before = self.get_doc_before_save()
-		if not before:
-			return
-
-		if not self.has_value_changed("attachment"):
+		if not before or not self.has_value_changed("attachment"):
 			return
 
 		cache_key = _pending_own_attachment_cache_key(self.name)
@@ -35,31 +189,6 @@ class EmployeeReference(Document):
 
 		if previous:
 			self.previous_attachment = previous
-
-	def on_trash(self):
-		if frappe.db.exists("Employee Reference", {"previous_reference": self.name}):
-			frappe.throw(
-				_("Cannot delete {0}: a newer renewal reference links back to it as its previous reference.").format(
-					self.name
-				)
-			)
-
-	@frappe.whitelist()
-	def make_renewal(self):
-		new_reference = frappe.new_doc("Employee Reference")
-		new_reference.employee = self.employee
-		new_reference.document = self.document
-		new_reference.designation = self.designation
-		new_reference.license_type = self.license_type
-		new_reference.old_document_no = self.reference_no
-		new_reference.previous_attachment = self.attachment
-		new_reference.previous_reference = self.name
-		new_reference.insert()
-
-		self.is_current = 0
-		self.save()
-
-		return new_reference.name
 
 
 @frappe.whitelist()

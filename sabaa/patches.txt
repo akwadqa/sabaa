@@ -29,3 +29,5 @@ sabaa.patches.remove_qid_passport_health_insurance_fields_from_employee
 sabaa.patches.set_purchase_analysis_settings
 sabaa.patches.add_invoice_stamp_fields
 sabaa.patches.enable_invoice_stamp_for_woqod_groups
+sabaa.patches.add_employee_workspace_fields
+sabaa.patches.set_employee_reference_status

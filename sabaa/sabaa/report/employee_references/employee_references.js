@@ -14,7 +14,17 @@ frappe.query_reports["Employee References"] = {
 			fieldname: "document",
 			label: __("Document"),
 			fieldtype: "Select",
-			options: ["", "QID", "Passport", "Health Insurance", "Driving License", "Contract"],
+			options: [
+				"",
+				"QID",
+				"Passport",
+				"Health Card",
+				"Health Certificate",
+				"Insurance",
+				"Driving License",
+				"Sponsorship",
+				"Contract",
+			],
 		},
 		{
 			fieldname: "show_current_only",

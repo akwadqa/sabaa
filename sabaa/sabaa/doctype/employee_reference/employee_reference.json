@@ -28,7 +28,13 @@
   "previous_attachment",
   "column_break_3",
   "previous_reference",
-  "is_current"
+  "is_current",
+  "section_break_approval",
+  "status",
+  "rejection_reason",
+  "column_break_approval",
+  "approved_by",
+  "approved_on"
  ],
  "fields": [
   {
@@ -46,7 +52,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Document",
-   "options": "QID\nPassport\nHealth Insurance\nDriving License\nSponsorship\nContract",
+   "options": "QID\nPassport\nHealth Card\nHealth Certificate\nInsurance\nDriving License\nSponsorship\nContract",
    "reqd": 1
   },
   {
@@ -166,19 +172,60 @@
    "read_only": 1
   },
   {
-   "default": "1",
+   "default": "0",
    "fieldname": "is_current",
    "fieldtype": "Check",
    "hidden": 1,
    "in_list_view": 1,
    "label": "Is Current",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "section_break_approval",
+   "fieldtype": "Section Break",
+   "label": "Approval"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nPending Approval\nApproved\nRejected",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "rejection_reason",
+   "fieldtype": "Small Text",
+   "label": "Rejection Reason",
+   "read_only": 1,
+   "depends_on": "eval:doc.status=='Rejected'"
+  },
+  {
+   "fieldname": "column_break_approval",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
    "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-06 08:45:51.897544",
+ "modified": "2026-11-29 12:30:00.000000",
  "modified_by": "Administrator",
  "module": "Sabaa",
  "name": "Employee Reference",
