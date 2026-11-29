@@ -189,6 +189,9 @@ doc_events = {
 	"App Settings": {
 		"validate": "sabaa.sabaa.invoice_stamp.validate_stamp_files"
 	},
+	"Employee": {
+		"on_update": "sabaa.sabaa.doctype.employee_reference.employee_reference.sync_employee_fields"
+	},
 }
 
 

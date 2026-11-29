@@ -196,3 +196,17 @@ def renew_reference(reference):
 	doc = frappe.get_doc("Employee Reference", reference)
 	doc.check_permission("write")
 	return doc.make_renewal()
+
+
+def sync_employee_fields(doc, method=None):
+	"""Employee on_update: keep the copied name and status on its papers, which the expiry
+	notifications read."""
+	if not (doc.has_value_changed("employee_name") or doc.has_value_changed("status")):
+		return
+
+	frappe.db.set_value(
+		"Employee Reference",
+		{"employee": doc.name},
+		{"employee_name": doc.employee_name, "employee_status": doc.status},
+		update_modified=False,
+	)
