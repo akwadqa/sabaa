@@ -171,7 +171,7 @@ sabaa.employee_workspace.RenewalPanel = class RenewalPanel {
 	}
 
 	render_history() {
-		const { esc, date } = sabaa.employee_workspace;
+		const { esc, date, file_link } = sabaa.employee_workspace;
 		const box = this.body.find(".ews-history");
 		if (!this.history) return;
 		if (!this.history.length) {
@@ -199,13 +199,7 @@ sabaa.employee_workspace.RenewalPanel = class RenewalPanel {
 						: __(h.status);
 					return `<tr><td>${esc(h.reference_no)}</td><td>${esc(date(h.issue_date))}</td>
 						<td>${esc(date(h.expiry_date))}</td><td>${esc(h.place_of_issue)}</td>
-						<td>${
-							h.attachment
-								? `<a href="${esc(
-										h.attachment
-								  )}" target="_blank" rel="noopener">${__("Open")}</a>`
-								: ""
-						}</td>
+						<td>${file_link(h.attachment, __("Open"))}</td>
 						<td><span class="indicator-pill ${
 							h.is_current
 								? "green"
@@ -289,15 +283,9 @@ sabaa.employee_workspace.RenewalPanel = class RenewalPanel {
 	}
 
 	attachment_link(box, url) {
-		const { esc } = sabaa.employee_workspace;
+		const { file_link } = sabaa.employee_workspace;
 		box.append(`<div class="ews-field"><span class="control-label">${__("Attachment")}</span>
-			<div>${
-				url
-					? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(
-							url.split("/").pop()
-					  )}</a>`
-					: "-"
-			}</div></div>`);
+			<div>${file_link(url, (url || "").split("/").pop()) || "-"}</div></div>`);
 	}
 
 	submit(values) {

@@ -16,11 +16,23 @@ sabaa.employee_workspace.pill = (status) => {
 };
 
 sabaa.employee_workspace.avatar = (name, image, size = "small") => {
-	const { esc } = sabaa.employee_workspace;
-	const inner = image
-		? `<img class="avatar-frame" src="${esc(image)}" alt="">`
+	const { esc, safe_url } = sabaa.employee_workspace;
+	const src = safe_url(image);
+	const inner = src
+		? `<img class="avatar-frame" src="${esc(src)}" alt="">`
 		: `<span class="avatar-frame standard-image">${esc(frappe.get_abbr(name || ""))}</span>`;
 	return `<span class="avatar avatar-${size}" aria-hidden="true">${inner}</span>`;
+};
+
+// Attachment values are user input. Only site files and https links become links.
+sabaa.employee_workspace.safe_url = (url) =>
+	typeof url === "string" && (/^\/(?!\/)/.test(url) || url.startsWith("https://")) ? url : "";
+
+sabaa.employee_workspace.file_link = (url, text) => {
+	const { esc, safe_url } = sabaa.employee_workspace;
+	const href = safe_url(url);
+	if (!href) return "";
+	return `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(text)}</a>`;
 };
 
 sabaa.employee_workspace.date = (value) => (value ? frappe.datetime.str_to_user(value) : "");
