@@ -201,13 +201,13 @@ Read `frontend-desk.md` in `frappe-app-dev` before this phase. Use Desk controls
 
 ### Task 13b: Payroll record permissions
 
-The user corrected Q15 on 2026-11-29: "Payroll: Mr. Husein and Mr. Saad only" means payroll record permissions, not only the Payroll workspace. The open question H11 decides who else keeps access.
+The user corrected Q15 on 2026-11-29: "Payroll: Mr. Husein and Mr. Saad only" means payroll record permissions, not only the Payroll workspace. The requirement is clear: only those two users.
 
-- [ ] One patch (runs once, so admin changes after it are kept). For each non-child DocType in the Payroll module: make sure the DocType has Custom DocPerm rows (copy the standard rows first when it has none, so other roles keep their rights), remove the permlevel 0 rows of `HR Manager` and `HR User`, and add a `Payroll Access` row with the rights `HR Manager` had. Keep `Employee` and `Employee Self Service` rows (own salary slip). `System Manager` rows follow the H11 answer.
-- [ ] Payroll reports (Salary Register and the other Payroll module reports): the same role change.
-- [ ] Tests: a user with only `HR User` cannot read a Salary Slip, a user with `Payroll Access` can, an employee still reads their own slip, and a second run changes nothing.
+- [x] `sabaa/sabaa/payroll_access/__init__.py`: for each non-child Payroll DocType except Payroll Settings, copy the standard rules to Custom DocPerm when the DocType has none (other roles keep their rights), remove the rules of `HR Manager`, `HR User` and `System Manager`, and add one `Payroll Access` rule per permlevel with the combined rights. `Employee` and `Employee Self Service` rules stay (own salary slip).
+- [x] Patch `limit_payroll_records_to_payroll_access`, after `create_hr_access_roles`. It runs once, so later admin changes are kept.
+- [x] Payroll reports need no change: all of them read Salary Slip or Payroll Entry and check its report permission.
+- [x] Tests (5): HR roles cannot read payroll records, Payroll Access can, the Employee rule on Salary Slip stays, Payroll Settings stays with System Manager, a new HR rule moves with its rights, a second run changes nothing. The rule-move test fails when the function does nothing.
 - [ ] Before the release: give `Payroll Access` to Hussien Said and Mohammed Saad, or they lose payroll access too.
-- [ ] Run `frappe-code-review`. Commit `feat(employee-workspace): limit payroll records to payroll access`.
 
 ## Phase 6: Release
 

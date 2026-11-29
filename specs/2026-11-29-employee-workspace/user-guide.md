@@ -71,6 +71,6 @@ Users with the HR Manager role get an email and a notification 60 days and 30 da
 Do these steps on the site before HR starts to use the page:
 
 1. Give the role **HR Dashboard Access** to Hussien Said (`hussien@sabagroup.net`) and Ahmed Mostafa (`hr@sabagroup.net`). Only users with this role see the HR and HR Dashboard workspaces.
-2. Give the role **Payroll Access** to Hussien Said and Mohammed Saad (`msaad@sabagroup.net`). Only users with this role see the Payroll workspace.
+2. Give the role **Payroll Access** to Hussien Said and Mohammed Saad (`msaad@sabagroup.net`). Only users with this role can open payroll records (salary slips, salary structures, payroll entries, additional salary, gratuity) and payroll reports, and see the Payroll workspace. HR Manager and HR User no longer open payroll records. Employees still see their own salary slips.
 3. Check that the HR users who must use the page have the HR User or HR Manager role.
 4. Ask HR to set the fuel type of the 60 vehicles and to fill in the missing employee and vehicle data. Use the Employee Master Info report to find empty fields.

@@ -12,7 +12,7 @@ Branch: `feat/employee-workspace` from `develop`.
 | 2. Workspace API | Done | |
 | 3. Desk Page | Done | Browser check done on sabaa.local, see below |
 | 4. Notifications and print format | Partly done | Task 9 done. Task 10 waits on the renewal format file |
-| 5. Report, leave, permissions | Partly done. Task 13b (payroll record permissions) not started | Tasks 11 and 13 done. Task 12: leave type done, Leave Policy step waits on Q11 |
+| 5. Report, leave, permissions | Partly done. Task 13b (payroll record permissions) done locally | Tasks 11 and 13 done. Task 12: leave type done, Leave Policy step waits on Q11 |
 | 6. Release | Started | Deployed to staging as a draft on 2026-11-29. Migrate, restart and the staging test are open. PR not opened |
 
 ## Answers
@@ -35,7 +35,7 @@ The questions are in the [questions Artifact](https://claude.ai/artifact/48ZMjjL
 | Q12 | Page access | HR Manager and HR User |
 | Q13 | Named users | Yes: Hussien Said, Ahmed Mostafa, Mohammed Saad |
 | Q14 | HR workspace restriction method | sabaa sets the workspace roles after each migrate |
-| Q15 | Payroll restriction scope | Only the Payroll workspace. **Corrected 2026-11-29:** the client means payroll record permissions. Task 13b, open question H11 |
+| Q15 | Payroll restriction scope | Only the Payroll workspace. **Corrected 2026-11-29:** the client means payroll record permissions: only Hussien Said and Mohammed Saad. Task 13b |
 | Q16 | Remove "View Official Papers" | Remove the button. Keep the report |
 | O5 | How to change reminders later | Keep them in code |
 | O7 | Employee Master Sheet print format | Fix it in a separate task |
@@ -52,6 +52,7 @@ The open questions page now has two parts. For HR: H1–H10 (business decisions,
 - 2026-11-29: Review fixes on the page. Section links in the employee sidebar opened "Page not found" (the Frappe router reads every `#...` href as a route), so they are now buttons. The page owns its sidebar toggle and keeps the open or closed state when the user comes back from another page. The list has **Add Employee**: a dialog with the required fields, then the new employee opens in the page.
 - 2026-11-29: Branch pushed to `upstream/feat/employee-workspace` (bd62043). Deployed to staging (`nameer-remote`, `sabaa.akwad.qa`) as draft label `employee-workspace`, 73 files, on top of staging's branch `feat/customer-group-ledger-summary` (17e7667). No branch switch and no overwrite. `bench migrate` and `bench restart` must be run by hand on the server (0 post-remote hooks).
 - 2026-11-29: Migrate done on staging. The page first failed with `cannot import name 'APPROVER_ROLE'`: the web workers still had the old `employee_reference` module loaded, because they had not been restarted yet. After `bench restart` (14:44 UTC) the API answers. Staging checks: all 6 patches in Patch Log, page, report, 4 new notifications, leave type, 2 roles and the workspace roles exist. 175 Employee Reference rows are Approved and all have `employee_name`. `get_employees` returns 78 active employees (13 expired, 3 due in 30 days, 5 due in 60 days). `get_employee` loads all sections. No user has the two new roles yet. The browser test on staging is open.
+- 2026-11-29: Task 13b built. Payroll records now open only to `Payroll Access`. On sabaa.local an HR User could read Salary Structure before the patch and cannot after it. 5 new tests pass. The questions page now has H1–H10 for HR only. H1 is the Work Accident Leave table again.
 
 ## Test results (2026-11-29, sabaa.local)
 
