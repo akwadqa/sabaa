@@ -1,0 +1,69 @@
+# Employee Workspace: User Guide
+
+For the HR team at Saba. Employee Workspace is the page for employee data, official papers and paper renewals.
+
+## Open the page
+
+1. Type "Employee Workspace" in the search bar, or open the HR Dashboard and click **Employee Workspace**.
+2. The page opens on the list of active employees.
+
+You need the HR User or HR Manager role.
+
+## Find employees
+
+- Use the **Papers** filters on the left to see employees with an expired paper, or a paper that expires in 30 or 60 days. Click a filter again to clear it.
+- Use the **Department** filters to see one department.
+- Type in **ID**, **Full Name** or **Designation** to search.
+- Click **Nearest Expiry** to show the employee whose paper expires first at the top.
+- Click **Open Report** to open the same employees in the Employee Master Info report. Use the report to export or print.
+
+On a phone, tap the menu button next to the page title to see the filters.
+
+## Change employee data
+
+1. Click an employee.
+2. Change the fields. "Not Saved" shows next to the name.
+3. Click **Save**.
+
+If someone else saved the same employee after you opened it, Save stops and the page loads the new data. Make your change again.
+
+Vehicle fields (owner, fuel type, Istimara) save on the vehicle that is linked to the employee. A vehicle that still has the old fuel type "Petrol" shows an empty fuel type. Pick Normal or Premium before you save.
+
+## Renew a paper
+
+1. In **Official Documents**, click **Renew or edit** on the paper.
+2. In **Document Renewal**, click **Renew**. For a paper with no copy, click **Add Copy**.
+3. Enter the new number, dates and place of issue. Attach the scan.
+4. Click **Submit for Approval**.
+
+The old copy stays valid until an HR Manager approves the new copy. You cannot start a second renewal of the same paper while one waits.
+
+## Approve or reject a renewal
+
+HR Managers see **Approve** and **Reject** in the **History** table.
+
+- **Approve**: the new copy becomes the current copy. The new expiry date shows in the list, the report and the reminders.
+- **Reject**: enter the reason. The current copy does not change.
+
+## Correct a mistake
+
+- To fix the current copy, change its fields in **Current Copy** and click **Update Current Copy**.
+- To fix an old copy, click **Correct** in its History row, change the fields and click **Save Row**.
+
+A correction does not need approval. The change shows in the document history.
+
+## Expiry reminders
+
+Users with the HR Manager role get an email and a notification 60 days and 30 days before:
+
+- a current paper of an active employee expires
+- a vehicle Istimara expires
+
+## Handover checklist (administrator)
+
+Do these steps on the site before HR starts to use the page:
+
+1. Give the role **HR Dashboard Access** to Hussien Said (`hussien@sabagroup.net`) and Ahmed Mostafa (`hr@sabagroup.net`). Only users with this role see the HR and HR Dashboard workspaces.
+2. Give the role **Payroll Access** to Hussien Said and Mohammed Saad (`msaad@sabagroup.net`). Only users with this role see the Payroll workspace.
+3. Check that the HR users who must use the page have the HR User or HR Manager role.
+4. Ask HR to set the fuel type of the 60 vehicles and to fill in the missing employee and vehicle data. Use the Employee Master Info report to find empty fields.

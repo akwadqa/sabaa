@@ -44,10 +44,12 @@ The user answered the questions on 2026-11-29. Each decision names its question.
 9. **Notifications (Q8).** We delete the 4 broken Employee notifications. We add standard Notifications (module Sabaa, not fixtures):
    - `Employee Paper Expiry 60 Days` and `Employee Paper Expiry 30 Days` on `Employee Reference`, `expiry_date`, condition: current, approved, and the employee is Active.
    - `Vehicle Istimara Expiry 60 Days` and `Vehicle Istimara Expiry 30 Days` on `Vehicle`, `custom_istimara_expiry`.
-   - Default recipients: role HR Manager. **Follow-up:** HR confirms the recipients. A change is an edit of the recipient row.
+   - Default recipients: role HR Manager. **Follow-up:** HR confirms the recipients.
+   - A standard notification cannot be edited on a site without developer mode. To change the recipients, we change the notification JSON in sabaa, or an administrator disables it and makes a copy.
+   - A notification condition cannot read the database. So `Employee Reference` keeps a copy of `employee_name` and `employee_status`. An Employee `on_update` hook updates the copy when the name or status changes.
 10. **Renewal print format (Q9).** Print format `Document Renewal Form` on `Employee Reference`. The user has HR's approved format and will share it. We build the print format from that file. Task 10 starts when the file arrives.
 11. **Employee Master Info report (Q10).** Script Report in sabaa. One row per employee: overview fields, and the number and expiry date of each of the six papers, with a status color. No vehicle columns. Link columns open the record in a new browser tab (Frappe 15 rule). The page's "Export" uses the same query.
-12. **Leave (Q11, open).** Patch creates Leave Type `Work Accident Leave`: paid (`is_lwp = 0`), `max_continuous_days_allowed = 180`. The page Leave section is read-only: balance per leave type and leave history from approved Leave Applications. Leave Ledger, Employee Leave Balance and Employee Leave Balance Summary are standard HRMS reports. We only check them. How employees get the days is still open. See [Work Accident Leave and the current policies](#work-accident-leave-and-the-current-policies).
+12. **Leave (Q11, open).** Patch creates Leave Type `Work Accident Leave`: paid (`is_lwp = 0`), `max_leaves_allowed` and `max_continuous_days_allowed` = 180, `include_holiday = 1` so 180 days are about six calendar months. **Follow-up:** HR confirms that holidays inside the leave count. The page Leave section is read-only: balance per leave type and leave history from approved Leave Applications. Leave Ledger, Employee Leave Balance and Employee Leave Balance Summary are standard HRMS reports. We only check them. How employees get the days is still open. See [Work Accident Leave and the current policies](#work-accident-leave-and-the-current-policies).
 13. **Permissions (Q12–Q15).**
     - Page `employee-workspace`: roles HR Manager and HR User (Q12).
     - Named users (Q13): Mr. Husein = Hussien Said (`hussien@sabagroup.net`). Mr. Ahmed Mustapha = Ahmed Mostafa (`hr@sabagroup.net`). Mr. Saad = Mohammed Saad (`msaad@sabagroup.net`).
@@ -71,6 +73,13 @@ There are three ways forward. The user picks one:
 1. **Manual allocation (recommended).** After an accident, HR makes a Leave Allocation of up to 180 days of Work Accident Leave for that employee. No change to the policies. This fits a leave that only some employees need.
 2. **Amend the policies for new assignments only.** Amend both policies to add Work Accident Leave with 180 days. Only employees who get an assignment after the change get the days. The 11 current employees get a manual allocation.
 3. **Amend the policies and assign again.** Amend both policies, then cancel and submit again the 11 assignments. HR must do this on the site, and it needs a check of the leave already taken.
+
+## Implementation notes
+
+- The page code is in `sabaa/public/js/employee_workspace/`. The page entry script loads it with `frappe.require`, so each view stays in its own file.
+- `akwad_frappe_fixes` collapses every page sidebar by default. The page opens its sidebar, because the filters are there. On a phone, the sidebar opens from the menu button.
+- The Payroll workspace is hidden on the site (`is_hidden = 1`) for all users. The role limit is still set on it. If HR uses another payroll workspace, such as "Salary Payout", that workspace is not limited.
+- Most employees on the site have no paper copies yet, so their Papers column shows "Not Recorded".
 
 ## Page behavior (Option D)
 

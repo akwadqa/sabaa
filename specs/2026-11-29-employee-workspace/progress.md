@@ -8,12 +8,12 @@ Branch: `feat/employee-workspace` from `develop`.
 
 | Phase | Status | Notes |
 |---|---|---|
-| 1. Data model | Ready | |
-| 2. Workspace API | Not started | |
-| 3. Desk Page | Not started | |
-| 4. Notifications and print format | Partly blocked | Task 10 waits on the renewal format file |
-| 5. Report, leave, permissions | Partly blocked | Task 12 waits on Q11 |
-| 6. Release | Not started | |
+| 1. Data model | Done | |
+| 2. Workspace API | Done | |
+| 3. Desk Page | Done | Browser check done on sabaa.local, see below |
+| 4. Notifications and print format | Partly done | Task 9 done. Task 10 waits on the renewal format file |
+| 5. Report, leave, permissions | Partly done | Tasks 11 and 13 done. Task 12: leave type done, Leave Policy step waits on Q11 |
+| 6. Release | Not started | Staging deploy, staging test, PR |
 
 ## Answers
 
@@ -42,6 +42,39 @@ The questions are in the [questions Artifact](https://claude.ai/artifact/48ZMjjL
 
 - 2026-11-29: Branch made. Design, plan and test plan written. Questions sent to the user.
 - 2026-11-29: Answers read. Design, plan and test plan updated. Q11 still open. Task comment written.
+- 2026-11-29: Phases 1–3, Task 9, Task 11, Task 13 and the Task 12 leave type built on `feat/employee-workspace`. Q11 stays open.
+
+## Test results (2026-11-29, sabaa.local)
+
+| Module | Result |
+|---|---|
+| `employee_workspace.test_paper_status` | 6 OK |
+| `employee_workspace.test_workspace_fields` | 4 OK |
+| `employee_workspace.test_employee_workspace` | 17 OK |
+| `employee_workspace.test_expiry_notifications` | 5 OK |
+| `doctype.employee_reference.test_employee_reference` | 11 OK |
+| `report.employee_master_info.test_employee_master_info` | 3 OK |
+| `workspace_access.test_workspace_access` | 2 OK |
+| `invoice_stamp.test_invoice_stamp` (existing) | 17 OK |
+| `custom_html_block.test_custom_html_block_sync` (existing) | 3 OK |
+
+Ruff and ESLint pass on the changed files.
+
+## Manual checks (2026-11-29, sabaa.local, as Administrator)
+
+| # | Check | Result |
+|---|---|---|
+| 1 | List shows active employees and filter counts | OK |
+| 2 | Paper filter, second click clears it | OK |
+| 3 | Filters stay in the URL | OK |
+| 4 | Edit, "Not Saved", Save writes to Employee | OK |
+| 5 | Leave with unsaved changes asks first | OK |
+| 7 | Renew, Submit for Approval, Renew disabled while pending | OK |
+| 9 | Approve: new expiry in Official Documents | OK |
+| 15 | Phone width: no page scroll, filters open from the menu button | OK |
+| 18 | Employee Master Info: Link columns open in a new tab | OK |
+| 6, 8, 10–14, 16, 17 | Not run in the browser. 6, 8, 10, 11, 13 are covered by automated tests | Open for staging |
+
 
 ## Task comment
 
@@ -56,10 +89,13 @@ Employee Workspace: items for HR to confirm
 4. Last Vacation Entry Date: we add it as a new field. The Employee record already has "Return From Vacation". Please confirm if these are the same date. If yes, we merge them.
 5. Document renewal form: waiting for the approved format.
 6. Work Accident Leave: the current leave policies are submitted and cannot take a new leave type. Proposed: HR makes a Leave Allocation (up to 180 days) for each employee after an accident.
+7. Work Accident Leave counts holidays inside the leave (180 calendar days, about six months). Please confirm.
 ```
 
 ## Found during analysis
 
 - The 4 Employee expiry notifications use fields that `remove_qid_passport_health_insurance_fields_from_employee` deleted. They cannot send. Task 9 replaces them.
 - Only 11 of 75 active employees have a Leave Policy Assignment.
-- The Payroll workspace has only the Administrator role now.
+- The Payroll workspace has only the Administrator role now, and it is hidden (`is_hidden = 1`) for all users.
+- The Employee Master Sheet print format still reads Employee fields that an earlier patch deleted (`custom_employee_qid`, `qid_expiry`, `driving_license`, `health_insurance_expiry` and others). Those parts print empty. Not changed in this task.
+- Some employee images on sabaa.local are broken because the files are not on the local site.
