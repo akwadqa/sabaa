@@ -49,6 +49,8 @@ sabaa.employee_workspace.RenewalPanel = class RenewalPanel {
 				<label class="control-label" for="ews-paper">${__("Document")}</label>
 				<select id="ews-paper" class="form-control ews-paper">${options}</select>
 				${pill(this.row.status)}
+				<button class="btn btn-default btn-sm ews-print" ${this.print_name ? "" : "disabled"}>
+					${__("Print Renewal Form")}</button>
 				<button class="btn btn-primary btn-sm ews-renew" ${can_renew ? "" : "disabled"}>
 					${this.row.copy.name ? __("Renew") : __("Add Copy")}</button>
 			</div>
@@ -152,8 +154,23 @@ sabaa.employee_workspace.RenewalPanel = class RenewalPanel {
 		});
 	}
 
+	// The pending new copy is the one the employee signs for. Without one, print the current copy.
+	get print_name() {
+		return this.row.pending || this.row.copy.name;
+	}
+
+	print_form() {
+		const params = new URLSearchParams({
+			doctype: "Employee Reference",
+			name: this.print_name,
+			format: "Document Renewal Form",
+		});
+		window.open("/printview?" + params.toString(), "_blank", "noopener");
+	}
+
 	bind() {
 		this.body.find(".ews-paper").on("change", (e) => this.select(e.target.value));
+		this.body.find(".ews-print").on("click", () => this.print_form());
 		this.body.find(".ews-renew").on("click", () => {
 			this.renewing = true;
 			this.render();

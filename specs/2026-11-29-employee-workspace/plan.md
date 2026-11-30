@@ -162,12 +162,12 @@ Read `frontend-desk.md` in `frappe-app-dev` before this phase. Use Desk controls
 
 ### Task 10: Document Renewal Form
 
-**Waits on:** the approved renewal format. The user has it and will share it.
+**Waits on:** nothing. The user shared HR's approved format (Request for Renewal Qatar ID card) on 2026-11-30.
 
-- [ ] Print format `Document Renewal Form` on `Employee Reference`, built from the shared format. It shows the employee, the paper, the old copy, the new copy and the signature boxes in that format.
-- [ ] Link "Print Renewal Form" on the page to this format.
-- [ ] Test: the format renders for a pending and an approved copy.
-- [ ] Commit `feat(employee-workspace): add document renewal print format`.
+- [x] Print format `Document Renewal Form` on `Employee Reference`, built from the shared format. It shows the request date, the paper number, the From and Till dates of the printed copy, and the employee's name, nationality, QID and employee number, with thumb, signature and date boxes.
+- [x] Link "Print Renewal Form" on the page to this format. It prints the pending new copy, or the current copy when nothing is pending.
+- [x] Test: the format renders for a pending and an approved copy.
+- [x] Commit `feat(employee-workspace): add document renewal print format`.
 
 ## Phase 5: Report, leave, permissions
 

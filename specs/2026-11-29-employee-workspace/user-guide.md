@@ -42,6 +42,9 @@ Vehicle fields (owner, fuel type, Istimara) save on the vehicle that is linked t
 2. In **Document Renewal**, click **Renew**. For a paper with no copy, click **Add Copy**.
 3. Enter the new number, dates and place of issue. Attach the scan.
 4. Click **Submit for Approval**.
+5. Click **Print Renewal Form**. The employee signs the form and puts a thumb print on it.
+
+The form shows the From and Till dates of the new copy. If no renewal waits, it shows the current copy.
 
 The old copy stays valid until an HR Manager approves the new copy. You cannot start a second renewal of the same paper while one waits.
 

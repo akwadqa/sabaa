@@ -11,7 +11,7 @@ Branch: `feat/employee-workspace` from `develop`.
 | 1. Data model | Done | |
 | 2. Workspace API | Done | |
 | 3. Desk Page | Done | Browser check done on sabaa.local, see below |
-| 4. Notifications and print format | Partly done | Task 9 done. Task 10 waits on the renewal format file |
+| 4. Notifications and print format | Done | Task 10 built from HR's format on 2026-11-30 |
 | 5. Report, leave, permissions | Partly done. Task 13b (payroll record permissions) done locally | Tasks 11 and 13 done. Task 12: leave type done, Leave Policy step waits on Q11 |
 | 6. Release | Started | Deployed to staging as a draft on 2026-11-29. Migrate, restart and the staging test are open. PR not opened |
 
@@ -29,7 +29,7 @@ The questions are in the [questions Artifact](https://claude.ai/artifact/48ZMjjL
 | Q6 | Fuel type mapping | Options Normal and Premium only. No data patch. Follow-up: HR sets the 60 vehicles |
 | Q7 | Approval levels (HR) | One level: HR Manager approves. Follow-up: HR confirms |
 | Q8 | Notification recipients (HR) | Default role HR Manager. Follow-up: HR confirms recipients |
-| Q9 | Renewal print format (HR) | The user has the approved format and will share it |
+| Q9 | Renewal print format (HR) | Shared on 2026-11-30: "Request for Renewal Qatar ID card". Task 10 |
 | Q10 | Report columns | Overview fields and the six papers |
 | Q11 | Work Accident Leave allocation (HR) | **Open, now H1, H2 and T1** on the open questions page. The user asked why the current policies cannot take the new type. Explanation and options in [design.md](design.md#work-accident-leave-and-the-current-policies) |
 | Q12 | Page access | HR Manager and HR User |
@@ -53,6 +53,7 @@ The open questions page now has two parts. For HR: H1–H10 (business decisions,
 - 2026-11-29: Branch pushed to `upstream/feat/employee-workspace` (bd62043). Deployed to staging (`nameer-remote`, `sabaa.akwad.qa`) as draft label `employee-workspace`, 73 files, on top of staging's branch `feat/customer-group-ledger-summary` (17e7667). No branch switch and no overwrite. `bench migrate` and `bench restart` must be run by hand on the server (0 post-remote hooks).
 - 2026-11-29: Migrate done on staging. The page first failed with `cannot import name 'APPROVER_ROLE'`: the web workers still had the old `employee_reference` module loaded, because they had not been restarted yet. After `bench restart` (14:44 UTC) the API answers. Staging checks: all 6 patches in Patch Log, page, report, 4 new notifications, leave type, 2 roles and the workspace roles exist. 175 Employee Reference rows are Approved and all have `employee_name`. `get_employees` returns 78 active employees (13 expired, 3 due in 30 days, 5 due in 60 days). `get_employee` loads all sections. No user has the two new roles yet. The browser test on staging is open.
 - 2026-11-29: Task 13b built. Payroll records now open only to `Payroll Access`. On sabaa.local an HR User could read Salary Structure before the patch and cannot after it. 5 new tests pass. The questions page now has H1–H10 for HR only. H1 is the Work Accident Leave table again.
+- 2026-11-30: Task 10 built. Print format `Document Renewal Form` on Employee Reference, from HR's approved format. "Print Renewal Form" is on the Document Renewal panel. 2 new tests pass. A PDF for Noorullah Asandeen's QID matches HR's layout. Follow-ups: no employee has Employee Number, so the form prints the ERP ID (for example EMP250036, not 85). Only 8 active employees have Nationality.
 
 ## Test results (2026-11-29, sabaa.local)
 
@@ -65,6 +66,7 @@ The open questions page now has two parts. For HR: H1–H10 (business decisions,
 | `doctype.employee_reference.test_employee_reference` | 11 OK |
 | `report.employee_master_info.test_employee_master_info` | 3 OK |
 | `workspace_access.test_workspace_access` | 2 OK |
+| `employee_workspace.test_document_renewal_form` (2026-11-30) | 2 OK |
 | `invoice_stamp.test_invoice_stamp` (existing) | 17 OK |
 | `custom_html_block.test_custom_html_block_sync` (existing) | 3 OK |
 
@@ -101,7 +103,7 @@ Employee Workspace: items for HR to confirm
 2. Expiry reminders (60 and 30 days before): they go to all users with the HR Manager role for now. Please confirm who must get them, for employee papers and for Istimara.
 3. Fuel type: the options are now Normal and Premium. The 60 vehicles still show the old value "Petrol". HR must pick Normal or Premium for each vehicle. A vehicle cannot be saved until it has one of the new values.
 4. Last Vacation Entry Date: we add it as a new field. The Employee record already has "Return From Vacation". Please confirm if these are the same date. If yes, we merge them.
-5. Document renewal form: waiting for the approved format.
+5. Document renewal form: built from the approved format. "Employee ID No." prints the Employee Number field. No employee has it now, so the form prints the ERP ID (for example EMP250036). Please fill Employee Number (for example 85) for each employee. Only 8 active employees have Nationality.
 6. Work Accident Leave: the current leave policies are submitted and cannot take a new leave type. Proposed: HR makes a Leave Allocation (up to 180 days) for each employee after an accident.
 7. Work Accident Leave counts holidays inside the leave (180 calendar days, about six months). Please confirm.
 ```
