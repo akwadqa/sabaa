@@ -215,7 +215,7 @@ The user corrected Q15 on 2026-11-29: "Payroll: Mr. Husein and Mr. Saad only" me
 
 - [x] Run Ruff and all sabaa tests for the changed modules. Record the results.
 - [x] Run `frappe-code-review` on the full branch.
-- [ ] Deploy to staging (see `akwad-staging-deploy`). The user runs the deploy steps.
+- [x] Deploy to staging (see `akwad-staging-deploy`). Drafts on 2026-11-29 and 2026-11-30. Migrate and restart are run by hand.
 - [ ] Test end to end on staging with an HR User and an HR Manager.
 
 ### Task 15: Handover
