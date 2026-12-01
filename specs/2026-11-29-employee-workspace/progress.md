@@ -12,7 +12,7 @@ Branch: `feat/employee-workspace` from `develop`.
 | 2. Workspace API | Done | |
 | 3. Desk Page | Done | Browser check done on sabaa.local, see below |
 | 4. Notifications and print format | Done | Task 10 built from HR's format on 2026-11-30 |
-| 5. Report, leave, permissions | Partly done. Task 13b (payroll record permissions) done locally | Tasks 11 and 13 done. Task 12: leave type done, Leave Policy step waits on Q11 |
+| 5. Report, leave, permissions | Done | Tasks 11, 12, 13 and 13b done. Q11 answered 2026-12-01 |
 | 6. Release | Started | Deployed to staging as a draft on 2026-11-29 and 2026-11-30. Migrate and restart for the 2026-11-30 deploy, and the staging test, are open. Draft PR #12 |
 
 ## Answers
@@ -31,7 +31,7 @@ The questions are in the [questions Artifact](https://claude.ai/artifact/48ZMjjL
 | Q8 | Notification recipients (HR) | Default role HR Manager. Follow-up: HR confirms recipients |
 | Q9 | Renewal print format (HR) | Shared on 2026-11-30: "Request for Renewal Qatar ID card". Task 10 |
 | Q10 | Report columns | Overview fields and the six papers |
-| Q11 | Work Accident Leave allocation (HR) | **Open, now H1, H2 and T1** on the open questions page. The user asked why the current policies cannot take the new type. Explanation and options in [design.md](design.md#work-accident-leave-and-the-current-policies) |
+| Q11 | Work Accident Leave allocation (HR) | Answered 2026-12-01: a separate leave type outside the current policies. HR allocates the days by hand when an accident happens. Options in [design.md](design.md#work-accident-leave-and-the-current-policies) |
 | Q12 | Page access | HR Manager and HR User |
 | Q13 | Named users | Yes: Hussien Said, Ahmed Mostafa, Mohammed Saad |
 | Q14 | HR workspace restriction method | sabaa sets the workspace roles after each migrate |
@@ -55,6 +55,7 @@ The open questions page now has two parts. For HR: H1–H10 (business decisions,
 - 2026-11-29: Task 13b built. Payroll records now open only to `Payroll Access`. On sabaa.local an HR User could read Salary Structure before the patch and cannot after it. 5 new tests pass. The questions page now has H1–H10 for HR only. H1 is the Work Accident Leave table again.
 - 2026-11-30: Task 10 built. Print format `Document Renewal Form` on Employee Reference, from HR's approved format. "Print Renewal Form" is on the Document Renewal panel. 2 new tests pass. A PDF for Noorullah Asandeen's QID matches HR's layout. Follow-ups: no employee has Employee Number, so the form prints the ERP ID (for example EMP250036, not 85). Only 8 active employees have Nationality.
 - 2026-11-30: Deployed to staging (`nameer-remote`, `sabaa.akwad.qa`) as draft label `employee-workspace`, 13 files: Task 13b, Task 10, the Add Employee date picker fix and the spec files. Staging stays on `feat/customer-group-ledger-summary` (17e7667). No overlaps, no overwrite. `bench migrate` and `bench restart` must be run by hand. After migrate, payroll records open only to `Payroll Access`, and no staging user has that role yet.
+- 2026-12-01: Q11 answered: a separate leave type outside the current policies, allocated by hand when needed. No code change. On sabaa.local a manual allocation of 180 days submits with no policy, and 200 days is refused (rolled back). User guide has the steps.
 - 2026-12-01: Draft PR opened: [#12](https://github.com/akwadqa/sabaa/pull/12).
 
 ## Test results (2026-11-29, sabaa.local)
@@ -106,7 +107,7 @@ Employee Workspace: items for HR to confirm
 3. Fuel type: the options are now Normal and Premium. The 60 vehicles still show the old value "Petrol". HR must pick Normal or Premium for each vehicle. A vehicle cannot be saved until it has one of the new values.
 4. Last Vacation Entry Date: we add it as a new field. The Employee record already has "Return From Vacation". Please confirm if these are the same date. If yes, we merge them.
 5. Document renewal form: built from the approved format. "Employee ID No." prints the Employee Number field. No employee has it now, so the form prints the ERP ID (for example EMP250036). Please fill Employee Number (for example 85) for each employee. Only 8 active employees have Nationality.
-6. Work Accident Leave: the current leave policies are submitted and cannot take a new leave type. Proposed: HR makes a Leave Allocation (up to 180 days) for each employee after an accident.
+6. Work Accident Leave: agreed on 2026-12-01. The leave type stays outside the current leave policies. After an accident, HR makes a Leave Allocation (up to 180 days) for the employee.
 7. Work Accident Leave counts holidays inside the leave (180 calendar days, about six months). Please confirm.
 ```
 

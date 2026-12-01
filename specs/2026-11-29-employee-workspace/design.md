@@ -1,6 +1,6 @@
 # Employee Workspace: Design
 
-**Status:** Answers received 2026-11-29 from the [questions Artifact](https://claude.ai/artifact/48ZMjjLb74XPz9gokHUjZr). Q11 (Work Accident Leave) is still open.
+**Status:** Answers received 2026-11-29 from the [questions Artifact](https://claude.ai/artifact/48ZMjjLb74XPz9gokHUjZr). Q11 (Work Accident Leave) answered on 2026-12-01.
 
 **Plan:** [plan.md](plan.md) · **Tests:** [test-plan.md](test-plan.md) · **Progress:** [progress.md](progress.md)
 
@@ -49,7 +49,7 @@ The user answered the questions on 2026-11-29. Each decision names its question.
    - A notification condition cannot read the database. So `Employee Reference` keeps a copy of `employee_name` and `employee_status`. An Employee `on_update` hook updates the copy when the name or status changes.
 10. **Renewal print format (Q9).** Print format `Document Renewal Form` on `Employee Reference`. Built from HR's approved format "Request for Renewal Qatar ID card". The form prints the pending new copy, or the current copy when nothing is pending. Date is the day the copy was made. From and Till are the copy's issue and expiry dates. For QID the wording is HR's text. For other papers the paper name replaces "Qatar ID card", and the QID row shows the employee's current QID. Employee ID No. is the Employee Number field, or the ERP employee ID when it is empty.
 11. **Employee Master Info report (Q10).** Script Report in sabaa. One row per employee: overview fields, and the number and expiry date of each of the six papers, with a status color. No vehicle columns. Link columns open the record in a new browser tab (Frappe 15 rule). The page's "Export" uses the same query.
-12. **Leave (Q11, open).** Patch creates Leave Type `Work Accident Leave`: paid (`is_lwp = 0`), `max_leaves_allowed` and `max_continuous_days_allowed` = 180, `include_holiday = 1` so 180 days are about six calendar months. **Follow-up:** HR confirms that holidays inside the leave count. The page Leave section is read-only: balance per leave type and leave history from approved Leave Applications. Leave Ledger, Employee Leave Balance and Employee Leave Balance Summary are standard HRMS reports. We only check them. How employees get the days is still open. See [Work Accident Leave and the current policies](#work-accident-leave-and-the-current-policies).
+12. **Leave (Q11).** Patch creates Leave Type `Work Accident Leave`: paid (`is_lwp = 0`), `max_leaves_allowed` and `max_continuous_days_allowed` = 180, `include_holiday = 1` so 180 days are about six calendar months. **Follow-up:** HR confirms that holidays inside the leave count. The page Leave section is read-only: balance per leave type and leave history from approved Leave Applications. Leave Ledger, Employee Leave Balance and Employee Leave Balance Summary are standard HRMS reports. We only check them. **Q11 answer (2026-12-01):** the leave type stays outside the current leave policies. When an accident happens, HR makes a Leave Allocation of up to 180 days for that employee. The leave type refuses more than 180 days in one period. No code and no policy change. See [Work Accident Leave and the current policies](#work-accident-leave-and-the-current-policies).
 13. **Permissions (Q12–Q15).**
     - Page `employee-workspace`: roles HR Manager and HR User (Q12).
     - Named users (Q13): Mr. Husein = Hussien Said (`hussien@sabagroup.net`). Mr. Ahmed Mustapha = Ahmed Mostafa (`hr@sabagroup.net`). Mr. Saad = Mohammed Saad (`msaad@sabagroup.net`).
@@ -70,7 +70,7 @@ The user asked why we cannot add the new leave type to the current policies. Sta
 - One employee can have only one submitted assignment for the same dates (`validate_policy_assignment_overlap`). A second policy only for Work Accident Leave cannot go to the 15 employees.
 - A policy gives its days at assignment time. With a policy, every assigned employee shows 180 Work Accident days, with or without an accident.
 
-HR decides when the days are given (H1) and what the six-month limit covers (H2) on the open questions page. If HR picks "up front", the team picks the setup (T1):
+**Decision (2026-12-01): option 1.** The options that were considered:
 
 1. **HR allocates days per accident (recommended).** One Leave Allocation of up to 180 days for the injured employee. No change to policies or current data.
 2. **Rebuild the current policies.** Cancel the 29 allocations, the 15 assignments and the 2 policies. Amend the policies with Work Accident Leave, then assign the 15 employees again. All their allocations are made again. The 21 approved leaves count against the new allocations, so HR must check every balance.

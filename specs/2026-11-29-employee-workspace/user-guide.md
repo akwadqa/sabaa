@@ -69,6 +69,18 @@ Users with the HR Manager role get an email and a notification 60 days and 30 da
 - a current paper of an active employee expires
 - a vehicle Istimara expires
 
+## Give Work Accident Leave
+
+Work Accident Leave is not in the leave policies. HR gives the days only to an employee who had an accident.
+
+1. Open **Leave Allocation** and click **Add Leave Allocation**.
+2. Select the employee and the leave type **Work Accident Leave**.
+3. Enter the From Date and To Date of the leave period.
+4. Enter the days in **New Leaves Allocated**, up to 180.
+5. Click **Save**, then **Submit**.
+
+The employee then applies for leave with the type Work Accident Leave. The system refuses more than 180 days in one period.
+
 ## Handover checklist (administrator)
 
 Do these steps on the site before HR starts to use the page:

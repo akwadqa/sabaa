@@ -64,7 +64,7 @@ Steps use checkboxes (`- [ ]`). Tick each step when it is done.
 | 2 | 4, 5 | Workspace API with tests | Phase 1 |
 | 3 | 6, 7, 8 | Desk Page: list view, employee view, renewal panel | Phase 2 |
 | 4 | 9, 10 | Notifications and renewal print format | Task 10: the renewal format file from the user |
-| 5 | 11, 12, 13 | Report, leave type, permissions | Task 12: Q11 |
+| 5 | 11, 12, 13 | Report, leave type, permissions | None. Q11 answered 2026-12-01 |
 | 6 | 14, 15 | Review, staging, handover | All |
 
 ---
@@ -181,10 +181,11 @@ Read `frontend-desk.md` in `frappe-app-dev` before this phase. Use Desk controls
 
 ### Task 12: Work Accident Leave
 
-**Waits on:** Q11 for the Leave Policy step only. The leave type is done. The user picks one of the three options in [design.md](design.md#work-accident-leave-and-the-current-policies).
+**Q11 answer (2026-12-01):** option 1. The leave type stays outside the current policies. HR allocates the days by hand after an accident.
 
 - [x] Write `create_work_accident_leave_type.py`: `is_lwp = 0`, `max_continuous_days_allowed = 180`, other values per Q11. No change when it exists.
-- [ ] Leave Policy steps per Q11. Do not cancel or amend a submitted policy in code without the user's approval.
+- [x] Leave Policy steps per Q11: none. No policy change. A manual Leave Allocation of 180 days works on sabaa.local, and 200 days is refused (checked 2026-12-01, rolled back).
+- [x] Add the manual allocation steps to user-guide.md.
 - [x] Check Leave Ledger, Employee Leave Balance and Employee Leave Balance Summary with the new type. Record the result in progress.md.
 - [x] Commit `feat(employee-workspace): add work accident leave type`.
 
