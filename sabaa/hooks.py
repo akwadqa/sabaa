@@ -104,6 +104,7 @@ jinja = {
 after_migrate = [
 	"sabaa.sabaa.custom_html_block.sync_custom_html_blocks",
 	"sabaa.sabaa.workspace_access.apply_workspace_roles",
+	"sabaa.sabaa.doctype.employee_workspace_settings.employee_workspace_settings.sync_reminder_recipients",
 ]
 
 # Uninstallation

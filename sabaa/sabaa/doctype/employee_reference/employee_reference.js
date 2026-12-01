@@ -21,7 +21,15 @@ frappe.ui.form.on("Employee Reference", {
 			);
 		}
 
-		if (frm.doc.status === "Pending Approval" && frappe.user.has_role("HR Manager")) {
+		if (frm.doc.status === "Pending Approval") {
+			frm.dashboard.set_headline(
+				__("Waiting for {0}.", [
+					frappe.utils.escape_html(frm.doc.__onload?.waiting_for || ""),
+				])
+			);
+		}
+
+		if (frm.doc.status === "Pending Approval" && frm.doc.__onload?.can_approve) {
 			frm.add_custom_button(__("Approve"), () =>
 				frm.call("approve").then(() => frm.reload_doc())
 			);

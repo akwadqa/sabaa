@@ -3,10 +3,15 @@
 
 import frappe
 from frappe import _
+from frappe.desk.doctype.notification_log.notification_log import enqueue_create_notification
 from frappe.model.document import Document
 from frappe.utils import now_datetime
 
-APPROVER_ROLE = "HR Manager"
+from sabaa.sabaa.doctype.employee_workspace_settings.employee_workspace_settings import (
+	ApprovalLevel,
+	get_settings,
+)
+
 ALLOWED_TRANSITIONS = {
 	"Draft": {"Pending Approval"},
 	"Pending Approval": {"Approved", "Rejected"},
@@ -39,9 +44,19 @@ class EmployeeReference(Document):
 
 		if self.status == "Pending Approval":
 			self.validate_single_pending_renewal()
+			self.start_approval()
 
 	def before_save(self):
 		self.keep_previous_attachment()
+
+	def on_update(self):
+		if self.flags.notify_approvers:
+			self.notify_approvers()
+
+	def onload(self):
+		if self.status == "Pending Approval":
+			self.set_onload("can_approve", self.can_approve)
+			self.set_onload("waiting_for", self.current_level.title)
 
 	def on_trash(self):
 		if frappe.db.exists("Employee Reference", {"previous_reference": self.name}):
@@ -99,9 +114,20 @@ class EmployeeReference(Document):
 		self.status = "Pending Approval"
 		self.save()
 
+	def start_approval(self):
+		if self.is_new() or self.has_value_changed("status"):
+			self.approval_level = 1
+			self.flags.notify_approvers = True
+
 	@frappe.whitelist()
 	def approve(self):
 		self.check_can_approve()
+
+		if (self.approval_level or 1) < get_settings().level_count:
+			self.approval_level = (self.approval_level or 1) + 1
+			self.flags.notify_approvers = True
+			self.save()
+			return
 
 		current = self.get_current_copy(for_update=True)
 		if current:
@@ -140,19 +166,43 @@ class EmployeeReference(Document):
 		return new_reference.name
 
 	@property
-	def can_approve(self):
-		return APPROVER_ROLE in frappe.get_roles()
+	def current_level(self) -> ApprovalLevel:
+		return ApprovalLevel(get_settings().get_level(self.approval_level or 1))
+
+	@property
+	def can_approve(self) -> bool:
+		return self.status == "Pending Approval" and self.current_level.is_approver(frappe.session.user)
 
 	def check_can_approve(self):
 		self.check_permission("write")
+		if self.status != "Pending Approval":
+			frappe.throw(_("Only a renewal that waits for approval can be approved or rejected."))
+
 		if not self.can_approve:
 			frappe.throw(
-				_("Only a user with the {0} role can approve or reject a renewal.").format(_(APPROVER_ROLE)),
+				_("This renewal waits for {0}. Only that approver can approve or reject it.").format(
+					self.current_level.title
+				),
 				exc=RenewalApprovalPermissionError,
 			)
 
-		if self.status != "Pending Approval":
-			frappe.throw(_("Only a renewal that waits for approval can be approved or rejected."))
+	def notify_approvers(self):
+		users = [user for user in self.current_level.get_users() if user != frappe.session.user]
+		if not users:
+			return
+
+		enqueue_create_notification(
+			users,
+			{
+				"type": "Alert",
+				"document_type": self.doctype,
+				"document_name": self.name,
+				"from_user": frappe.session.user,
+				"subject": _("{0} renewal of {1} waits for your approval").format(
+					_(self.document), self.employee_name or self.employee
+				),
+			},
+		)
 
 	def get_current_copy(self, for_update=False):
 		name = frappe.db.get_value(

@@ -53,11 +53,11 @@ The open questions page now has two parts. For HR: H1–H10 (business decisions,
 | H1 | How employees get Work Accident Leave days | By hand when needed | Yes |
 | H2 | Six-month limit | Per accident | Yes (one allocation per accident) |
 | H3 | Holidays inside the leave | They count | Yes (`include_holiday = 1`) |
-| H4 | Who approves a renewal | HR User > HR Manager > GM > Chairman. HR Manager can also create one | **No.** Built with one level (HR Manager). The choice says "two", the note lists three approvers: confirm |
-| H5 | Who signs the printed form | HR Manager, GM, Chairman, Employee | **No.** The form has the employee box only |
-| H6 | Who gets a message about a renewal | Only the approval parties. Not all employees have a user | **No.** No renewal messages yet |
+| H4 | Who approves a renewal | HR User > HR Manager > GM > Chairman. HR Manager can also create one | Settings: approval levels, chosen in Desk (Phase 7) |
+| H5 | Who signs the printed form | HR Manager, GM, Chairman, Employee | Settings: one signature box per level (Phase 7) |
+| H6 | Who gets a message about a renewal | Only the approval parties. Not all employees have a user | The waiting level gets a notification (Phase 7) |
 | H7 | Who can fix a current paper without approval | Any HR user | Yes |
-| H8 | Who gets the expiry reminders | HR Manager role, and also GM and Chairman | **No.** HR Manager role only |
+| H8 | Who gets the expiry reminders | HR Manager role, and also GM and Chairman | Settings: reminder recipients (Phase 7) |
 | H9 | Last Vacation Entry Date vs Return From Vacation | Different dates | Yes (two fields) |
 | H10 | Vehicle owner | A list, the same as the employee Sponsorship field (Place of Work and Sponsorship) | **No.** `custom_vehicle_owner` is a Data field |
 | O5 | How to change reminders later | In code | Yes |
@@ -77,6 +77,7 @@ The open questions page now has two parts. For HR: H1–H10 (business decisions,
 - 2026-11-30: Task 10 built. Print format `Document Renewal Form` on Employee Reference, from HR's approved format. "Print Renewal Form" is on the Document Renewal panel. 2 new tests pass. A PDF for Noorullah Asandeen's QID matches HR's layout. Follow-ups: no employee has Employee Number, so the form prints the ERP ID (for example EMP250036, not 85). Only 8 active employees have Nationality.
 - 2026-11-30: Deployed to staging (`nameer-remote`, `sabaa.akwad.qa`) as draft label `employee-workspace`, 13 files: Task 13b, Task 10, the Add Employee date picker fix and the spec files. Staging stays on `feat/customer-group-ledger-summary` (17e7667). No overlaps, no overwrite. `bench migrate` and `bench restart` must be run by hand. After migrate, payroll records open only to `Payroll Access`, and no staging user has that role yet.
 - 2026-12-01: Q11 answered: a separate leave type outside the current policies, allocated by hand when needed. No code change. On sabaa.local a manual allocation of 180 days submits with no policy, and 200 days is refused (rolled back). User guide has the steps.
+- 2026-12-01: Phase 7 built (design decision 15): Employee Workspace Settings with approval levels (role or user per level), renewal messages to the waiting level, reminder recipients written into the 4 expiry notifications, one signature box per level on the renewal form, role `Renewal Approver`. Defaults keep the old behavior (HR Manager). 9 new tests pass. The level test fails when approval is one step. The 35 existing renewal, workspace, form and notification tests pass.
 - 2026-12-01: Read HR's answers H1–H10. H4, H5, H6, H8 and H10 need new work (see the HR answers table).
 - 2026-12-01: Draft PR opened: [#12](https://github.com/akwadqa/sabaa/pull/12).
 
@@ -92,6 +93,7 @@ The open questions page now has two parts. For HR: H1–H10 (business decisions,
 | `report.employee_master_info.test_employee_master_info` | 3 OK |
 | `workspace_access.test_workspace_access` | 2 OK |
 | `employee_workspace.test_document_renewal_form` (2026-11-30) | 2 OK |
+| `doctype.employee_workspace_settings.test_employee_workspace_settings` (2026-12-01) | 9 OK |
 | `invoice_stamp.test_invoice_stamp` (existing) | 17 OK |
 | `custom_html_block.test_custom_html_block_sync` (existing) | 3 OK |
 

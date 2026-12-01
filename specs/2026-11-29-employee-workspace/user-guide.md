@@ -81,6 +81,19 @@ Work Accident Leave is not in the leave policies. HR gives the days only to an e
 
 The employee then applies for leave with the type Work Accident Leave. The system refuses more than 180 days in one period.
 
+## Set the approvers and the reminder recipients
+
+Open **Employee Workspace Settings** from the search bar. HR Managers and System Managers can change it.
+
+**Approval Levels:** one row per level, in order. On each row, enter a Title (it prints under the signature box) and pick an Approver Role or an Approver User, not both.
+
+- Example: 1. HR Manager (role HR Manager), 2. General Manager (user of the GM), 3. Chairman (user of the Chairman).
+- A renewal waits at level 1 after Submit for Approval. Each approval moves it to the next level. After the last level, the new copy becomes current.
+- When a renewal waits at a level, the approvers of that level get a notification.
+- An approver must be able to change Employee Reference. Give the **Renewal Approver** role to approvers who have no HR role, for example the GM and the Chairman. The settings do not save until they have it.
+
+**Reminder Recipients:** the roles and users who get the 60 and 30 day expiry reminders for employee papers and Istimara.
+
 ## Handover checklist (administrator)
 
 Do these steps on the site before HR starts to use the page:

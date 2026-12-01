@@ -3,7 +3,6 @@ from dataclasses import asdict
 import frappe
 from frappe import _
 
-from sabaa.sabaa.doctype.employee_reference.employee_reference import APPROVER_ROLE
 from sabaa.sabaa.employee_workspace.paper_status import PAPERS, PaperStatus
 
 COPY_FIELDS = ("reference_no", "issue_date", "expiry_date", "receiving_date", "place_of_issue", "attachment")
@@ -79,13 +78,24 @@ class EmployeePapers:
 
 def get_paper_history(employee: str, paper: str) -> list[dict]:
 	validate_paper(paper)
-	return frappe.get_list(
+	rows = frappe.get_list(
 		"Employee Reference",
 		filters={"employee": employee, "document": paper},
 		fields=list(HISTORY_FIELDS),
 		order_by="creation desc",
 		limit_page_length=0,
 	)
+	for row in rows:
+		if row.status == "Pending Approval":
+			add_approval_state(row)
+	return rows
+
+
+def add_approval_state(row) -> None:
+	"""Who the waiting renewal waits for, and whether the current user is that approver."""
+	renewal = frappe.get_doc("Employee Reference", row.name)
+	row.waiting_for = renewal.current_level.title
+	row.can_approve = renewal.can_approve
 
 
 def submit_renewal(employee: str, paper: str, values: dict) -> str:
@@ -115,10 +125,6 @@ def correct_copy(reference: str, values: dict) -> None:
 	doc = frappe.get_doc("Employee Reference", reference)
 	doc.update(get_copy_values(values))
 	doc.save()
-
-
-def can_approve() -> bool:
-	return APPROVER_ROLE in frappe.get_roles()
 
 
 def validate_paper(paper) -> None:

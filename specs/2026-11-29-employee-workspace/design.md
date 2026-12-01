@@ -58,6 +58,17 @@ The user answered the questions on 2026-11-29. Each decision names its question.
     - Role assignment to users is site data. We do it on the site during handover, not in code.
 14. **"View Official Papers" button (Q16).** We remove the button from Employee. We keep the `Employee References` report.
 
+15. **Employee Workspace Settings (H4, H5, H6, H8; 2026-12-01).** The approvers and the reminder recipients are chosen in Desk, not fixed in code. The user asked for this after HR named the GM and the Chairman, who have no roles on production.
+    - Single DocType `Employee Workspace Settings` (module Sabaa). Roles System Manager and HR Manager can edit it.
+    - **Approval Levels** (child `Renewal Approval Level`): one row per level, in order. Each row has a Title (for example "General Manager") and either an Approver Role or an Approver User, not both.
+    - A renewal waits at level 1 after Submit. Approve at the last level makes the copy current, as before. Approve at an earlier level moves it to the next level. Reject is allowed at any level. Only the approver of the current level can approve or reject.
+    - `Employee Reference.approval_level` (Int, read-only) holds the waiting level. `approved_by` and `approved_on` keep the last approval. Earlier approvals show in the version history (`track_changes` is on).
+    - An approver needs write permission on Employee Reference. New role `Renewal Approver` has read and write on it, for approvers who have no HR role (GM, Chairman). Saving the settings fails when a level's role or user cannot write Employee Reference.
+    - **Renewal messages (H6):** when a renewal waits at a level, the users of that level get a bell notification (and an email when their notification settings allow it). Nobody else gets one.
+    - **Reminder Recipients** (child `Expiry Reminder Recipient`): roles and users. A standard Notification cannot be saved on a site without developer mode, so saving the settings, and each migrate, write these into the recipient rows of the 4 expiry notifications. Users go in as CC emails.
+    - **Signatures (H5):** the Document Renewal Form prints one signature box per approval level, with its Title, below the employee's boxes.
+    - A patch fills the settings when they are empty: one level "HR Manager" (role HR Manager) and the reminder role HR Manager. The behavior is the same as before until someone edits the settings. Renewals that wait now get level 1.
+
 ### Work Accident Leave and the current policies
 
 The user asked why we cannot add the new leave type to the current policies. Staging data on 2026-11-29 gives the reason.

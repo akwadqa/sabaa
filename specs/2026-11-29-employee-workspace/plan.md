@@ -210,6 +210,29 @@ The user corrected Q15 on 2026-11-29: "Payroll: Mr. Husein and Mr. Saad only" me
 - [x] Tests (5): HR roles cannot read payroll records, Payroll Access can, the Employee rule on Salary Slip stays, Payroll Settings stays with System Manager, a new HR rule moves with its rights, a second run changes nothing. The rule-move test fails when the function does nothing.
 - [ ] Before the release: give `Payroll Access` to Hussien Said and Mohammed Saad, or they lose payroll access too.
 
+## Phase 7: Employee Workspace Settings (design decision 15)
+
+### Task 16: Settings DocTypes and defaults
+
+- [x] Child DocTypes `Renewal Approval Level` (title, approver_role, approver_user) and `Expiry Reminder Recipient` (role, user).
+- [x] Single DocType `Employee Workspace Settings` with `approval_levels` and `reminder_recipients`. Validate: at least one level, one of role or user per row, the approver can write Employee Reference.
+- [x] Role `Renewal Approver` with read and write on Employee Reference.
+- [x] Patch `set_employee_workspace_settings`: role, default level and reminder role when empty, `approval_level = 1` on waiting renewals.
+
+### Task 17: Approval levels
+
+- [x] `Employee Reference.approval_level`. Submit sets level 1. Approve moves to the next level or makes the copy current at the last level. Only the current level's approver can approve or reject.
+- [x] Bell notification to the users of the waiting level.
+- [x] Page history and Desk form show Approve and Reject only to the current level's approver, and show which level waits.
+- [x] Tests: three levels in order, wrong approver refused, user-level approver, reject at level 2, notification to the next level, settings validation, one default level works as before.
+
+### Task 18: Reminder recipients and signatures
+
+- [x] Write the reminder recipients into the 4 expiry notifications on settings save and after migrate.
+- [x] Renewal form: one signature box per approval level.
+- [x] Tests: recipients written, form shows the level titles.
+- [x] Run `frappe-code-review`. Commit. Update user-guide.md.
+
 ## Phase 6: Release
 
 ### Task 14: Branch review and staging

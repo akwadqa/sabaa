@@ -5,7 +5,7 @@ from frappe import _
 from frappe.utils import cstr, today
 from hrms.hr.doctype.leave_application.leave_application import get_leave_details
 
-from sabaa.sabaa.employee_workspace.employee_papers import EmployeePapers, can_approve
+from sabaa.sabaa.employee_workspace.employee_papers import EmployeePapers
 from sabaa.sabaa.employee_workspace.paper_status import PaperStatus
 
 # Section layout of the employee view. The editable Employee fields come from here only.
@@ -67,7 +67,6 @@ class EmployeeRecord:
 			"image": self.doc.image,
 			"modified": cstr(self.doc.modified),
 			"can_write": self.doc.has_permission("write"),
-			"can_approve": can_approve(),
 			"sections": self.get_sections(),
 			"papers": EmployeePapers([self.doc.name]).get_paper_rows(self.doc.name),
 			"vehicle": self.get_vehicle(),

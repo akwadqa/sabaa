@@ -1,0 +1,77 @@
+{
+ "actions": [],
+ "creation": "2026-12-01 11:20:22.170388",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "section_approval",
+  "approval_levels",
+  "section_reminders",
+  "reminder_recipients"
+ ],
+ "fields": [
+  {
+   "description": "One row per approval level, in order. Pick a role or a user on each row. A renewal becomes current after the last level approves.",
+   "fieldname": "section_approval",
+   "fieldtype": "Section Break",
+   "label": "Renewal Approval"
+  },
+  {
+   "fieldname": "approval_levels",
+   "fieldtype": "Table",
+   "label": "Approval Levels",
+   "options": "Renewal Approval Level",
+   "reqd": 1
+  },
+  {
+   "description": "Who gets the 60 and 30 day reminders for employee papers and vehicle Istimara.",
+   "fieldname": "section_reminders",
+   "fieldtype": "Section Break",
+   "label": "Expiry Reminders"
+  },
+  {
+   "fieldname": "reminder_recipients",
+   "fieldtype": "Table",
+   "label": "Reminder Recipients",
+   "options": "Expiry Reminder Recipient"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-12-01 11:20:22.170388",
+ "modified_by": "Administrator",
+ "module": "Sabaa",
+ "name": "Employee Workspace Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

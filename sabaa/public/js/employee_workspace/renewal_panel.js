@@ -245,7 +245,7 @@ sabaa.employee_workspace.RenewalPanel = class RenewalPanel {
 	row_actions(h, i) {
 		const { esc } = sabaa.employee_workspace;
 		let html = "";
-		if (h.status === "Pending Approval" && this.view.can_approve) {
+		if (h.status === "Pending Approval" && h.can_approve) {
 			html += `<button class="btn btn-primary btn-xs ews-approve" data-name="${esc(
 				h.name
 			)}">${__("Approve")}</button>
@@ -269,7 +269,7 @@ sabaa.employee_workspace.RenewalPanel = class RenewalPanel {
 			]);
 		}
 		if (h.status === "Rejected") return __("Rejected: {0}", [h.rejection_reason || ""]);
-		if (h.status === "Pending Approval") return __("Waiting for HR Manager");
+		if (h.status === "Pending Approval") return __("Waiting for {0}", [h.waiting_for || ""]);
 		return "";
 	}
 
@@ -325,12 +325,12 @@ sabaa.employee_workspace.RenewalPanel = class RenewalPanel {
 	}
 
 	approve(reference) {
-		this.act(
-			"approve_renewal",
-			{ reference },
-			__("{0} renewal approved. The new expiry date is now on the employee.", [
-				__(this.paper),
-			])
+		this.act("approve_renewal", { reference }, (waiting_for) =>
+			waiting_for
+				? __("{0} renewal approved. It now waits for {1}.", [__(this.paper), waiting_for])
+				: __("{0} renewal approved. The new expiry date is now on the employee.", [
+						__(this.paper),
+				  ])
 		);
 	}
 
@@ -356,16 +356,17 @@ sabaa.employee_workspace.RenewalPanel = class RenewalPanel {
 	run(method, args, note) {
 		frappe
 			.call({ method: sabaa.employee_workspace.API + method, args, freeze: true })
-			.then(() => {
+			.then((response) => {
 				const paper = this.paper;
+				const text = typeof note === "function" ? note(response.message) : note;
 				sabaa.employee_workspace
 					.call("get_employee", { name: this.view.name })
 					.then((r) => {
 						this.record.workspace.reset_page();
 						this.record.render(r.message);
 						this.record.renewal.select(paper);
-						this.record.renewal.render(note);
-						frappe.show_alert({ message: note, indicator: "green" });
+						this.record.renewal.render(text);
+						frappe.show_alert({ message: text, indicator: "green" });
 					});
 			});
 	}

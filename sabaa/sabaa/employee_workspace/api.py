@@ -46,7 +46,10 @@ def correct_copy(reference, values):
 
 @frappe.whitelist(methods=["POST"])
 def approve_renewal(reference):
-	frappe.get_doc("Employee Reference", _name(reference)).approve()
+	"""Returns the title of the next level when the renewal still waits, else None."""
+	renewal = frappe.get_doc("Employee Reference", _name(reference))
+	renewal.approve()
+	return renewal.current_level.title if renewal.status == "Pending Approval" else None
 
 
 @frappe.whitelist(methods=["POST"])
