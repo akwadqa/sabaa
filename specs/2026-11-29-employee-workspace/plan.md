@@ -222,4 +222,4 @@ The user corrected Q15 on 2026-11-29: "Payroll: Mr. Husein and Mr. Saad only" me
 
 - [x] Write `user-guide.md`: open the page, filter, edit, renew, approve, print, report.
 - [ ] Give HR the list of missing employee and vehicle data from the Employee Master Info report.
-- [ ] Open a draft PR to `develop`.
+- [x] Open a draft PR to `develop`: [#12](https://github.com/akwadqa/sabaa/pull/12).

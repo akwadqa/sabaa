@@ -13,7 +13,7 @@ Branch: `feat/employee-workspace` from `develop`.
 | 3. Desk Page | Done | Browser check done on sabaa.local, see below |
 | 4. Notifications and print format | Done | Task 10 built from HR's format on 2026-11-30 |
 | 5. Report, leave, permissions | Partly done. Task 13b (payroll record permissions) done locally | Tasks 11 and 13 done. Task 12: leave type done, Leave Policy step waits on Q11 |
-| 6. Release | Started | Deployed to staging as a draft on 2026-11-29 and 2026-11-30. Migrate and restart for the 2026-11-30 deploy, and the staging test, are open. PR not opened |
+| 6. Release | Started | Deployed to staging as a draft on 2026-11-29 and 2026-11-30. Migrate and restart for the 2026-11-30 deploy, and the staging test, are open. Draft PR #12 |
 
 ## Answers
 
@@ -55,6 +55,7 @@ The open questions page now has two parts. For HR: H1–H10 (business decisions,
 - 2026-11-29: Task 13b built. Payroll records now open only to `Payroll Access`. On sabaa.local an HR User could read Salary Structure before the patch and cannot after it. 5 new tests pass. The questions page now has H1–H10 for HR only. H1 is the Work Accident Leave table again.
 - 2026-11-30: Task 10 built. Print format `Document Renewal Form` on Employee Reference, from HR's approved format. "Print Renewal Form" is on the Document Renewal panel. 2 new tests pass. A PDF for Noorullah Asandeen's QID matches HR's layout. Follow-ups: no employee has Employee Number, so the form prints the ERP ID (for example EMP250036, not 85). Only 8 active employees have Nationality.
 - 2026-11-30: Deployed to staging (`nameer-remote`, `sabaa.akwad.qa`) as draft label `employee-workspace`, 13 files: Task 13b, Task 10, the Add Employee date picker fix and the spec files. Staging stays on `feat/customer-group-ledger-summary` (17e7667). No overlaps, no overwrite. `bench migrate` and `bench restart` must be run by hand. After migrate, payroll records open only to `Payroll Access`, and no staging user has that role yet.
+- 2026-12-01: Draft PR opened: [#12](https://github.com/akwadqa/sabaa/pull/12).
 
 ## Test results (2026-11-29, sabaa.local)
 
