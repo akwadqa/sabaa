@@ -1,0 +1,3 @@
+<p>The Istimara of vehicle {{ doc.name }} ({{ doc.make or "" }} {{ doc.model or "" }}) expires on {{ frappe.format_date(doc.custom_istimara_expiry) }}.</p>
+<p>Istimara No.: {{ doc.custom_istimara_no or "-" }}</p>
+<p><a href="{{ frappe.utils.get_url() }}/app/vehicle/{{ doc.name }}">Open the vehicle</a></p>

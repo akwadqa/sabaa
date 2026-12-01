@@ -1,0 +1,30 @@
+{
+ "attach_print": 0,
+ "channel": "Email",
+ "condition": "",
+ "creation": "2026-11-29 15:00:00.000000",
+ "date_changed": "custom_istimara_expiry",
+ "days_in_advance": 60,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Vehicle",
+ "enabled": 1,
+ "event": "Days Before",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "<p>The Istimara of vehicle {{ doc.name }} ({{ doc.make or \"\" }} {{ doc.model or \"\" }}) expires on {{ frappe.format_date(doc.custom_istimara_expiry) }}.</p>\n<p>Istimara No.: {{ doc.custom_istimara_no or \"-\" }}</p>\n<p><a href=\"{{ frappe.utils.get_url() }}/app/vehicle/{{ doc.name }}\">Open the vehicle</a></p>",
+ "message_type": "HTML",
+ "modified": "2026-11-29 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Sabaa",
+ "name": "Vehicle Istimara Expiry 60 Days",
+ "owner": "Administrator",
+ "recipients": [
+  {
+   "receiver_by_role": "HR Manager"
+  }
+ ],
+ "send_system_notification": 1,
+ "send_to_all_assignees": 0,
+ "subject": "Istimara of vehicle {{ doc.name }} expires in 60 days"
+}

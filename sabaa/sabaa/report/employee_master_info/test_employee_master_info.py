@@ -1,0 +1,42 @@
+# Copyright (c) 2026, Akwad Programming and Contributors
+# See license.txt
+
+import frappe
+from frappe.utils import add_days, getdate, today
+
+from sabaa.sabaa.employee_workspace.testing_records import (
+	EmployeeWorkspaceTestCase,
+	make_reference,
+	make_test_employee,
+)
+from sabaa.sabaa.report.employee_master_info.employee_master_info import execute
+
+
+class TestEmployeeMasterInfo(EmployeeWorkspaceTestCase):
+	def setUp(self):
+		super().setUp()
+		self.expired = make_test_employee("report_expired")
+		self.valid = make_test_employee("report_valid")
+		make_reference(self.expired, "Health Card", add_days(today(), -5), reference_no="HC-1")
+		make_reference(self.valid, "Health Card", add_days(today(), 300), reference_no="HC-2")
+
+	def get_rows(self, **filters):
+		_columns, rows = execute(frappe._dict(filters))
+		return {row["name"]: row for row in rows if row["name"] in (self.expired, self.valid)}
+
+	def test_paper_columns(self):
+		columns, _rows = execute(frappe._dict())
+		fieldnames = {column["fieldname"] for column in columns}
+		self.assertTrue({"qid_no", "qid_expiry", "driving_license_expiry", "papers"} <= fieldnames)
+
+		row = self.get_rows()[self.expired]
+		self.assertEqual(row["health_card_no"], "HC-1")
+		self.assertEqual(getdate(row["health_card_expiry"]), getdate(add_days(today(), -5)))
+		self.assertEqual(row["health_card_expiry_status"]["key"], "expired")
+
+	def test_paper_status_filter(self):
+		self.assertEqual(set(self.get_rows(paper_status="expired")), {self.expired})
+
+	def test_status_filter(self):
+		frappe.db.set_value("Employee", self.valid, "status", "Inactive")
+		self.assertEqual(set(self.get_rows(status="Active")), {self.expired})

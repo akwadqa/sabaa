@@ -1,0 +1,3 @@
+<p>The {{ doc.document }} of {{ doc.employee_name }} ({{ doc.employee }}) expires on {{ frappe.format_date(doc.expiry_date) }}.</p>
+<p>Reference number: {{ doc.reference_no or "-" }}</p>
+<p><a href="{{ frappe.utils.get_url() }}/app/employee-workspace/{{ doc.employee }}">Open the employee in Employee Workspace</a></p>

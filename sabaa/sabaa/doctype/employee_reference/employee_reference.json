@@ -6,6 +6,8 @@
  "engine": "InnoDB",
  "field_order": [
   "employee",
+  "employee_name",
+  "employee_status",
   "document",
   "reference_no",
   "column_break_1",
@@ -28,7 +30,14 @@
   "previous_attachment",
   "column_break_3",
   "previous_reference",
-  "is_current"
+  "is_current",
+  "section_break_approval",
+  "status",
+  "approval_level",
+  "rejection_reason",
+  "column_break_approval",
+  "approved_by",
+  "approved_on"
  ],
  "fields": [
   {
@@ -38,7 +47,24 @@
    "in_standard_filter": 1,
    "label": "Employee",
    "options": "Employee",
-   "reqd": 1
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fetch_from": "employee.employee_name",
+   "fieldname": "employee_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Employee Name",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "employee.status",
+   "fieldname": "employee_status",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Employee Status",
+   "read_only": 1
   },
   {
    "fieldname": "document",
@@ -46,7 +72,7 @@
    "in_list_view": 1,
    "in_standard_filter": 1,
    "label": "Document",
-   "options": "QID\nPassport\nHealth Insurance\nDriving License\nSponsorship\nContract",
+   "options": "QID\nPassport\nHealth Card\nHealth Certificate\nInsurance\nDriving License\nSponsorship\nContract",
    "reqd": 1
   },
   {
@@ -166,19 +192,68 @@
    "read_only": 1
   },
   {
-   "default": "1",
+   "default": "0",
    "fieldname": "is_current",
    "fieldtype": "Check",
    "hidden": 1,
    "in_list_view": 1,
    "label": "Is Current",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "section_break_approval",
+   "fieldtype": "Section Break",
+   "label": "Approval"
+  },
+  {
+   "default": "Draft",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Draft\nPending Approval\nApproved\nRejected",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "depends_on": "eval:doc.status==\"Pending Approval\"",
+   "description": "The level in Employee Workspace Settings that must approve next.",
+   "fieldname": "approval_level",
+   "fieldtype": "Int",
+   "label": "Approval Level",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.status=='Rejected'",
+   "fieldname": "rejection_reason",
+   "fieldtype": "Small Text",
+   "label": "Rejection Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_approval",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "approved_by",
+   "fieldtype": "Link",
+   "label": "Approved By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "fieldname": "approved_on",
+   "fieldtype": "Datetime",
+   "label": "Approved On",
    "read_only": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-06 08:45:51.897544",
+ "modified": "2026-12-01 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sabaa",
  "name": "Employee Reference",
@@ -217,6 +292,17 @@
    "report": 1,
    "role": "HR User",
    "share": 1,
+   "write": 1
+  },
+  {
+   "create": 0,
+   "delete": 0,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Renewal Approver",
+   "share": 0,
    "write": 1
   }
  ],

@@ -22,6 +22,7 @@ sabaa.patches.add_sales_collection_accounts_field_to_company
 sabaa.patches.add_assigned_area_field_to_sales_person
 sabaa.patches.add_assigned_area_field_to_trip
 sabaa.patches.add_area_fields_to_address
+sabaa.patches.create_renewal_approver_role
 
 [post_model_sync]
 sabaa.patches.backfill_employee_references_from_official_papers
@@ -29,3 +30,11 @@ sabaa.patches.remove_qid_passport_health_insurance_fields_from_employee
 sabaa.patches.set_purchase_analysis_settings
 sabaa.patches.add_invoice_stamp_fields
 sabaa.patches.enable_invoice_stamp_for_woqod_groups
+sabaa.patches.add_employee_workspace_fields
+sabaa.patches.set_employee_reference_status
+sabaa.patches.fill_employee_reference_employee_fields
+sabaa.patches.delete_broken_employee_expiry_notifications
+sabaa.patches.create_work_accident_leave_type
+sabaa.patches.create_hr_access_roles
+sabaa.patches.limit_payroll_records_to_payroll_access
+sabaa.patches.set_employee_workspace_settings

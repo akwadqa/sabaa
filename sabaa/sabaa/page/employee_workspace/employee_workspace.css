@@ -1,0 +1,241 @@
+.ews-list,
+.ews-record {
+	padding: var(--padding-md);
+}
+
+.ews-filter-bar {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--margin-sm);
+	margin-bottom: var(--margin-md);
+}
+
+.ews-filter-bar .form-control {
+	flex: 1 1 140px;
+	max-width: 220px;
+}
+
+.ews-sort[aria-pressed="true"] {
+	background: var(--btn-primary);
+	color: var(--neutral);
+}
+
+.ews-table-box {
+	overflow-x: auto;
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+}
+
+.ews-table {
+	margin: 0;
+	white-space: nowrap;
+}
+
+.ews-table th {
+	font-weight: var(--weight-medium);
+	color: var(--text-muted);
+	background: var(--subtle-fg);
+}
+
+.ews-list tbody tr[data-name] {
+	cursor: pointer;
+}
+
+.ews-list tbody tr[data-name]:hover td {
+	background: var(--subtle-fg);
+}
+
+.ews-name {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--margin-sm);
+	color: var(--text-color);
+	font-weight: var(--weight-medium);
+}
+
+.ews-list-footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--margin-sm);
+	margin-top: var(--margin-md);
+}
+
+.ews-empty {
+	padding: var(--padding-xl);
+	text-align: center;
+}
+
+.ews-sidebar {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.ews-side-title {
+	margin: var(--margin-md) 0 var(--margin-xs);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold);
+	color: var(--text-muted);
+}
+
+.ews-side-filter {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: var(--margin-sm);
+	width: 100%;
+	min-height: 30px;
+	padding: 4px 8px;
+	border: 0;
+	border-radius: var(--border-radius);
+	background: none;
+	color: var(--text-color);
+	text-align: left;
+}
+
+.ews-side-filter:hover,
+.ews-side-filter.active {
+	background: var(--subtle-fg);
+	text-decoration: none;
+}
+
+.ews-side-filter.active {
+	font-weight: var(--weight-semibold);
+}
+
+.ews-side-filter .indicator {
+	margin-right: var(--margin-xs);
+}
+
+.ews-profile {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--margin-xs);
+}
+
+.ews-profile p {
+	margin: 0;
+}
+
+.ews-ar {
+	font-size: var(--text-lg);
+	font-weight: var(--weight-medium);
+}
+
+.ews-section {
+	border-bottom: 1px solid var(--border-color);
+	padding-bottom: var(--padding-md);
+	scroll-margin-top: 80px;
+}
+
+.ews-section:last-child {
+	border-bottom: 0;
+}
+
+.ews-section-head {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	width: 100%;
+	padding: var(--padding-md) 0;
+	border: 0;
+	background: none;
+	color: var(--heading-color);
+	font-size: var(--text-lg);
+	font-weight: var(--weight-semibold);
+	text-align: left;
+}
+
+.ews-section-head .icon {
+	flex: none;
+	margin: 0;
+	transition: transform 0.2s;
+}
+
+.ews-section-head[aria-expanded="false"] .icon {
+	transform: rotate(-90deg);
+}
+
+.ews-cols {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 var(--margin-xl);
+}
+
+.ews-col {
+	flex: 1 1 220px;
+	min-width: 0;
+}
+
+.ews-renewal-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--margin-sm);
+	margin-bottom: var(--margin-md);
+}
+
+.ews-renewal-bar .form-control {
+	width: 200px;
+}
+
+.ews-renewal-bar .control-label {
+	margin: 0;
+}
+
+.ews-note {
+	padding: var(--padding-sm) var(--padding-md);
+	border-radius: var(--border-radius);
+	background: var(--bg-green);
+	color: var(--text-on-green);
+}
+
+.ews-copies {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--margin-md);
+	margin-bottom: var(--margin-md);
+}
+
+.ews-copy {
+	flex: 1 1 320px;
+	min-width: 0;
+	padding: var(--padding-md);
+	border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-md);
+}
+
+.ews-copy.ews-new {
+	border-color: var(--blue-300);
+	background: var(--bg-blue);
+}
+
+.ews-copy-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0 var(--margin-md);
+}
+
+.ews-actions,
+.ews-row-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--margin-xs);
+}
+
+.ews-edit-row {
+	background: var(--subtle-fg);
+}
+
+@media (max-width: 640px) {
+	.ews-copy-grid {
+		grid-template-columns: 1fr;
+	}
+
+	.ews-filter-bar .form-control {
+		max-width: none;
+	}
+}

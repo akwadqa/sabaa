@@ -1,0 +1,30 @@
+{
+ "attach_print": 0,
+ "channel": "Email",
+ "condition": "doc.is_current and doc.status == \"Approved\" and doc.employee_status == \"Active\"",
+ "creation": "2026-11-29 15:00:00.000000",
+ "date_changed": "expiry_date",
+ "days_in_advance": 60,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Employee Reference",
+ "enabled": 1,
+ "event": "Days Before",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "<p>The {{ doc.document }} of {{ doc.employee_name }} ({{ doc.employee }}) expires on {{ frappe.format_date(doc.expiry_date) }}.</p>\n<p>Reference number: {{ doc.reference_no or \"-\" }}</p>\n<p><a href=\"{{ frappe.utils.get_url() }}/app/employee-workspace/{{ doc.employee }}\">Open the employee in Employee Workspace</a></p>",
+ "message_type": "HTML",
+ "modified": "2026-11-29 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Sabaa",
+ "name": "Employee Paper Expiry 60 Days",
+ "owner": "Administrator",
+ "recipients": [
+  {
+   "receiver_by_role": "HR Manager"
+  }
+ ],
+ "send_system_notification": 1,
+ "send_to_all_assignees": 0,
+ "subject": "{{ doc.document }} of {{ doc.employee_name }} expires in 60 days"
+}

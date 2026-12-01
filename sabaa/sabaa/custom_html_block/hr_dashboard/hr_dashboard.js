@@ -119,8 +119,9 @@
     Cleared: "مجتاز",
     Passport: "جواز السفر",
     QID: "البطاقة الشخصية (QID)",
-    "Health Insurance": "التأمين الصحي",
+    Insurance: "التأمين الصحي",
     "Health Card": "البطاقة الصحية",
+    "Health Certificate": "الشهادة الصحية",
     "Driving License": "رخصة القيادة",
     Visa: "التأشيرة",
   };

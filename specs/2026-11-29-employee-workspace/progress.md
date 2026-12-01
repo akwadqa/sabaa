@@ -1,0 +1,144 @@
+# Employee Workspace: Progress
+
+**Spec:** [design.md](design.md) · **Plan:** [plan.md](plan.md) · **Tests:** [test-plan.md](test-plan.md)
+
+Branch: `feat/employee-workspace` from `develop`.
+
+## Status
+
+| Phase | Status | Notes |
+|---|---|---|
+| 1. Data model | Done | |
+| 2. Workspace API | Done | |
+| 3. Desk Page | Done | Browser check done on sabaa.local, see below |
+| 4. Notifications and print format | Done | Task 10 built from HR's format on 2026-11-30 |
+| 5. Report, leave, permissions | Done | Tasks 11, 12, 13 and 13b done. Q11 answered 2026-12-01 |
+| 6. Release | Started | Deployed to staging as a draft on 2026-11-29 and 2026-11-30. Migrate and restart for the 2026-11-30 deploy, and the staging test, are open. Draft PR #12 |
+
+## Answers
+
+The questions are in the [questions Artifact](https://claude.ai/artifact/48ZMjjLb74XPz9gokHUjZr). Answers read on 2026-11-29.
+
+| # | Question | Answer |
+|---|---|---|
+| Q1 | Desk Page or Vue app | Desk Page |
+| Q2 | Paper data stays in Employee Reference | Employee Reference only |
+| Q3 | Paper types and Health Insurance rename | Add Health Card and Health Certificate. Rename Health Insurance to Insurance |
+| Q4 | Last Vacation Entry Date = Return From Vacation | New field `custom_last_vacation_entry_date`. Follow-up: is it the same as Return From Vacation? |
+| Q5 | Employee form layout | Leave the Employee form. Add only the new fields |
+| Q6 | Fuel type mapping | Options Normal and Premium only. No data patch. Follow-up: HR sets the 60 vehicles |
+| Q7 | Approval levels (HR) | One level: HR Manager approves. Follow-up: HR confirms |
+| Q8 | Notification recipients (HR) | Default role HR Manager. Follow-up: HR confirms recipients |
+| Q9 | Renewal print format (HR) | Shared on 2026-11-30: "Request for Renewal Qatar ID card". Task 10 |
+| Q10 | Report columns | Overview fields and the six papers |
+| Q11 | Work Accident Leave allocation (HR) | Answered 2026-12-01: a separate leave type outside the current policies. HR allocates the days by hand when an accident happens. Options in [design.md](design.md#work-accident-leave-and-the-current-policies) |
+| Q12 | Page access | HR Manager and HR User |
+| Q13 | Named users | Yes: Hussien Said, Ahmed Mostafa, Mohammed Saad |
+| Q14 | HR workspace restriction method | sabaa sets the workspace roles after each migrate |
+| Q15 | Payroll restriction scope | Only the Payroll workspace. **Corrected 2026-11-29:** the client means payroll record permissions: only Hussien Said and Mohammed Saad. Task 13b |
+| Q16 | Remove "View Official Papers" | Remove the button. Keep the report |
+| O5 | How to change reminders later | Keep them in code |
+| O7 | Employee Master Sheet print format | Fix it in a separate task |
+| O8 | When to deploy to staging | Now, as a draft |
+| O10 | How other HR users open the page | The search bar is enough |
+
+The open questions page now has two parts. For HR: H1–H10 (business decisions, including five new ones: the six-month limit, who signs the renewal form, renewal messages, who can fix a current paper, vehicle owner). For the team: T1 (leave policy setup, only if HR picks "up front") and T2 (Salary Payout access).
+
+### HR answers (open questions page, 2026-11-30)
+
+[Open questions Artifact](https://claude.ai/artifact/V9Sp7KUaMVpj64zJ3VfJXE). Read on 2026-12-01.
+
+| # | Question | Answer | Built? |
+|---|---|---|---|
+| H1 | How employees get Work Accident Leave days | By hand when needed | Yes |
+| H2 | Six-month limit | Per accident | Yes (one allocation per accident) |
+| H3 | Holidays inside the leave | They count | Yes (`include_holiday = 1`) |
+| H4 | Who approves a renewal | HR User > HR Manager > GM > Chairman. HR Manager can also create one | Settings: approval levels, chosen in Desk (Phase 7) |
+| H5 | Who signs the printed form | HR Manager, GM, Chairman, Employee | Settings: one signature box per level (Phase 7) |
+| H6 | Who gets a message about a renewal | Only the approval parties. Not all employees have a user | The waiting level gets a notification (Phase 7) |
+| H7 | Who can fix a current paper without approval | Any HR user | Yes |
+| H8 | Who gets the expiry reminders | HR Manager role, and also GM and Chairman | Settings: reminder recipients (Phase 7) |
+| H9 | Last Vacation Entry Date vs Return From Vacation | Different dates | Yes (two fields) |
+| H10 | Vehicle owner | A list, the same as the employee Sponsorship field (Place of Work and Sponsorship) | **No.** `custom_vehicle_owner` is a Data field |
+| O5 | How to change reminders later | In code | Yes |
+| O7 | Employee Master Sheet print format | Separate task | Not in this task |
+| O8 | When to deploy to staging | Now | Yes |
+| O10 | How other HR users open the page | Search bar | Yes |
+
+## Log
+
+- 2026-11-29: Branch made. Design, plan and test plan written. Questions sent to the user.
+- 2026-11-29: Answers read. Design, plan and test plan updated. Q11 still open. Task comment written.
+- 2026-11-29: Phases 1–3, Task 9, Task 11, Task 13 and the Task 12 leave type built on `feat/employee-workspace`. Q11 stays open.
+- 2026-11-29: Review fixes on the page. Section links in the employee sidebar opened "Page not found" (the Frappe router reads every `#...` href as a route), so they are now buttons. The page owns its sidebar toggle and keeps the open or closed state when the user comes back from another page. The list has **Add Employee**: a dialog with the required fields, then the new employee opens in the page.
+- 2026-11-29: Branch pushed to `upstream/feat/employee-workspace` (bd62043). Deployed to staging (`nameer-remote`, `sabaa.akwad.qa`) as draft label `employee-workspace`, 73 files, on top of staging's branch `feat/customer-group-ledger-summary` (17e7667). No branch switch and no overwrite. `bench migrate` and `bench restart` must be run by hand on the server (0 post-remote hooks).
+- 2026-11-29: Migrate done on staging. The page first failed with `cannot import name 'APPROVER_ROLE'`: the web workers still had the old `employee_reference` module loaded, because they had not been restarted yet. After `bench restart` (14:44 UTC) the API answers. Staging checks: all 6 patches in Patch Log, page, report, 4 new notifications, leave type, 2 roles and the workspace roles exist. 175 Employee Reference rows are Approved and all have `employee_name`. `get_employees` returns 78 active employees (13 expired, 3 due in 30 days, 5 due in 60 days). `get_employee` loads all sections. No user has the two new roles yet. The browser test on staging is open.
+- 2026-11-29: Task 13b built. Payroll records now open only to `Payroll Access`. On sabaa.local an HR User could read Salary Structure before the patch and cannot after it. 5 new tests pass. The questions page now has H1–H10 for HR only. H1 is the Work Accident Leave table again.
+- 2026-11-30: Task 10 built. Print format `Document Renewal Form` on Employee Reference, from HR's approved format. "Print Renewal Form" is on the Document Renewal panel. 2 new tests pass. A PDF for Noorullah Asandeen's QID matches HR's layout. Follow-ups: no employee has Employee Number, so the form prints the ERP ID (for example EMP250036, not 85). Only 8 active employees have Nationality.
+- 2026-11-30: Deployed to staging (`nameer-remote`, `sabaa.akwad.qa`) as draft label `employee-workspace`, 13 files: Task 13b, Task 10, the Add Employee date picker fix and the spec files. Staging stays on `feat/customer-group-ledger-summary` (17e7667). No overlaps, no overwrite. `bench migrate` and `bench restart` must be run by hand. After migrate, payroll records open only to `Payroll Access`, and no staging user has that role yet.
+- 2026-12-01: Q11 answered: a separate leave type outside the current policies, allocated by hand when needed. No code change. On sabaa.local a manual allocation of 180 days submits with no policy, and 200 days is refused (rolled back). User guide has the steps.
+- 2026-12-01: Phase 7 built (design decision 15): Employee Workspace Settings with approval levels (role or user per level), renewal messages to the waiting level, reminder recipients written into the 4 expiry notifications, one signature box per level on the renewal form, role `Renewal Approver`. Defaults keep the old behavior (HR Manager). 9 new tests pass. The level test fails when approval is one step. The 35 existing renewal, workspace, form and notification tests pass.
+- 2026-12-01: Read HR's answers H1–H10. H4, H5, H6, H8 and H10 need new work (see the HR answers table).
+- 2026-12-01: Draft PR opened: [#12](https://github.com/akwadqa/sabaa/pull/12).
+
+## Test results (2026-11-29, sabaa.local)
+
+| Module | Result |
+|---|---|
+| `employee_workspace.test_paper_status` | 6 OK |
+| `employee_workspace.test_workspace_fields` | 4 OK |
+| `employee_workspace.test_employee_workspace` | 17 OK |
+| `employee_workspace.test_expiry_notifications` | 5 OK |
+| `doctype.employee_reference.test_employee_reference` | 11 OK |
+| `report.employee_master_info.test_employee_master_info` | 3 OK |
+| `workspace_access.test_workspace_access` | 2 OK |
+| `employee_workspace.test_document_renewal_form` (2026-11-30) | 2 OK |
+| `doctype.employee_workspace_settings.test_employee_workspace_settings` (2026-12-01) | 9 OK |
+| `invoice_stamp.test_invoice_stamp` (existing) | 17 OK |
+| `custom_html_block.test_custom_html_block_sync` (existing) | 3 OK |
+
+Ruff and ESLint pass on the changed files.
+
+## Manual checks (2026-11-29, sabaa.local, as Administrator)
+
+| # | Check | Result |
+|---|---|---|
+| 1 | List shows active employees and filter counts | OK |
+| 2 | Paper filter, second click clears it | OK |
+| 3 | Filters stay in the URL | OK |
+| 4 | Edit, "Not Saved", Save writes to Employee | OK |
+| 5 | Leave with unsaved changes asks first | OK |
+| 7 | Renew, Submit for Approval, Renew disabled while pending | OK |
+| 9 | Approve: new expiry in Official Documents | OK |
+| 15 | Phone width: no page scroll, filters open from the menu button | OK |
+| 18 | Employee Master Info: Link columns open in a new tab | OK |
+| 19 | Section buttons in the employee sidebar scroll to the section, the URL stays the same, and refresh works | OK |
+| 20 | Sidebar toggle: closes and opens on desktop, opens as a menu on a phone, keeps its state after a visit to the HR workspace | OK |
+| 21 | Add Employee: dialog with the required fields, Save opens the new employee in the page | OK |
+| 22 | Add Employee dialog on a short screen and a phone: the date picker stays on screen, and closes when the dialog scrolls | OK |
+| 6, 8, 10–14, 16, 17 | Not run in the browser. 6, 8, 10, 11, 13 are covered by automated tests | Open for staging |
+
+
+## Task comment
+
+Paste this on the task. It lists what HR must confirm or do.
+
+```text
+Employee Workspace: items for HR to confirm
+
+1. Approval levels: we build one level now. HR User submits the renewal, HR Manager approves. Please confirm the levels and who signs.
+2. Expiry reminders (60 and 30 days before): they go to all users with the HR Manager role for now. Please confirm who must get them, for employee papers and for Istimara.
+3. Fuel type: the options are now Normal and Premium. The 60 vehicles still show the old value "Petrol". HR must pick Normal or Premium for each vehicle. A vehicle cannot be saved until it has one of the new values.
+4. Last Vacation Entry Date: we add it as a new field. The Employee record already has "Return From Vacation". Please confirm if these are the same date. If yes, we merge them.
+5. Document renewal form: built from the approved format. "Employee ID No." prints the Employee Number field. No employee has it now, so the form prints the ERP ID (for example EMP250036). Please fill Employee Number (for example 85) for each employee. Only 8 active employees have Nationality.
+6. Work Accident Leave: agreed on 2026-12-01. The leave type stays outside the current leave policies. After an accident, HR makes a Leave Allocation (up to 180 days) for the employee.
+7. Work Accident Leave counts holidays inside the leave (180 calendar days, about six months). Please confirm.
+```
+
+## Found during analysis
+
+- The 4 Employee expiry notifications use fields that `remove_qid_passport_health_insurance_fields_from_employee` deleted. They cannot send. Task 9 replaces them.
+- Only 11 of 75 active employees have a Leave Policy Assignment.
+- The Payroll workspace has only the Administrator role now, and it is hidden (`is_hidden = 1`) for all users.
+- The Employee Master Sheet print format still reads Employee fields that an earlier patch deleted (`custom_employee_qid`, `qid_expiry`, `driving_license`, `health_insurance_expiry` and others). Those parts print empty. Not changed in this task.
+- Some employee images on sabaa.local are broken because the files are not on the local site.

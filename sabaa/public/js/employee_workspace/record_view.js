@@ -1,0 +1,348 @@
+// Employee view: every section of one employee in one scroll, with one Save.
+frappe.provide("sabaa.employee_workspace");
+
+sabaa.employee_workspace.RecordView = class RecordView {
+	static NEEDS_ACTION = ["expired", "due_30", "due_60"];
+
+	constructor(workspace) {
+		this.workspace = workspace;
+		this.is_dirty = false;
+	}
+
+	show(name) {
+		this.name = name;
+		this.collapsed = this.collapsed || {};
+		this.workspace.page.set_title(__("Loading..."));
+		sabaa.employee_workspace
+			.call("get_employee", { name })
+			.then((r) => this.render(r.message));
+	}
+
+	reload() {
+		this.workspace.reset_page();
+		this.show(this.name);
+	}
+
+	render(view) {
+		const page = this.workspace.page;
+		this.view = view;
+		this.employee_values = {};
+		this.vehicle_values = {};
+		this.set_dirty(false);
+
+		page.set_title(view.employee_name);
+		page.set_primary_action(__("Save"), () => this.save());
+		this.add_header_buttons();
+		this.render_sidebar();
+
+		page.main.html(`<div class="ews-record frappe-card">
+			<div class="ews-sections-top"></div>
+			<section class="ews-section" id="ews-sec-docs"></section>
+			<section class="ews-section" id="ews-sec-renewal"></section>
+			<section class="ews-section" id="ews-sec-vehicle"></section>
+			<section class="ews-section" id="ews-sec-leave"></section>
+			<div class="ews-sections-end"></div>
+		</div>`);
+
+		const [overview, ...rest] = view.sections;
+		this.render_field_section(page.main.find(".ews-sections-top"), overview);
+		this.render_papers(page.main.find("#ews-sec-docs"));
+		this.renewal = new sabaa.employee_workspace.RenewalPanel(
+			this,
+			page.main.find("#ews-sec-renewal")
+		);
+		this.render_vehicle(page.main.find("#ews-sec-vehicle"));
+		this.render_leave(page.main.find("#ews-sec-leave"));
+		rest.forEach((section) =>
+			this.render_field_section(page.main.find(".ews-sections-end"), section)
+		);
+		this.bind();
+	}
+
+	add_header_buttons() {
+		const page = this.workspace.page;
+		const order = this.workspace.order;
+		const index = order.indexOf(this.name);
+		const open = (name) =>
+			this.workspace.leave_record(() => this.workspace.open_employee(name));
+		page.add_button(__("All Employees"), () =>
+			this.workspace.leave_record(() => this.workspace.open_list())
+		);
+		if (index >= 0 && order.length > 1) {
+			const step = (by) => order[(index + by + order.length) % order.length];
+			const previous = __("Previous employee");
+			const next = __("Next employee");
+			page.add_action_icon("left", () => open(step(-1)), "", previous).attr(
+				"aria-label",
+				previous
+			);
+			page.add_action_icon("right", () => open(step(1)), "", next).attr("aria-label", next);
+		}
+		page.add_button(__("Print Master Sheet"), () => {
+			const params = new URLSearchParams({
+				doctype: "Employee",
+				name: this.name,
+				format: "Employee Master Sheet",
+			});
+			window.open("/printview?" + params.toString(), "_blank", "noopener");
+		});
+	}
+
+	render_sidebar() {
+		const { esc, avatar } = sabaa.employee_workspace;
+		const overview = Object.fromEntries(
+			this.view.sections[0].columns.flat().map((field) => [field.fieldname, field.value])
+		);
+		const flagged = this.view.papers.filter((p) =>
+			RecordView.NEEDS_ACTION.includes(p.status.key)
+		).length;
+		const links = [
+			["overview", __("Overview")],
+			["docs", __("Official Documents"), flagged],
+			["renewal", __("Document Renewal")],
+			["vehicle", __("Vehicle")],
+			["leave", __("Leave")],
+			...this.view.sections.slice(1).map((s) => [s.key, s.title]),
+		];
+		this.workspace.page.sidebar.html(`<div class="ews-sidebar overlay-sidebar">
+			<div class="ews-profile">
+				${avatar(this.view.employee_name, this.view.image, "xl")}
+				<p class="ews-ar" dir="rtl" lang="ar">${esc(overview.custom_full_name_ar)}</p>
+				<p class="text-muted">${esc(overview.designation)}</p>
+				<p class="text-muted small">${esc(this.view.name)}</p>
+			</div>
+			<p class="ews-side-title">${__("Sections")}</p>
+			<nav aria-label="${__("Sections")}">${links
+			.map(
+				([key, title, badge]) => `<button class="ews-side-filter" data-section="${key}">
+					<span>${esc(title)}</span>${
+					badge ? `<span class="indicator-pill red">${badge}</span>` : ""
+				}</button>`
+			)
+			.join("")}</nav>
+		</div>`);
+	}
+
+	render_field_section(container, section) {
+		const body = this.add_section(container, section.key, section.title);
+		const columns = $(`<div class="ews-cols"></div>`).appendTo(body);
+		section.columns.forEach((fields) => {
+			const column = $(`<div class="ews-col"></div>`).appendTo(columns);
+			fields.forEach((field) =>
+				this.make_control(column, field, field.value, (value) => {
+					this.employee_values[field.fieldname] = value;
+					this.set_dirty(true);
+				})
+			);
+		});
+	}
+
+	add_section(container, key, title) {
+		const { esc } = sabaa.employee_workspace;
+		const section = container.is("section")
+			? container
+			: $(`<section class="ews-section"></section>`).appendTo(container);
+		section.attr("id", `ews-sec-${key}`).html(`
+			<button class="ews-section-head" data-section="${key}" aria-expanded="${!this.collapsed[key]}">
+				<span>${esc(title)}</span>${frappe.utils.icon("down", "sm")}</button>
+			<div class="ews-section-body ${this.collapsed[key] ? "hidden" : ""}"></div>`);
+		return section.find(".ews-section-body");
+	}
+
+	make_control(parent, field, value, on_change, read_only = false) {
+		const control = frappe.ui.form.make_control({
+			parent: $(`<div class="ews-field"></div>`).appendTo(parent),
+			df: {
+				...field,
+				read_only: read_only || !this.view.can_write ? 1 : 0,
+				change: () => {
+					const new_value = control.get_value();
+					if ((new_value || "") !== (control.ews_value || "")) on_change(new_value);
+				},
+			},
+			render_input: true,
+		});
+		control.ews_value = value;
+		// set_input does not fire change, so loading values does not mark the form dirty.
+		control.set_input(value);
+		control.refresh();
+		return control;
+	}
+
+	render_papers(container) {
+		const { esc, pill, date } = sabaa.employee_workspace;
+		const body = this.add_section(container, "docs", __("Official Documents"));
+		body.html(`<div class="ews-table-box"><table class="table ews-table">
+			<thead><tr><th>${__("Document")}</th><th>${__("Number")}</th><th>${__("Issue Date")}</th>
+				<th>${__("Expiry Date")}</th><th>${__("Status")}</th><th></th></tr></thead>
+			<tbody>${this.view.papers
+				.map(
+					(p) => `<tr><td>${esc(__(p.paper))}</td><td>${esc(p.copy.reference_no)}</td>
+					<td>${esc(date(p.copy.issue_date))}</td><td>${esc(date(p.copy.expiry_date))}</td>
+					<td>${pill(p.status)}</td>
+					<td><button class="btn btn-link btn-xs ews-open-paper" data-paper="${esc(p.paper)}">
+						${__("Renew or edit")}</button></td></tr>`
+				)
+				.join("")}</tbody></table></div>
+			<p class="text-muted small">${__(
+				"HR gets a reminder 60 days and 30 days before each expiry date."
+			)}</p>`);
+	}
+
+	render_vehicle(container) {
+		const body = this.add_section(container, "vehicle", __("Vehicle"));
+		const vehicle = this.view.vehicle;
+		if (!vehicle) {
+			body.html(`<p class="text-muted">${__("No vehicle is linked to this employee.")}</p>`);
+			return;
+		}
+
+		body.html(
+			`<p class="text-muted small">${__("Saving here updates vehicle {0}.", [
+				sabaa.employee_workspace.esc(vehicle.license_plate),
+			])}</p><div class="ews-cols"></div>`
+		);
+		const fields = [
+			[{ fieldname: "license_plate", label: __("License Plate"), fieldtype: "Data" }, true],
+			[{ fieldname: "make", label: __("Make"), fieldtype: "Data" }, true],
+			[{ fieldname: "model", label: __("Model"), fieldtype: "Data" }, true],
+			[{ fieldname: "custom_vehicle_owner", label: __("Vehicle Owner"), fieldtype: "Data" }],
+			[
+				{
+					fieldname: "fuel_type",
+					label: __("Fuel Type"),
+					fieldtype: "Select",
+					reqd: 1,
+					options: ["", ...vehicle.fuel_types].join("\n"),
+				},
+			],
+			[{ fieldname: "custom_istimara_no", label: __("Istimara No."), fieldtype: "Data" }],
+			[
+				{
+					fieldname: "custom_istimara_expiry",
+					label: __("Istimara Expiry"),
+					fieldtype: "Date",
+				},
+			],
+		];
+		const columns = body.find(".ews-cols");
+		fields.forEach(([df, read_only], i) => {
+			const column =
+				i % 3 === 0
+					? $(`<div class="ews-col"></div>`).appendTo(columns)
+					: columns.children().last();
+			this.make_control(
+				column,
+				df,
+				vehicle[df.fieldname],
+				(value) => {
+					this.vehicle_values[df.fieldname] = value;
+					this.set_dirty(true);
+				},
+				read_only || !vehicle.can_write
+			);
+		});
+		columns.append(`<div class="ews-col"><span class="control-label">${__(
+			"Istimara Status"
+		)}</span>
+			<div>${sabaa.employee_workspace.pill(vehicle.istimara_status)}</div></div>`);
+	}
+
+	render_leave(container) {
+		const { esc, date } = sabaa.employee_workspace;
+		const body = this.add_section(container, "leave", __("Leave"));
+		const { balances, history } = this.view.leave;
+		const table = (head, rows) => `<div class="ews-table-box"><table class="table ews-table">
+			<thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead>
+			<tbody>${
+				rows.length
+					? rows.join("")
+					: `<tr><td colspan="${head.length}" class="text-muted">${__("None")}</td></tr>`
+			}</tbody>
+			</table></div>`;
+		body.html(`<div class="ews-cols">
+			<div class="ews-col"><h5>${__("Leave Balance")}</h5>${table(
+			[__("Leave Type"), __("Allocated"), __("Taken"), __("Balance")],
+			balances.map(
+				(b) => `<tr><td>${esc(b.leave_type)}</td><td>${esc(b.total_leaves)}</td>
+					<td>${esc(b.leaves_taken)}</td><td>${esc(b.remaining_leaves)}</td></tr>`
+			)
+		)}</div>
+			<div class="ews-col"><h5>${__("Leave History")}</h5>${table(
+			[__("Leave Type"), __("From Date"), __("To Date"), __("Days")],
+			history.map(
+				(l) => `<tr><td>${esc(l.leave_type)}</td><td>${esc(date(l.from_date))}</td>
+					<td>${esc(date(l.to_date))}</td><td>${esc(l.total_leave_days)}</td></tr>`
+			)
+		)}</div></div>`);
+	}
+
+	bind() {
+		const page = this.workspace.page;
+		page.main.on("click.ews", ".ews-section-head", (e) => {
+			const key = e.currentTarget.dataset.section;
+			this.collapsed[key] = !this.collapsed[key];
+			$(e.currentTarget)
+				.attr("aria-expanded", !this.collapsed[key])
+				.next()
+				.toggleClass("hidden", this.collapsed[key]);
+		});
+		page.main.on("click.ews", ".ews-open-paper", (e) =>
+			this.renewal.select(e.currentTarget.dataset.paper, true)
+		);
+		// Buttons, not "#" links: the Frappe router reads every "#..." href as a route.
+		page.sidebar.on("click.ews", "button[data-section]", (e) => {
+			const key = e.currentTarget.dataset.section;
+			this.collapsed[key] = false;
+			page.main.find(`#ews-sec-${key} .ews-section-body`).removeClass("hidden");
+			document
+				.getElementById(`ews-sec-${key}`)
+				?.scrollIntoView({ behavior: "smooth", block: "start" });
+		});
+	}
+
+	set_dirty(is_dirty) {
+		this.is_dirty = is_dirty;
+		const page = this.workspace.page;
+		if (is_dirty) {
+			page.set_indicator(__("Not Saved"), "orange");
+		} else {
+			page.set_indicator(
+				__(this.status_value() || ""),
+				this.status_value() === "Active" ? "green" : "gray"
+			);
+		}
+		page.btn_primary.prop("disabled", !is_dirty);
+	}
+
+	status_value() {
+		return this.view.sections[0].columns.flat().find((f) => f.fieldname === "status")?.value;
+	}
+
+	async save() {
+		const call = (method, args) =>
+			frappe.call({ method: sabaa.employee_workspace.API + method, args, freeze: true });
+		try {
+			if (Object.keys(this.vehicle_values).length) {
+				await call("update_vehicle", {
+					vehicle: this.view.vehicle.license_plate,
+					values: this.vehicle_values,
+				});
+			}
+			let view = null;
+			if (Object.keys(this.employee_values).length) {
+				const args = {
+					name: this.name,
+					values: this.employee_values,
+					modified: this.view.modified,
+				};
+				view = (await call("save_employee", args)).message;
+			}
+			frappe.show_alert({ message: __("Saved"), indicator: "green" });
+			this.workspace.reset_page();
+			view ? this.render(view) : this.show(this.name);
+		} catch (error) {
+			if (error?.responseJSON?.exc_type === "TimestampMismatchError") this.reload();
+		}
+	}
+};

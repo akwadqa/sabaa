@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"hrdash01\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"HR Dashboard\",\"col\":12}}]",
+ "content": "[{\"id\":\"ewsshort1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Employee Workspace\",\"col\":3}},{\"id\":\"hrdash01\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"HR Dashboard\",\"col\":12}}]",
  "creation": "2026-11-15 10:25:02.175874",
  "custom_blocks": [
   {
@@ -17,7 +17,7 @@
  "is_hidden": 0,
  "label": "HR Dashboard",
  "links": [],
- "modified": "2026-11-15 11:49:20.711844",
+ "modified": "2026-11-29 16:30:00.000000",
  "modified_by": "Administrator",
  "module": "Sabaa",
  "name": "HR Dashboard",
@@ -25,8 +25,20 @@
  "owner": "Administrator",
  "public": 1,
  "quick_lists": [],
- "roles": [],
+ "roles": [
+  {
+   "role": "HR Dashboard Access"
+  }
+ ],
  "sequence_id": 0.0,
- "shortcuts": [],
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Employee Workspace",
+   "link_to": "employee-workspace",
+   "type": "Page"
+  }
+ ],
  "title": "HR Dashboard"
 }
