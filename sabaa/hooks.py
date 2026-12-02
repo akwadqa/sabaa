@@ -223,7 +223,7 @@ doc_events = {
 scheduler_events = {
 	"daily": [
 		"sabaa.sabaa.promotion.expiry.end_expired_promotions",
-    ],
+	],
 }
 
 # Testing
