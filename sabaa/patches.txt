@@ -30,3 +30,4 @@ sabaa.patches.set_purchase_analysis_settings
 sabaa.patches.add_sales_promotion_field_to_pricing_rule
 sabaa.patches.add_invoice_stamp_fields
 sabaa.patches.enable_invoice_stamp_for_woqod_groups
+sabaa.patches.remove_po_default_supplier_client_script

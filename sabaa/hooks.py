@@ -48,7 +48,10 @@ app_include_js = [
 # doctype_js = {"doctype" : "public/js/doctype.js"}
 
 doctype_js = {
-    "Purchase Order": "public/js/overrides/purchase_order_moq.js",
+    "Purchase Order": [
+        "public/js/overrides/purchase_order_moq.js",
+        "public/js/overrides/purchase_order_default_supplier.js",
+    ],
     "Item": "public/js/overrides/purchase_order_moq.js",
 	"Stock Entry": "public/js/overrides/stock_entry_custom.js",
 	"Sales Invoice": "public/js/overrides/sales_invoice.js",
@@ -220,7 +223,7 @@ doc_events = {
 scheduler_events = {
 	"daily": [
 		"sabaa.sabaa.promotion.expiry.end_expired_promotions",
-	],
+    ],
 }
 
 # Testing
