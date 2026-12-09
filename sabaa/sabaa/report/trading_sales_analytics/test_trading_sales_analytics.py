@@ -5,7 +5,7 @@ import frappe
 from erpnext.accounts.doctype.sales_invoice.test_sales_invoice import create_sales_invoice
 from erpnext.stock.doctype.item.test_item import make_item
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import flt, today
+from frappe.utils import add_days, flt, today
 
 from sabaa.sabaa.report.trading_sales_analytics.trading_sales_analytics import execute
 
@@ -15,6 +15,8 @@ WHOLESALE_GROUP = "_Test TSA Wholesale"
 SALES_TEAM = "_Test TSA Team"
 ALI = "_Test TSA Ali"
 SARA = "_Test TSA Sara"
+DRIVER_ONE = "_Test TSA Driver One"
+DRIVER_TWO = "_Test TSA Driver Two"
 
 
 class TestTradingSalesAnalytics(FrappeTestCase):
@@ -40,8 +42,12 @@ class TestTradingSalesAnalytics(FrappeTestCase):
 			"Warehouse", filters={"company": self.company, "is_group": 0}, limit=1
 		)[0].name
 		self.item = make_item("_Test TSA Item", {"item_group": "Canned Food", "is_stock_item": 0}).name
+		self.driver_one = self._make_driver(DRIVER_ONE)
+		self.driver_two = self._make_driver(DRIVER_TWO)
 
-		self._make_invoice(self.retail_customer, qty=10, rate=100, sales_team={ALI: 60, SARA: 40})
+		self._make_invoice(
+			self.retail_customer, qty=10, rate=100, sales_team={ALI: 60, SARA: 40}, driver=self.driver_one
+		)
 		self._make_invoice(self.wholesale_customer, qty=5, rate=200, sales_team={SARA: 100})
 
 	def _make_tree_node(self, doctype, name, parent_field, parent, is_group):
@@ -60,7 +66,10 @@ class TestTradingSalesAnalytics(FrappeTestCase):
 			}
 		).insert().name
 
-	def _make_invoice(self, customer, qty, rate, sales_team):
+	def _make_driver(self, full_name):
+		return frappe.get_doc({"doctype": "Driver", "full_name": full_name, "status": "Active"}).insert().name
+
+	def _make_invoice(self, customer, qty, rate, sales_team, driver=None):
 		company = frappe.get_cached_doc("Company", self.company)
 		invoice = create_sales_invoice(
 			company=self.company,
@@ -81,8 +90,36 @@ class TestTradingSalesAnalytics(FrappeTestCase):
 		invoice.customer_group = frappe.db.get_value("Customer", customer, "customer_group")
 		for sales_person, percentage in sales_team.items():
 			invoice.append("sales_team", {"sales_person": sales_person, "allocated_percentage": percentage})
+		invoice.driver = driver
 		invoice.insert()
 		invoice.submit()
+
+	def _make_document(self, doctype, customer, qty, rate, driver_field, driver):
+		"""Submit a Delivery Note or Sales Order for one item."""
+		document = frappe.get_doc(
+			{
+				"doctype": doctype,
+				"company": self.company,
+				"customer": customer,
+				"customer_group": frappe.db.get_value("Customer", customer, "customer_group"),
+				"currency": frappe.get_cached_value("Company", self.company, "default_currency"),
+				"posting_date": self.posting_date,
+				"transaction_date": self.posting_date,
+				"delivery_date": add_days(self.posting_date, 1),
+				driver_field: driver,
+				"items": [
+					{
+						"item_code": self.item,
+						"qty": qty,
+						"rate": rate,
+						"warehouse": self.warehouse,
+						"delivery_date": add_days(self.posting_date, 1),
+					}
+				],
+			}
+		)
+		document.insert()
+		document.submit()
 
 	def _run(self, **filters):
 		_, data, *_ = execute(
@@ -149,3 +186,50 @@ class TestTradingSalesAnalytics(FrappeTestCase):
 
 		self.assertEqual(flt(totals[self.retail_customer]), 1000)
 		self.assertEqual(flt(totals[self.wholesale_customer]), 1000)
+
+	def test_driver_filter_on_sales_invoice_value(self):
+		totals = self._run(driver=[self.driver_one])
+
+		self.assertEqual(totals, {self.retail_customer: 1000})
+
+	def test_driver_filter_on_sales_invoice_quantity(self):
+		totals = self._run(value_quantity="Quantity", driver=[self.driver_one])
+
+		self.assertEqual(totals, {self.retail_customer: 10})
+
+	def test_driver_filter_excludes_invoices_without_a_driver(self):
+		totals = self._run(driver=[self.driver_two])
+
+		self.assertEqual(totals, {})
+
+	def test_driver_filter_on_item_tree(self):
+		totals = self._run(tree_type="Item", value_quantity="Quantity", driver=[self.driver_one])
+
+		self.assertEqual(list(totals), [self.item])
+		self.assertIn("10", totals[self.item])
+
+	def test_driver_filter_on_sales_person_tree(self):
+		totals = self._run(tree_type="Sales Person", sales_person=[SALES_TEAM], driver=[self.driver_one])
+
+		self.assertEqual(flt(totals[ALI]), 600)
+		self.assertEqual(flt(totals[SARA]), 400)
+
+	def test_driver_filter_on_delivery_note(self):
+		self._make_document("Delivery Note", self.retail_customer, 3, 100, "driver", self.driver_one)
+		self._make_document("Delivery Note", self.wholesale_customer, 4, 100, "driver", self.driver_two)
+
+		value = self._run(doc_type="Delivery Note", driver=[self.driver_one])
+		quantity = self._run(doc_type="Delivery Note", value_quantity="Quantity", driver=[self.driver_two])
+
+		self.assertEqual(value, {self.retail_customer: 300})
+		self.assertEqual(quantity, {self.wholesale_customer: 4})
+
+	def test_driver_filter_on_sales_order(self):
+		self._make_document("Sales Order", self.retail_customer, 3, 100, "custom_driver", self.driver_one)
+		self._make_document("Sales Order", self.wholesale_customer, 4, 100, "custom_driver", self.driver_two)
+
+		value = self._run(doc_type="Sales Order", driver=[self.driver_one])
+		quantity = self._run(doc_type="Sales Order", value_quantity="Quantity", driver=[self.driver_two])
+
+		self.assertEqual(value, {self.retail_customer: 300})
+		self.assertEqual(quantity, {self.wholesale_customer: 4})

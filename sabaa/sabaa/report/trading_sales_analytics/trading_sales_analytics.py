@@ -40,6 +40,7 @@ class Analytics:
         ]
         self.customer_groups = get_dimension_with_children("Customer Group", self.filters.customer_group or [])
         self.sales_persons = get_dimension_with_children("Sales Person", self.filters.sales_person or [])
+        self.drivers = self.filters.driver or []
         self.get_period_date_ranges()
 
     def update_company_list_for_parent_company(self):
@@ -389,11 +390,14 @@ class Analytics:
         return Criterion.all(conditions)
 
     def get_document_conditions(self, doctype, include_sales_person=True) -> list:
-        """Customer Group and Sales Person filter conditions on the parent document."""
+        """Customer Group, Driver and Sales Person filter conditions on the parent document."""
         conditions = []
 
         if self.customer_groups:
             conditions.append(doctype.customer_group.isin(self.customer_groups))
+
+        if self.drivers:
+            conditions.append(doctype[self.driver_field].isin(self.drivers))
 
         if include_sales_person and self.sales_persons:
             # A subquery, not a join, so a document with several matching sales persons is counted once
@@ -410,6 +414,11 @@ class Analytics:
             )
 
         return conditions
+
+    @property
+    def driver_field(self):
+        # van_sales adds the Sales Order driver as a custom field; the others use "driver".
+        return "custom_driver" if self.filters.doc_type == "Sales Order" else "driver"
 
     def get_rows(self):
         self.data = []
