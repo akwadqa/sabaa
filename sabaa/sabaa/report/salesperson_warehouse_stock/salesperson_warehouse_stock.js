@@ -45,6 +45,21 @@ frappe.query_reports["Salesperson Warehouse Stock"] = {
 			},
 		},
 		{
+			fieldname: "batch_no",
+			label: __("Batch ID"),
+			fieldtype: "MultiSelectList",
+			options: "Batch",
+			get_data: function (txt) {
+				// the report shows only expired batches, so offer only those
+				let filters = { expiry_date: ["<", frappe.datetime.get_today()] };
+				let item_codes = frappe.query_report.get_filter_value("item_code");
+				if (item_codes && item_codes.length > 0) {
+					filters["item"] = ["in", item_codes];
+				}
+				return frappe.db.get_link_options("Batch", txt, filters);
+			},
+		},
+		{
 			fieldname: "batch_expiry",
 			label: __("Batch Expiry"),
 			fieldtype: "Date Range",

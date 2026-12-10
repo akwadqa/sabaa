@@ -28,31 +28,45 @@ class TestSalespersonWarehouseStock(FrappeTestCase):
 		frappe.db.set_single_value(SETTINGS, "van_sales_warehouse", van_group)
 
 	def test_only_van_sales_warehouses_with_stock_are_shown(self):
-		item = self.make_stock_item()
-		self.move_stock("Material Receipt", item, self.van, 10)
-		self.move_stock("Material Receipt", item, self.main_store, 5)
-		self.move_stock("Material Receipt", item, self.empty_van, 4)
-		self.move_stock("Material Issue", item, self.empty_van, 4)
+		item = self.make_stock_item(has_batch_no=1)
+		expired = self.make_batch(item, add_days(today(), -1))
+		self.receive_old_stock(item, self.van, 10, expired)
+		self.receive_old_stock(item, self.main_store, 5, expired)
+		self.receive_old_stock(item, self.empty_van, 4, expired)
+		self.move_stock("Material Issue", item, self.empty_van, 4, expired, add_days(today(), -5))
 
 		rows = self.run_report(item)
 
 		self.assertEqual([(row.salesperson_warehouse, row.qty) for row in rows], [(self.van, 10)])
 
-	def test_expired_batch_rows_are_flagged(self):
-		item = self.make_stock_item(has_batch_no=1)
-		expired = self.make_batch(item, add_days(today(), -1))
-		current = self.make_batch(item, add_months(today(), 1))
+	def test_only_expired_batches_are_shown(self):
+		batch_item = self.make_stock_item(has_batch_no=1)
+		expired = self.make_batch(batch_item, add_days(today(), -1))
+		current = self.make_batch(batch_item, add_months(today(), 1))
 		for batch in (expired, current):
-			self.move_stock("Material Receipt", item, self.van, 3, batch, add_days(today(), -10))
+			self.receive_old_stock(batch_item, self.van, 3, batch)
+		plain_item = self.make_stock_item()
+		self.move_stock("Material Receipt", plain_item, self.van, 3)
 
-		rows = {row.batch: row for row in self.run_report(item)}
+		rows = execute({"company": self.company, "item_code": [batch_item, plain_item]})[1]
 
-		self.assertEqual((rows[expired].qty, rows[expired].is_expired), (3, True))
-		self.assertEqual((rows[current].qty, rows[current].is_expired), (3, False))
+		self.assertEqual([(row.batch, row.qty, row.is_expired) for row in rows], [(expired, 3, True)])
+
+	def test_batch_filter(self):
+		item = self.make_stock_item(has_batch_no=1)
+		first = self.make_batch(item, add_days(today(), -1))
+		second = self.make_batch(item, add_days(today(), -2))
+		for batch in (first, second):
+			self.receive_old_stock(item, self.van, 3, batch)
+
+		rows = execute({"company": self.company, "item_code": [item], "batch_no": [second]})[1]
+
+		self.assertEqual([row.batch for row in rows], [second])
 
 	def test_newest_selling_price_is_used(self):
-		item = self.make_stock_item()
-		self.move_stock("Material Receipt", item, self.van, 4)
+		item = self.make_stock_item(has_batch_no=1)
+		expired = self.make_batch(item, add_days(today(), -1))
+		self.receive_old_stock(item, self.van, 4, expired)
 		self.make_item_price(item, 7, add_days(today(), -60))
 		self.make_item_price(item, 9, add_days(today(), -5))
 
@@ -68,6 +82,10 @@ class TestSalespersonWarehouseStock(FrappeTestCase):
 
 	def run_report(self, item: str):
 		return execute({"company": self.company, "item_code": [item]})[1]
+
+	def receive_old_stock(self, item: str, warehouse: str, qty: float, batch: str):
+		# post before the batch expires, so the receipt is valid
+		self.move_stock("Material Receipt", item, warehouse, qty, batch, add_days(today(), -10))
 
 	def make_warehouse(self, warehouse_name: str, is_group: int = 0, parent_warehouse: str | None = None):
 		return (

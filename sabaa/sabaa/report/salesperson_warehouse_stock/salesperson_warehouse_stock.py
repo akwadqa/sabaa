@@ -60,7 +60,13 @@ def get_columns():
 		{"label": _("Current Quantity"), "fieldname": "qty", "fieldtype": "Float"},
 		{"label": _("UOM"), "fieldname": "uom", "fieldtype": "Data"},
 		{"label": _("Batch Expiry Date"), "fieldname": "batch_expiry", "fieldtype": "Date"},
-		{"label": _("Original Selling Rate"), "fieldname": "selling_rate", "fieldtype": "Currency"},
+		{
+			"label": _("Original Selling Rate"),
+			"fieldname": "selling_rate",
+			"fieldtype": "Currency",
+			# a sum of rates has no meaning
+			"disable_total": True,
+		},
 		{"label": _("Total Selling Value"), "fieldname": "selling_value", "fieldtype": "Currency"},
 	]
 
@@ -70,24 +76,13 @@ def get_data(filters):
 	if not warehouses:
 		return []
 
-	qty_map = get_item_warehouse_batch_qty(warehouses, filters)
+	qty_map = get_expired_batch_qty(warehouses, filters)
 	if not qty_map:
 		return []
 
-	item_codes = {key[0] for key in qty_map}
-	batch_nos = {key[2] for key in qty_map if key[2]}
+	item_details = get_item_details({key[0] for key in qty_map})
+	batch_details = get_batch_details({key[2] for key in qty_map})
 
-	item_details = get_item_details(item_codes)
-	batch_details = get_batch_details(batch_nos)
-
-	expiry_range = None
-	if filters.get("batch_expiry"):
-		date_range = filters.get("batch_expiry")
-		if isinstance(date_range, str):
-			date_range = frappe.parse_json(date_range)
-		expiry_range = (getdate(date_range[0]), getdate(date_range[1]))
-
-	current_date = getdate(today())
 	rows = []
 	for (item_code, warehouse, batch_no), qty in qty_map.items():
 		qty = flt(qty)
@@ -95,13 +90,6 @@ def get_data(filters):
 			continue
 
 		batch = batch_details.get(batch_no, {})
-		expiry_date = batch.get("expiry_date")
-
-		if expiry_range:
-			# only batch-tracked rows can satisfy a batch-expiry filter
-			if not expiry_date or not (expiry_range[0] <= getdate(expiry_date) <= expiry_range[1]):
-				continue
-
 		item = item_details.get(item_code, {})
 		rows.append(
 			frappe._dict(
@@ -112,8 +100,8 @@ def get_data(filters):
 					"batch": batch_no,
 					"qty": qty,
 					"uom": batch.get("stock_uom") or item.get("stock_uom"),
-					"batch_expiry": expiry_date,
-					"is_expired": bool(expiry_date and getdate(expiry_date) < current_date),
+					"batch_expiry": batch.get("expiry_date"),
+					"is_expired": True,
 				}
 			)
 		)
@@ -130,70 +118,67 @@ def get_data(filters):
 	return rows
 
 
-def get_item_warehouse_batch_qty(warehouses, filters):
+def get_expired_batch_qty(warehouses, filters):
 	"""
-	Current qty per item/warehouse/batch
-	Merges both: `batch_no` field, and `Serial and Batch Bundle`
-	No batch tracking -> batch_no = None
+	Current qty per item/warehouse/batch, for batches that expired before today.
+	Merges both: `batch_no` field, and `Serial and Batch Bundle`.
+	Stock without a batch has no expiry date, so the report does not show it.
 	"""
 
 	sle = frappe.qb.DocType("Stock Ledger Entry")
 	item = frappe.qb.DocType("Item")
+	batch = frappe.qb.DocType("Batch")
 	sbe = frappe.qb.DocType("Serial and Batch Entry")
 
-	def apply_common_filters(query, sle_table, item_table):
+	expiry_range = get_expiry_range(filters)
+	batch_nos = get_list_filter(filters, "batch_no")
+	item_codes = get_list_filter(filters, "item_code")
+
+	def apply_common_filters(query, batch_field):
 		query = query.where(
-			(sle_table.docstatus < 2) & (sle_table.is_cancelled == 0) & (sle_table.warehouse.isin(warehouses))
+			(sle.docstatus < 2)
+			& (sle.is_cancelled == 0)
+			& (sle.warehouse.isin(warehouses))
+			& (batch.expiry_date < today())
 		)
 
-		if filters.get("item_code"):
-			item_codes = filters.get("item_code")
-			if isinstance(item_codes, str):
-				item_codes = [item_codes]
-			query = query.where(item_table.name.isin(item_codes))
+		if expiry_range:
+			query = query.where(batch.expiry_date.between(*expiry_range))
+
+		if batch_nos:
+			query = query.where(batch_field.isin(batch_nos))
+
+		if item_codes:
+			query = query.where(item.name.isin(item_codes))
 
 		if filters.get("item_group"):
 			children = get_descendants_of("Item Group", filters.get("item_group"), ignore_permissions=True)
-			query = query.where(item_table.item_group.isin([*children, filters.get("item_group")]))
+			query = query.where(item.item_group.isin([*children, filters.get("item_group")]))
 
 		if filters.get("company"):
-			query = query.where(sle_table.company == filters.get("company"))
+			query = query.where(sle.company == filters.get("company"))
 
 		return query
 
 	qty_map = {}
 
-	def add_rows(rows, batch_field="batch_no"):
+	def add_rows(rows):
 		for row in rows:
-			key = (row.item_code, row.warehouse, row.get(batch_field) or None)
+			key = (row.item_code, row.warehouse, row.batch_no)
 			qty_map[key] = qty_map.get(key, 0) + flt(row.qty)
-
-	# items with no batch tracking at all
-	no_batch_query = apply_common_filters(
-		frappe.qb.from_(sle)
-		.inner_join(item)
-		.on(sle.item_code == item.name)
-		.select(sle.item_code, sle.warehouse, Sum(sle.actual_qty).as_("qty"))
-		.where(Coalesce(sle.batch_no, "") == "")
-		.where(Coalesce(sle.serial_and_batch_bundle, "") == "")
-		.groupby(sle.item_code, sle.warehouse),
-		sle,
-		item,
-	)
-	add_rows(no_batch_query.run(as_dict=True))
 
 	# legacy direct batch_no field
 	legacy_batch_query = apply_common_filters(
 		frappe.qb.from_(sle)
 		.inner_join(item)
 		.on(sle.item_code == item.name)
+		.inner_join(batch)
+		.on(batch.name == sle.batch_no)
 		.select(sle.item_code, sle.warehouse, sle.batch_no, Sum(sle.actual_qty).as_("qty"))
-		.where(Coalesce(sle.batch_no, "") != "")
 		# the bundle query below counts these rows
 		.where(Coalesce(sle.serial_and_batch_bundle, "") == "")
 		.groupby(sle.item_code, sle.warehouse, sle.batch_no),
-		sle,
-		item,
+		sle.batch_no,
 	)
 	add_rows(legacy_batch_query.run(as_dict=True))
 
@@ -204,16 +189,32 @@ def get_item_warehouse_batch_qty(warehouses, filters):
 		.on(sle.item_code == item.name)
 		.inner_join(sbe)
 		.on(sbe.parent == sle.serial_and_batch_bundle)
+		.inner_join(batch)
+		.on(batch.name == sbe.batch_no)
 		.select(sle.item_code, sle.warehouse, sbe.batch_no, Sum(sbe.qty).as_("qty"))
 		.where(sle.has_batch_no == 1)
-		.where(Coalesce(sbe.batch_no, "") != "")
 		.groupby(sle.item_code, sle.warehouse, sbe.batch_no),
-		sle,
-		item,
+		sbe.batch_no,
 	)
 	add_rows(bundle_query.run(as_dict=True))
 
 	return qty_map
+
+
+def get_expiry_range(filters):
+	date_range = filters.get("batch_expiry")
+	if not date_range:
+		return None
+	if isinstance(date_range, str):
+		date_range = frappe.parse_json(date_range)
+	return getdate(date_range[0]), getdate(date_range[1])
+
+
+def get_list_filter(filters, fieldname):
+	values = filters.get(fieldname)
+	if isinstance(values, str):
+		values = [values]
+	return values or []
 
 
 def get_item_details(item_codes):
