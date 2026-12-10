@@ -101,7 +101,6 @@ def get_data(filters):
 					"qty": qty,
 					"uom": batch.get("stock_uom") or item.get("stock_uom"),
 					"batch_expiry": batch.get("expiry_date"),
-					"is_expired": True,
 				}
 			)
 		)

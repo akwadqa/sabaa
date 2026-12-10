@@ -76,16 +76,4 @@ frappe.query_reports["Salesperson Warehouse Stock"] = {
 			default: frappe.defaults.get_user_default("Company"),
 		},
 	],
-
-	formatter: function (value, row, column, data, default_formatter) {
-		value = default_formatter(value, row, column, data);
-		if (!data?.is_expired) {
-			return value;
-		}
-
-		if (column.fieldname === "batch_expiry") {
-			return `<span class="indicator-pill red">${value}</span>`;
-		}
-		return `<span class="text-danger">${value}</span>`;
-	},
 };

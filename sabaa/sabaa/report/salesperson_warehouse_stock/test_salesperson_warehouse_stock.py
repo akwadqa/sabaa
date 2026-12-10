@@ -50,7 +50,7 @@ class TestSalespersonWarehouseStock(FrappeTestCase):
 
 		rows = execute({"company": self.company, "item_code": [batch_item, plain_item]})[1]
 
-		self.assertEqual([(row.batch, row.qty, row.is_expired) for row in rows], [(expired, 3, True)])
+		self.assertEqual([(row.batch, row.qty) for row in rows], [(expired, 3)])
 
 	def test_batch_filter(self):
 		item = self.make_stock_item(has_batch_no=1)
