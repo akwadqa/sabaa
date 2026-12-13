@@ -10,6 +10,7 @@ from sabaa.sabaa.employee_workspace.employee_papers import EmployeePapers
 from sabaa.sabaa.employee_workspace.paper_status import PaperStatus
 
 # Section layout of the employee view. The editable Employee fields come from here only.
+# Titles and labels go to the page in English; the browser translates them (workspace.js, translate).
 SECTIONS = (
 	(
 		"overview",
@@ -46,8 +47,6 @@ EDITABLE_VEHICLE_FIELDS = frozenset(
 )
 VEHICLE_FIELDS = (*VEHICLE_READ_ONLY_FIELDS, *sorted(EDITABLE_VEHICLE_FIELDS))
 LEAVE_HISTORY_LIMIT = 20
-# Translation context for words whose usual Arabic is wrong here, such as "Leave" and "Designation".
-TRANSLATION_CONTEXT = "Employee Workspace"
 
 
 class InvalidWorkspaceValuesError(frappe.ValidationError):
@@ -123,7 +122,7 @@ class EmployeeRecord:
 		return [
 			{
 				"key": key,
-				"title": _(title, context=TRANSLATION_CONTEXT),
+				"title": title,
 				"columns": [
 					[self.describe_field(meta, fieldname) for fieldname in column] for column in columns
 				],
@@ -135,7 +134,7 @@ class EmployeeRecord:
 		field = meta.get_field(fieldname)
 		return {
 			"fieldname": fieldname,
-			"label": _(field.label, context=TRANSLATION_CONTEXT),
+			"label": field.label,
 			"fieldtype": field.fieldtype,
 			"options": field.options,
 			"reqd": field.reqd,

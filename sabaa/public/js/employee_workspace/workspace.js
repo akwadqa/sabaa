@@ -35,6 +35,11 @@ sabaa.employee_workspace.file_link = (url, text) => {
 	return `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(text)}</a>`;
 };
 
+// Section titles and field labels come from the server in English. The browser translates them,
+// like the rest of the page, so they follow the language the user sees. The context picks the
+// right Arabic for words such as "Designation".
+sabaa.employee_workspace.translate = (text) => __(text, null, "Employee Workspace");
+
 sabaa.employee_workspace.date = (value) => (value ? frappe.datetime.str_to_user(value) : "");
 
 sabaa.employee_workspace.Workspace = class Workspace {

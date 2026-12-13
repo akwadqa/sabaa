@@ -7,7 +7,10 @@ from unittest import TestCase
 from babel.messages.pofile import read_po
 from frappe import get_app_path
 
-from sabaa.sabaa.employee_workspace.employee_record import SECTIONS, TRANSLATION_CONTEXT
+from sabaa.sabaa.employee_workspace.employee_record import SECTIONS
+
+# The context of sabaa.employee_workspace.translate() in workspace.js.
+TRANSLATION_CONTEXT = "Employee Workspace"
 
 # Translated by the apps they come from, or only shown in English (the renewal form follows HR's format).
 TRANSLATED_ELSEWHERE = frozenset(("Loading...", "Not Saved", "Save", "Saved", "Cancel", "None"))

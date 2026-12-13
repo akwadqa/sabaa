@@ -102,7 +102,9 @@ sabaa.employee_workspace.RecordView = class RecordView {
 			["renewal", __("Document Renewal")],
 			["vehicle", __("Vehicle")],
 			["leave", __("Leave", null, "Employee Workspace")],
-			...this.view.sections.slice(1).map((s) => [s.key, s.title]),
+			...this.view.sections
+				.slice(1)
+				.map((s) => [s.key, sabaa.employee_workspace.translate(s.title)]),
 		];
 		this.workspace.page.sidebar.html(`<div class="ews-sidebar overlay-sidebar">
 			<div class="ews-profile">
@@ -176,15 +178,21 @@ sabaa.employee_workspace.RecordView = class RecordView {
 	}
 
 	render_field_section(container, section) {
-		const body = this.add_section(container, section.key, section.title);
+		const { translate } = sabaa.employee_workspace;
+		const body = this.add_section(container, section.key, translate(section.title));
 		const columns = $(`<div class="ews-cols"></div>`).appendTo(body);
 		section.columns.forEach((fields) => {
 			const column = $(`<div class="ews-col"></div>`).appendTo(columns);
 			fields.forEach((field) =>
-				this.make_control(column, field, field.value, (value) => {
-					this.employee_values[field.fieldname] = value;
-					this.set_dirty(true);
-				})
+				this.make_control(
+					column,
+					{ ...field, label: translate(field.label) },
+					field.value,
+					(value) => {
+						this.employee_values[field.fieldname] = value;
+						this.set_dirty(true);
+					}
+				)
 			);
 		});
 	}
