@@ -66,6 +66,10 @@ Record each result with the date in [progress.md](progress.md).
 16. Keyboard only: Tab reaches the filters, the rows, every section link and every button.
 17. The Employee form no longer shows "View Official Papers".
 18. Employee Master Info report: Link columns open in a new tab.
+19. Click the photo, Change, upload an image. The photo shows at once. Remove deletes it. In Arabic, the menu opens under the photo.
+20. Print Renewal Form: the Sabaa letter head is on top, and the form is in English for an Arabic user too.
+21. The HR workspace shows Employee Workspace and Employee Workspace Settings first. An HR User without access to the settings does not see the settings shortcut.
+22. As a user with language Arabic: every label, section, button and message of the page is in Arabic, right to left.
 
 ## Staging checks
 
@@ -73,4 +77,5 @@ Record each result with the date in [progress.md](progress.md).
 2. The 4 old notifications are gone. The 4 new notifications are enabled.
 3. Run the daily notification job once. Check the Email Queue for the expected recipients.
 4. Hussien Said and Ahmed Mostafa see the HR and HR Dashboard workspaces. Hussien Said and Mohammed Saad see the Payroll workspace. Another HR user sees none of them.
-5. Run migrate a second time. The workspace roles stay the same.
+5. Run migrate a second time. The workspace roles stay the same, and the HR shortcuts are not added twice.
+6. Compile the Arabic catalogue (`bench compile-po-to-mo --app sabaa --locale ar --force`) and check the page as an Arabic user.

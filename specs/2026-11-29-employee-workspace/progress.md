@@ -13,6 +13,7 @@ Branch: `feat/employee-workspace` from `develop`.
 | 3. Desk Page | Done | Browser check done on sabaa.local, see below |
 | 4. Notifications and print format | Done | Task 10 built from HR's format on 2026-11-30 |
 | 5. Report, leave, permissions | Done | Tasks 11, 12, 13 and 13b done. Q11 answered 2026-12-01 |
+| 8. Closing enhancements | Done | Photo, renewal form letter head, HR workspace shortcuts, Arabic. Not yet on staging |
 | 6. Release | Started | Deployed to staging as a draft on 2026-11-29 and 2026-11-30. Migrate and restart for the 2026-11-30 deploy, and the staging test, are open. Draft PR #12 |
 
 ## Answers
@@ -80,6 +81,7 @@ The open questions page now has two parts. For HR: H1–H10 (business decisions,
 - 2026-12-01: Phase 7 built (design decision 15): Employee Workspace Settings with approval levels (role or user per level), renewal messages to the waiting level, reminder recipients written into the 4 expiry notifications, one signature box per level on the renewal form, role `Renewal Approver`. Defaults keep the old behavior (HR Manager). 9 new tests pass. The level test fails when approval is one step. The 35 existing renewal, workspace, form and notification tests pass.
 - 2026-12-01: Read HR's answers H1–H10. H4, H5, H6, H8 and H10 need new work (see the HR answers table).
 - 2026-12-01: Draft PR opened: [#12](https://github.com/akwadqa/sabaa/pull/12).
+- 2026-12-13: Closing enhancements after the user's staging test (design decision 16): photo Change and Remove in the employee sidebar, Sabaa letter head on the renewal form (Employee Workspace Settings, Letter Head), Employee Workspace and its settings at the top of the HR workspace, Arabic catalogue `sabaa/locale/ar.po` (228 entries). The page prints the renewal form in English for Arabic users too. 8 new tests. All 72 employee workspace tests pass on a fresh Frappe 15 + ERPNext + HRMS site (patches run by hand, `custom_hfdevice` added as a stand-in for the biometric app). Browser check as non-admin HR users in English and Arabic, at desktop and phone width. Deploy steps: migrate, `bench compile-po-to-mo --app sabaa --locale ar --force`, restart.
 
 ## Test results (2026-11-29, sabaa.local)
 
@@ -94,6 +96,10 @@ The open questions page now has two parts. For HR: H1–H10 (business decisions,
 | `workspace_access.test_workspace_access` | 2 OK |
 | `employee_workspace.test_document_renewal_form` (2026-11-30) | 2 OK |
 | `doctype.employee_workspace_settings.test_employee_workspace_settings` (2026-12-01) | 9 OK |
+| `employee_workspace.test_employee_workspace` (2026-12-13, with 5 photo tests) | 22 OK |
+| `employee_workspace.test_document_renewal_form` (2026-12-13) | 3 OK |
+| `employee_workspace.test_translations` (2026-12-13) | 1 OK |
+| `workspace_access.test_workspace_access` (2026-12-13) | 3 OK |
 | `invoice_stamp.test_invoice_stamp` (existing) | 17 OK |
 | `custom_html_block.test_custom_html_block_sync` (existing) | 3 OK |
 

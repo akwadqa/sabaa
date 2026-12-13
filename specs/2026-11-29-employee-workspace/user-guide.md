@@ -4,10 +4,12 @@ For the HR team at Saba. Employee Workspace is the page for employee data, offic
 
 ## Open the page
 
-1. Type "Employee Workspace" in the search bar, or open the HR Dashboard and click **Employee Workspace**.
+1. Open the **HR** workspace and click **Employee Workspace** at the top. You can also type "Employee Workspace" in the search bar.
 2. The page opens on the list of active employees.
 
 You need the HR User or HR Manager role.
+
+The page follows your language. With Arabic as your language (your user settings), all labels, sections and messages show in Arabic, right to left.
 
 ## Find employees
 
@@ -32,6 +34,8 @@ Click the menu button next to the page title to hide or show the filters. On a p
 2. Change the fields. "Not Saved" shows next to the name.
 3. Click **Save**.
 
+To change the photo, click the photo on the left and pick **Change**. Upload an image, as on the Employee form. **Remove** deletes the photo. The photo saves at once; other changes still need **Save**.
+
 If someone else saved the same employee after you opened it, Save stops and the page loads the new data. Make your change again.
 
 Vehicle fields (owner, fuel type, Istimara) save on the vehicle that is linked to the employee. A vehicle that still has the old fuel type "Petrol" shows an empty fuel type. Pick Normal or Premium before you save.
@@ -44,7 +48,7 @@ Vehicle fields (owner, fuel type, Istimara) save on the vehicle that is linked t
 4. Click **Submit for Approval**.
 5. Click **Print Renewal Form**. The employee signs the form and puts a thumb print on it.
 
-The form shows the From and Till dates of the new copy. If no renewal waits, it shows the current copy.
+The form shows the From and Till dates of the new copy. If no renewal waits, it shows the current copy. It prints in English on the letter head chosen in Employee Workspace Settings (Sabaa).
 
 The old copy stays valid until an HR Manager approves the new copy. You cannot start a second renewal of the same paper while one waits.
 
@@ -83,7 +87,7 @@ The employee then applies for leave with the type Work Accident Leave. The syste
 
 ## Set the approvers and the reminder recipients
 
-Open **Employee Workspace Settings** from the search bar. HR Managers and System Managers can change it.
+Open **Employee Workspace Settings** from the top of the **HR** workspace, or from the search bar. HR Managers and System Managers can change it.
 
 **Approval Levels:** one row per level, in order. On each row, enter a Title (it prints under the signature box) and pick an Approver Role or an Approver User, not both.
 
@@ -93,6 +97,8 @@ Open **Employee Workspace Settings** from the search bar. HR Managers and System
 - An approver must be able to change Employee Reference. Give the **Renewal Approver** role to approvers who have no HR role, for example the GM and the Chairman. The settings do not save until they have it.
 
 **Reminder Recipients:** the roles and users who get the 60 and 30 day expiry reminders for employee papers and Istimara.
+
+**Renewal Form:** the letter head printed on the Document Renewal Form. It is Sabaa.
 
 ## Handover checklist (administrator)
 

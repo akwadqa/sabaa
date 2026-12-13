@@ -69,6 +69,12 @@ The user answered the questions on 2026-11-29. Each decision names its question.
     - **Signatures (H5):** the Document Renewal Form prints one signature box per approval level, with its Title, below the employee's boxes.
     - A patch fills the settings when they are empty: one level "HR Manager" (role HR Manager) and the reminder role HR Manager. The behavior is the same as before until someone edits the settings. Renewals that wait now get level 1.
 
+16. **Closing enhancements (2026-12-13).** The user asked for these after testing on staging.
+    - **Photo:** the photo in the employee sidebar opens Change and Remove, as on the Employee form. Change uploads an image as a private file attached to the employee (field `image`). Remove clears the field and deletes the file. The photo saves at once, through `set_employee_image`, which checks write permission and accepts only a file attached to this employee.
+    - **Letter head:** Employee Workspace Settings has **Letter Head** (section Renewal Form). A patch fills it with `Sabaa`, the default letter head that sabaa creates. Print Renewal Form passes it to the print view, and the format prints the letter head and its footer. The page prints the form in English, as Desk does (`default_print_language`), because it is HR's English letter.
+    - **HR workspace:** sabaa adds the shortcuts Employee Workspace and Employee Workspace Settings to the top of the `HR` workspace after each migrate, like the workspace roles, and only when they are missing. Frappe hides the settings shortcut from users who cannot read the settings.
+    - **Arabic:** `sabaa/locale/ar.po` translates every label, section, button and message of the page, the settings and Employee Reference. Words whose usual Arabic is wrong here ("Leave", "Designation", "Clear filters", "Correct", "Open", "Make", and three field labels) use the translation context `Employee Workspace`, so other screens keep their wording. The catalogue must be compiled on each server (`bench compile-po-to-mo --app sabaa --locale ar --force`). A test fails when a page string has no Arabic entry.
+
 ### Work Accident Leave and the current policies
 
 The user asked why we cannot add the new leave type to the current policies. Staging data on 2026-11-29 gives the reason.
