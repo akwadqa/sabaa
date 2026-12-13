@@ -95,15 +95,13 @@ class LeaveHistory:
 		leaves = frappe.get_list(
 			"Leave Application",
 			filters={"employee": self.doc.name, "docstatus": 1, "status": "Approved"},
-			fields=["name", "leave_type", "from_date", "to_date", "total_leave_days"],
+			fields=["name", "from_date", "to_date", "total_leave_days"],
 			order_by="from_date asc",
 			limit_page_length=0,
 		)
 		return [
 			frappe._dict(
 				number=get_leave_number(index),
-				# The context keeps this print's leave type names apart from HRMS's own Arabic.
-				leave_type=_(leave.leave_type, context=PRINT_FORMAT),
 				departure=leave.from_date,
 				arrival=leave.to_date,
 				days=leave.total_leave_days,

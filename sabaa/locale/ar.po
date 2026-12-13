@@ -48,12 +48,6 @@ msgstr "المخصصة"
 msgid "Allowances"
 msgstr "البدلات"
 
-msgid "Annual Leave"
-msgstr "إجازة سنوية"
-
-msgid "Annual Leave (More Than 5 Years)"
-msgstr "إجازة سنوية (أكثر من 5 سنوات)"
-
 msgid "Appointment Date"
 msgstr "تاريخ الموعد"
 
@@ -126,10 +120,6 @@ msgstr "إلغاء"
 msgid "Cannot delete {0}: a newer renewal reference links back to it as its previous reference."
 msgstr "لا يمكن حذف {0}: يوجد تجديد أحدث مرتبط به كمرجع سابق."
 
-msgctxt "Employee Leave History"
-msgid "Casual Leave"
-msgstr "إجازة عارضة"
-
 msgid "Change"
 msgstr "تغيير"
 
@@ -171,6 +161,10 @@ msgstr "تاريخ الميلاد"
 msgid "Date of Joining"
 msgstr "تاريخ الانضمام"
 
+msgctxt "Employee Leave History"
+msgid "Date of Joining"
+msgstr "تاريخ التعيين"
+
 msgid "Dates"
 msgstr "التواريخ"
 
@@ -190,6 +184,10 @@ msgstr "القسم"
 msgid "Departure Date"
 msgstr "تاريخ المغادرة"
 
+msgctxt "Employee Leave History"
+msgid "Designation"
+msgstr "الوظيفة"
+
 msgctxt "Employee Workspace"
 msgid "Designation"
 msgstr "المسمى الوظيفي"
@@ -206,8 +204,9 @@ msgstr "مسودة"
 msgid "Driving License"
 msgstr "رخصة القيادة"
 
+msgctxt "Employee Leave History"
 msgid "Driving License Expiry"
-msgstr "انتهاء رخصة القيادة"
+msgstr "تاريخ انتهاء رخصة القيادة"
 
 msgid "Due in 30 Days"
 msgstr "تنتهي خلال 30 يوماً"
@@ -339,8 +338,9 @@ msgstr "تصل الموارد البشرية تذكيرات قبل 60 يوماً
 msgid "Health Card"
 msgstr "البطاقة الصحية"
 
+msgctxt "Employee Leave History"
 msgid "Health Card Expiry"
-msgstr "انتهاء البطاقة الصحية"
+msgstr "تاريخ انتهاء البطاقة الصحية"
 
 msgid "Health Certificate"
 msgstr "الشهادة الصحية"
@@ -391,8 +391,9 @@ msgstr "معتمد الإجازات"
 msgid "Leave Balance"
 msgstr "رصيد الإجازات"
 
+msgctxt "Employee Leave History"
 msgid "Leave Days"
-msgstr "عدد أيام الإجازة"
+msgstr "عدد أيام الإجازات"
 
 msgid "Leave Days Difference"
 msgstr "فرق أيام الإجازة"
@@ -470,6 +471,10 @@ msgstr "لا يوجد موظفون يطابقون عوامل التصفية هذ
 msgid "No vehicle is linked to this employee."
 msgstr "لا توجد مركبة مرتبطة بهذا الموظف."
 
+msgctxt "Employee Leave History"
+msgid "No."
+msgstr "م"
+
 msgid "None"
 msgstr "لا شيء"
 
@@ -525,6 +530,10 @@ msgstr "جواز السفر"
 msgid "Passport Expiry"
 msgstr "انتهاء جواز السفر"
 
+msgctxt "Employee Leave History"
+msgid "Passport Expiry"
+msgstr "تاريخ انتهاء جواز السفر"
+
 msgid "Passport No."
 msgstr "رقم جواز السفر"
 
@@ -572,6 +581,10 @@ msgstr "البطاقة الشخصية (QID)"
 
 msgid "QID Expiry"
 msgstr "انتهاء البطاقة الشخصية"
+
+msgctxt "Employee Leave History"
+msgid "QID Expiry"
+msgstr "تاريخ انتهاء الإقامة"
 
 msgid "QID No."
 msgstr "الرقم الشخصي"
@@ -698,10 +711,6 @@ msgstr "معتمد طلبات الورديات"
 msgid "Show Current Only"
 msgstr "عرض السارية فقط"
 
-msgctxt "Employee Leave History"
-msgid "Sick Leave"
-msgstr "إجازة مرضية"
-
 msgid "Sixteenth Leave"
 msgstr "الإجازة السادسة عشرة"
 
@@ -794,9 +803,6 @@ msgstr "الإجازة العشرون"
 msgid "Unknown paper: {0}."
 msgstr "مستند غير معروف: {0}."
 
-msgid "Unpaid Leave"
-msgstr "إجازة بدون راتب"
-
 msgid "Update Current Copy"
 msgstr "تحديث النسخة الحالية"
 
@@ -826,9 +832,6 @@ msgstr "في انتظار {0}."
 
 msgid "Who gets the 60 and 30 day reminders for employee papers and vehicle Istimara."
 msgstr "من يستلم تذكيرات 60 و30 يوماً لمستندات الموظفين واستمارات المركبات."
-
-msgid "Work Accident Leave"
-msgstr "إجازة إصابة عمل"
 
 msgid "You have unsaved changes. Leave this employee without saving?"
 msgstr "لديك تغييرات غير محفوظة. هل تريد مغادرة هذا الموظف دون حفظ؟"
