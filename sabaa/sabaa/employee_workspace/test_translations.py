@@ -13,7 +13,9 @@ from sabaa.sabaa.employee_workspace.employee_record import SECTIONS
 TRANSLATION_CONTEXT = "Employee Workspace"
 
 # Translated by the apps they come from, or only shown in English (the renewal form follows HR's format).
-TRANSLATED_ELSEWHERE = frozenset(("Loading...", "Not Saved", "Save", "Saved", "Cancel", "None"))
+TRANSLATED_ELSEWHERE = frozenset(
+	("Loading...", "Not Saved", "Save", "Saved", "Cancel", "None", "Rename", "New Name")
+)
 SOURCES = (
 	"public/js/employee_workspace/*.js",
 	"sabaa/page/employee_workspace/*.js",

@@ -114,9 +114,6 @@ msgstr "لا يمكن حذف {0}: يوجد تجديد أحدث مرتبط به �
 msgid "Change"
 msgstr "تغيير"
 
-msgid "Change ID"
-msgstr "تغيير المعرف"
-
 msgid "Change photo"
 msgstr "تغيير الصورة"
 
@@ -365,9 +362,6 @@ msgstr "المرفق الجديد"
 
 msgid "New Copy"
 msgstr "النسخة الجديدة"
-
-msgid "New ID"
-msgstr "المعرف الجديد"
 
 msgid "Next employee"
 msgstr "الموظف التالي"

@@ -65,6 +65,7 @@ sabaa.employee_workspace.Workspace = class Workspace {
 	}
 
 	reset_page() {
+		this.page.$title_area.removeClass("editable-title").find(".title-text").off(".ews");
 		this.page.clear_actions();
 		this.page.clear_indicator();
 		this.page.clear_custom_actions();

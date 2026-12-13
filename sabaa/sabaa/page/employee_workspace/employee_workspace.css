@@ -135,9 +135,9 @@
 	inset-inline-start: 0;
 }
 
-/* Change ID sits under the ID, apart from the next field. */
-.ews-id-field {
-	margin-bottom: var(--margin-md);
+/* The employee name renames the record on click, as on the Employee form. */
+.editable-title .title-text {
+	cursor: pointer;
 }
 
 .ews-ar {

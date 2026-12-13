@@ -31,6 +31,7 @@ sabaa.employee_workspace.RecordView = class RecordView {
 		this.set_dirty(false);
 
 		page.set_title(view.employee_name);
+		this.setup_rename_title();
 		page.set_primary_action(__("Save"), () => this.save());
 		this.add_header_buttons();
 		this.render_sidebar();
@@ -198,9 +199,9 @@ sabaa.employee_workspace.RecordView = class RecordView {
 		});
 	}
 
-	// The record ID, first in Overview. It changes through Frappe's Rename, as on the Employee form.
+	// The record ID, first in Overview. It changes from the title, as on the Employee form.
 	render_id_field(column) {
-		const field = $(`<div class="ews-id-field"></div>`).prependTo(column);
+		const field = $(`<div></div>`).prependTo(column);
 		this.make_control(
 			field,
 			{ fieldname: "name", fieldtype: "Data", label: __("ID") },
@@ -208,26 +209,32 @@ sabaa.employee_workspace.RecordView = class RecordView {
 			() => {},
 			true
 		);
+	}
+
+	// As on the Employee form: the title is editable when the user may rename, and a click renames.
+	setup_rename_title() {
+		const title_area = this.workspace.page.$title_area;
+		title_area.toggleClass("editable-title", this.view.can_rename);
 		if (!this.view.can_rename) return;
-		$(`<button class="btn btn-default btn-xs ews-change-id">${__("Change ID")}</button>`)
-			.appendTo(field)
-			.on("click", () => this.workspace.leave_record(() => this.ask_new_id()));
+		title_area
+			.find(".title-text")
+			.on("click.ews", () => this.workspace.leave_record(() => this.ask_new_id()));
 	}
 
 	ask_new_id() {
 		const dialog = new frappe.ui.Dialog({
-			title: __("Change ID"),
+			title: __("Rename"),
 			fields: [
 				{
 					fieldname: "new_id",
 					fieldtype: "Data",
-					label: __("New ID"),
+					label: __("New Name"),
 					reqd: 1,
 					default: this.name,
 					description: __("Every record that links to this employee gets the new ID."),
 				},
 			],
-			primary_action_label: __("Change ID"),
+			primary_action_label: __("Rename"),
 			primary_action: ({ new_id }) => {
 				dialog.hide();
 				if (new_id.trim() !== this.name) this.change_id(new_id.trim());
