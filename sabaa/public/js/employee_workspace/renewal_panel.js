@@ -221,7 +221,7 @@ sabaa.employee_workspace.RenewalPanel = class RenewalPanel {
 						: __(h.status);
 					return `<tr><td>${esc(h.reference_no)}</td><td>${esc(date(h.issue_date))}</td>
 						<td>${esc(date(h.expiry_date))}</td><td>${esc(h.place_of_issue)}</td>
-						<td>${file_link(h.attachment, __("Open"))}</td>
+						<td>${file_link(h.attachment, __("Open", null, "Employee Workspace"))}</td>
 						<td><span class="indicator-pill ${
 							h.is_current
 								? "green"
@@ -260,7 +260,9 @@ sabaa.employee_workspace.RenewalPanel = class RenewalPanel {
 		}
 		if (this.view.can_write) {
 			html += `<button class="btn btn-default btn-xs ews-correct" data-index="${i}">${__(
-				"Correct"
+				"Correct",
+				null,
+				"Employee Workspace"
 			)}</button>`;
 		}
 		return html;

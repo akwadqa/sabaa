@@ -101,7 +101,7 @@ sabaa.employee_workspace.RecordView = class RecordView {
 			["docs", __("Official Documents"), flagged],
 			["renewal", __("Document Renewal")],
 			["vehicle", __("Vehicle")],
-			["leave", __("Leave")],
+			["leave", __("Leave", null, "Employee Workspace")],
 			...this.view.sections.slice(1).map((s) => [s.key, s.title]),
 		];
 		this.workspace.page.sidebar.html(`<div class="ews-sidebar overlay-sidebar">
@@ -256,7 +256,14 @@ sabaa.employee_workspace.RecordView = class RecordView {
 		);
 		const fields = [
 			[{ fieldname: "license_plate", label: __("License Plate"), fieldtype: "Data" }, true],
-			[{ fieldname: "make", label: __("Make"), fieldtype: "Data" }, true],
+			[
+				{
+					fieldname: "make",
+					label: __("Make", null, "Employee Workspace"),
+					fieldtype: "Data",
+				},
+				true,
+			],
 			[{ fieldname: "model", label: __("Model"), fieldtype: "Data" }, true],
 			[{ fieldname: "custom_vehicle_owner", label: __("Vehicle Owner"), fieldtype: "Data" }],
 			[
@@ -302,7 +309,7 @@ sabaa.employee_workspace.RecordView = class RecordView {
 
 	render_leave(container) {
 		const { esc, date } = sabaa.employee_workspace;
-		const body = this.add_section(container, "leave", __("Leave"));
+		const body = this.add_section(container, "leave", __("Leave", null, "Employee Workspace"));
 		const { balances, history } = this.view.leave;
 		const table = (head, rows) => `<div class="ews-table-box"><table class="table ews-table">
 			<thead><tr>${head.map((h) => `<th>${h}</th>`).join("")}</tr></thead>

@@ -46,6 +46,8 @@ EDITABLE_VEHICLE_FIELDS = frozenset(
 )
 VEHICLE_FIELDS = (*VEHICLE_READ_ONLY_FIELDS, *sorted(EDITABLE_VEHICLE_FIELDS))
 LEAVE_HISTORY_LIMIT = 20
+# Translation context for words whose usual Arabic is wrong here, such as "Leave" and "Designation".
+TRANSLATION_CONTEXT = "Employee Workspace"
 
 
 class InvalidWorkspaceValuesError(frappe.ValidationError):
@@ -121,7 +123,7 @@ class EmployeeRecord:
 		return [
 			{
 				"key": key,
-				"title": _(title),
+				"title": _(title, context=TRANSLATION_CONTEXT),
 				"columns": [
 					[self.describe_field(meta, fieldname) for fieldname in column] for column in columns
 				],
@@ -133,7 +135,7 @@ class EmployeeRecord:
 		field = meta.get_field(fieldname)
 		return {
 			"fieldname": fieldname,
-			"label": _(field.label),
+			"label": _(field.label, context=TRANSLATION_CONTEXT),
 			"fieldtype": field.fieldtype,
 			"options": field.options,
 			"reqd": field.reqd,

@@ -5,7 +5,7 @@ sabaa.employee_workspace.ListView = class ListView {
 	static TEXT_FILTERS = [
 		["name", __("ID")],
 		["employee_name", __("Full Name")],
-		["designation", __("Designation")],
+		["designation", __("Designation", null, "Employee Workspace")],
 	];
 	static PAGE_LENGTHS = [20, 100, 500];
 	static DEFAULTS = { status: "Active", sort: "employee_name", page_length: 20 };
@@ -123,7 +123,11 @@ sabaa.employee_workspace.ListView = class ListView {
 						this.state.sort === "nearest_expiry"
 					}">
 						${__("Nearest Expiry")}</button>
-					<button class="btn btn-default btn-sm ews-clear hidden">${__("Clear filters")}</button>
+					<button class="btn btn-default btn-sm ews-clear hidden">${__(
+						"Clear filters",
+						null,
+						"Employee Workspace"
+					)}</button>
 				</div>
 				<div class="ews-table-box"></div>
 				<div class="ews-list-footer">
@@ -246,7 +250,11 @@ sabaa.employee_workspace.ListView = class ListView {
 		if (!rows.length) {
 			box.html(`<div class="ews-empty">
 				<p>${__("No employees match these filters")}</p>
-				<button class="btn btn-default btn-sm ews-clear">${__("Clear filters")}</button></div>`);
+				<button class="btn btn-default btn-sm ews-clear">${__(
+					"Clear filters",
+					null,
+					"Employee Workspace"
+				)}</button></div>`);
 			return;
 		}
 
@@ -255,7 +263,9 @@ sabaa.employee_workspace.ListView = class ListView {
 		box.html(`<table class="table ews-table">
 			<thead><tr>
 				<th>${__("Full Name")}</th><th>${__("Status")}</th><th>${__("Department")}</th>
-				<th>${__("Designation")}</th><th>${__("Nationality")}</th><th>${__("QID Expiry")}</th>
+				<th>${__("Designation", null, "Employee Workspace")}</th><th>${__("Nationality")}</th><th>${__(
+			"QID Expiry"
+		)}</th>
 				<th>${__("Passport Expiry")}</th><th>${__("Papers")}</th><th>${__("ID")}</th>
 			</tr></thead>
 			<tbody>${rows
