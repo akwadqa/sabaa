@@ -135,12 +135,23 @@
 	inset-inline-start: 0;
 }
 
-/* The print button sits beside the Leave History heading. */
+/* The print button sits beside the Leave History heading. Both leave headings share one height,
+   tall enough for the button, so the button has room below and the two tables start level. */
+.ews-col > h5,
 .ews-leave-head {
 	display: flex;
 	align-items: center;
+	min-height: 28px;
+	margin-bottom: var(--margin-sm);
+}
+
+.ews-leave-head {
 	justify-content: space-between;
 	gap: var(--margin-sm);
+}
+
+.ews-leave-head h5 {
+	margin: 0;
 }
 
 /* The employee name renames the record on click, as on the Employee form. */
