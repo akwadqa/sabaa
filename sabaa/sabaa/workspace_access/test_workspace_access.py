@@ -1,11 +1,19 @@
 # Copyright (c) 2026, Akwad Programming and Contributors
 # See license.txt
 
+import json
+
 import frappe
 from frappe.desk.desktop import get_workspace_sidebar_items
 
 from sabaa.sabaa.employee_workspace.testing_records import EmployeeWorkspaceTestCase, make_test_user
-from sabaa.sabaa.workspace_access import apply_workspace_roles, get_workspace_roles
+from sabaa.sabaa.workspace_access import (
+	HR_SHORTCUTS,
+	HR_WORKSPACE,
+	add_hr_shortcuts,
+	apply_workspace_roles,
+	get_workspace_roles,
+)
 
 
 def sidebar_workspaces():
@@ -39,3 +47,18 @@ class TestWorkspaceAccess(EmployeeWorkspaceTestCase):
 		frappe.set_user(named)
 		frappe.clear_cache(user=named)
 		self.assertEqual({"HR", "HR Dashboard"} - sidebar_workspaces(), set())
+
+	def test_hr_shortcuts_are_added_once(self):
+		frappe.db.delete("Workspace Shortcut", {"parenttype": "Workspace", "parent": HR_WORKSPACE})
+
+		add_hr_shortcuts()
+		add_hr_shortcuts()
+
+		labels = frappe.get_all(
+			"Workspace Shortcut", filters={"parenttype": "Workspace", "parent": HR_WORKSPACE}, pluck="label"
+		)
+		self.assertEqual(sorted(labels), sorted(shortcut["label"] for shortcut in HR_SHORTCUTS))
+		content = json.loads(frappe.db.get_value("Workspace", HR_WORKSPACE, "content"))
+		shown = [block["data"]["shortcut_name"] for block in content if block["type"] == "shortcut"]
+		self.assertEqual(shown[: len(HR_SHORTCUTS)], [shortcut["label"] for shortcut in HR_SHORTCUTS])
+		self.assertEqual(len(shown), len(set(shown)))
