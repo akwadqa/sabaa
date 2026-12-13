@@ -106,7 +106,7 @@ sabaa.employee_workspace.RecordView = class RecordView {
 		];
 		this.workspace.page.sidebar.html(`<div class="ews-sidebar overlay-sidebar">
 			<div class="ews-profile">
-				${avatar(this.view.employee_name, this.view.image, "xl")}
+				${this.view.can_write ? this.photo_menu() : avatar(this.view.employee_name, this.view.image, "xl")}
 				<p class="ews-ar" dir="rtl" lang="ar">${esc(overview.custom_full_name_ar)}</p>
 				<p class="text-muted">${esc(overview.designation)}</p>
 				<p class="text-muted small">${esc(this.view.name)}</p>
@@ -121,6 +121,58 @@ sabaa.employee_workspace.RecordView = class RecordView {
 			)
 			.join("")}</nav>
 		</div>`);
+	}
+
+	// The photo opens a Change and Remove menu, as in the Employee form sidebar.
+	photo_menu() {
+		const { avatar } = sabaa.employee_workspace;
+		return `<div class="dropdown ews-photo">
+			<button class="btn ews-photo-btn" data-toggle="dropdown" data-display="static" aria-haspopup="true"
+				aria-expanded="false" aria-label="${__("Change photo")}">
+				${avatar(this.view.employee_name, this.view.image, "xl")}</button>
+			<div class="dropdown-menu">
+				<button class="dropdown-item ews-photo-change">${__("Change")}</button>
+				${this.view.image ? `<button class="dropdown-item ews-photo-remove">${__("Remove")}</button>` : ""}
+			</div>
+		</div>`;
+	}
+
+	// The same upload as the Employee form's image field: an image file attached to this employee.
+	upload_photo() {
+		new frappe.ui.FileUploader({
+			doctype: "Employee",
+			docname: this.name,
+			fieldname: "image",
+			allow_multiple: false,
+			restrictions: { allowed_file_types: ["image/*"] },
+			on_success: (file) => this.set_photo(file.file_url),
+		});
+	}
+
+	remove_photo() {
+		frappe.confirm(__("Remove the photo of {0}?", [this.view.employee_name]), () =>
+			this.set_photo(null)
+		);
+	}
+
+	// Saves the photo at once. Unsaved edits stay on the page and keep their own Save.
+	set_photo(file_url) {
+		const args = { name: this.name, file_url };
+		frappe
+			.call({
+				method: sabaa.employee_workspace.API + "set_employee_image",
+				args,
+				freeze: true,
+			})
+			.then(({ message }) => {
+				this.view.image = message.image;
+				// Keep an older timestamp when someone else saved meanwhile, so Save still warns.
+				if (message.previous_modified === this.view.modified) {
+					this.view.modified = message.modified;
+				}
+				this.render_sidebar();
+				frappe.show_alert({ message: __("Photo saved"), indicator: "green" });
+			});
 	}
 
 	render_field_section(container, section) {
@@ -290,6 +342,8 @@ sabaa.employee_workspace.RecordView = class RecordView {
 		page.main.on("click.ews", ".ews-open-paper", (e) =>
 			this.renewal.select(e.currentTarget.dataset.paper, true)
 		);
+		page.sidebar.on("click.ews", ".ews-photo-change", () => this.upload_photo());
+		page.sidebar.on("click.ews", ".ews-photo-remove", () => this.remove_photo());
 		// Buttons, not "#" links: the Frappe router reads every "#..." href as a route.
 		page.sidebar.on("click.ews", "button[data-section]", (e) => {
 			const key = e.currentTarget.dataset.section;

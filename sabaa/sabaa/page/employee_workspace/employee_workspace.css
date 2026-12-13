@@ -120,6 +120,21 @@
 	margin: 0;
 }
 
+.ews-photo-btn {
+	padding: 0;
+	border-radius: 50%;
+}
+
+.ews-photo-btn:focus-visible {
+	box-shadow: var(--focus-default);
+}
+
+/* Static position, so the menu opens under the photo on the start side in English and Arabic. */
+.ews-photo .dropdown-menu {
+	left: auto;
+	inset-inline-start: 0;
+}
+
 .ews-ar {
 	font-size: var(--text-lg);
 	font-weight: var(--weight-medium);

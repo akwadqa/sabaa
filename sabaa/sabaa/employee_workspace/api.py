@@ -24,6 +24,14 @@ def save_employee(name, values, modified):
 
 
 @frappe.whitelist(methods=["POST"])
+def set_employee_image(name, file_url=None):
+	"""Returns the new image and modified, so unsaved edits on the page can still be saved.
+
+	previous_modified lets the page see whether someone else saved the employee meanwhile."""
+	return EmployeeRecord(name).set_image(file_url)
+
+
+@frappe.whitelist(methods=["POST"])
 def update_vehicle(vehicle, values):
 	save_vehicle(_name(vehicle), values)
 

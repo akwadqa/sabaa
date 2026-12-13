@@ -87,6 +87,35 @@ class EmployeeRecord:
 		self.doc.save()
 		return self.get_view()
 
+	def set_image(self, file_url: str | None) -> dict:
+		"""Change or remove the photo, as the Employee form sidebar does."""
+		self.doc.check_permission("write")
+		if file_url and not isinstance(file_url, str):
+			frappe.throw(_("The photo must be a file link."), exc=InvalidWorkspaceValuesError)
+		# Only a file uploaded to this employee, so the photo cannot point at another record's file.
+		if file_url and not frappe.db.exists("File", self.get_file_filters(file_url)):
+			frappe.throw(_("Upload the photo to this employee first."), exc=InvalidWorkspaceValuesError)
+
+		old_image, previous_modified = self.doc.image, cstr(self.doc.modified)
+		self.doc.image = file_url or None
+		self.doc.save()
+		# Remove deletes the photo's attachment, as the Employee form does. Change keeps the old one.
+		if old_image and not file_url:
+			self.delete_image_file(old_image)
+		return {
+			"image": self.doc.image,
+			"modified": cstr(self.doc.modified),
+			"previous_modified": previous_modified,
+		}
+
+	def get_file_filters(self, file_url: str) -> dict:
+		return {"file_url": file_url, "attached_to_doctype": "Employee", "attached_to_name": self.doc.name}
+
+	def delete_image_file(self, file_url: str) -> None:
+		# delete_doc checks the File permission, which follows write access to the employee.
+		for file_name in frappe.get_all("File", filters=self.get_file_filters(file_url), pluck="name"):
+			frappe.delete_doc("File", file_name)
+
 	def get_sections(self) -> list[dict]:
 		meta = frappe.get_meta("Employee")
 		return [

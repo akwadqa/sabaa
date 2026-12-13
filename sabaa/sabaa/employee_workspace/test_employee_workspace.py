@@ -184,3 +184,64 @@ class TestVehicle(EmployeeWorkspaceTestCase):
 		vehicle = api.get_employee(self.employee)["vehicle"]
 		self.assertEqual(vehicle["fuel_type"], "Premium")
 		self.assertEqual(vehicle["istimara_status"]["key"], "due_60")
+
+
+def make_photo(employee, file_name="_test_ews_photo.png"):
+	return frappe.get_doc(
+		{
+			"doctype": "File",
+			"file_name": file_name,
+			"content": b"_test_ews_photo",
+			"is_private": 1,
+			"attached_to_doctype": "Employee",
+			"attached_to_name": employee,
+			"attached_to_field": "image",
+		}
+	).insert()
+
+
+class TestEmployeePhoto(EmployeeWorkspaceTestCase):
+	def setUp(self):
+		super().setUp()
+		self.employee = make_test_employee("photo")
+
+	def test_change_then_remove_photo(self):
+		photo = make_photo(self.employee)
+
+		result = api.set_employee_image(self.employee, photo.file_url)
+		self.assertEqual(frappe.db.get_value("Employee", self.employee, "image"), photo.file_url)
+		self.assertEqual(result["modified"], cstr(frappe.db.get_value("Employee", self.employee, "modified")))
+
+		api.set_employee_image(self.employee, None)
+		self.assertFalse(frappe.db.get_value("Employee", self.employee, "image"))
+		self.assertFalse(frappe.db.exists("File", photo.name))
+
+	def test_change_keeps_the_old_photo_file(self):
+		old_photo = make_photo(self.employee, "_test_ews_old.png")
+		api.set_employee_image(self.employee, old_photo.file_url)
+
+		api.set_employee_image(self.employee, make_photo(self.employee).file_url)
+
+		self.assertTrue(frappe.db.exists("File", old_photo.name))
+
+	def test_photo_of_another_record_is_refused(self):
+		other_photo = make_photo(make_test_employee("photo_other"))
+		self.assertRaises(
+			InvalidWorkspaceValuesError, api.set_employee_image, self.employee, other_photo.file_url
+		)
+		self.assertRaises(InvalidWorkspaceValuesError, api.set_employee_image, self.employee, {"name": "x"})
+
+	def test_reader_cannot_change_photo(self):
+		reader = make_test_user("photo_reader", ["Employee"])
+		frappe.share.add_docshare(
+			"Employee", self.employee, reader, read=1, flags={"ignore_share_permission": True}
+		)
+		photo = make_photo(self.employee)
+
+		frappe.set_user(reader)
+		self.assertTrue(frappe.has_permission("Employee", "read", self.employee))
+		self.assertRaises(frappe.PermissionError, api.set_employee_image, self.employee, photo.file_url)
+
+	def test_view_carries_the_renewal_letter_head(self):
+		letter_head = frappe.db.get_single_value("Employee Workspace Settings", "renewal_form_letter_head")
+		self.assertEqual(api.get_employee(self.employee)["renewal_letter_head"], letter_head)
