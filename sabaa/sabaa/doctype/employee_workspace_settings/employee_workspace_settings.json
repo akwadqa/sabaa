@@ -10,7 +10,9 @@
   "section_reminders",
   "reminder_recipients",
   "section_print",
-  "renewal_form_letter_head"
+  "renewal_form_letter_head",
+  "section_leave_history",
+  "entitled_leave_days_per_year"
  ],
  "fields": [
   {
@@ -49,13 +51,26 @@
    "fieldtype": "Link",
    "label": "Letter Head",
    "options": "Letter Head"
+  },
+  {
+   "fieldname": "section_leave_history",
+   "fieldtype": "Section Break",
+   "label": "Leave History"
+  },
+  {
+   "default": "15",
+   "description": "The Employee Leave History print counts the entitled leave days as years of service times these days.",
+   "fieldname": "entitled_leave_days_per_year",
+   "fieldtype": "Int",
+   "label": "Entitled Leave Days per Year",
+   "non_negative": 1
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-13 10:00:00.000000",
+ "modified": "2026-12-13 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sabaa",
  "name": "Employee Workspace Settings",

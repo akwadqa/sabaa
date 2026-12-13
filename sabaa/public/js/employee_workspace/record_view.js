@@ -399,13 +399,28 @@ sabaa.employee_workspace.RecordView = class RecordView {
 					<td>${esc(b.leaves_taken)}</td><td>${esc(b.remaining_leaves)}</td></tr>`
 			)
 		)}</div>
-			<div class="ews-col"><h5>${__("Leave History")}</h5>${table(
+			<div class="ews-col"><div class="ews-leave-head"><h5>${__("Leave History")}</h5>
+				<button class="btn btn-default btn-xs ews-print-leave">${__(
+					"Print Leave History"
+				)}</button></div>${table(
 			[__("Leave Type"), __("From Date"), __("To Date"), __("Days")],
 			history.map(
 				(l) => `<tr><td>${esc(l.leave_type)}</td><td>${esc(date(l.from_date))}</td>
 					<td>${esc(date(l.to_date))}</td><td>${esc(l.total_leave_days)}</td></tr>`
 			)
 		)}</div></div>`);
+	}
+
+	// In the user's language; the print view's language menu switches between English and Arabic.
+	print_leave_history() {
+		const params = new URLSearchParams({
+			doctype: "Employee",
+			name: this.name,
+			format: "Employee Leave History",
+			no_letterhead: 1,
+			_lang: frappe.boot.lang,
+		});
+		window.open("/printview?" + params.toString(), "_blank", "noopener");
 	}
 
 	bind() {
@@ -418,6 +433,7 @@ sabaa.employee_workspace.RecordView = class RecordView {
 				.next()
 				.toggleClass("hidden", this.collapsed[key]);
 		});
+		page.main.on("click.ews", ".ews-print-leave", () => this.print_leave_history());
 		page.main.on("click.ews", ".ews-open-paper", (e) =>
 			this.renewal.select(e.currentTarget.dataset.paper, true)
 		);

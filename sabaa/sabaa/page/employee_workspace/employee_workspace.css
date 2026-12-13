@@ -135,6 +135,14 @@
 	inset-inline-start: 0;
 }
 
+/* The print button sits beside the Leave History heading. */
+.ews-leave-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--margin-sm);
+}
+
 /* The employee name renames the record on click, as on the Employee form. */
 .editable-title .title-text {
 	cursor: pointer;

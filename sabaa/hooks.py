@@ -92,6 +92,7 @@ jinja = {
  	"methods": [
 		"sabaa.hooks_call.fetch_leave_balance",
 		"sabaa.sabaa.invoice_stamp.get_invoice_stamp_url",
+		"sabaa.sabaa.employee_workspace.leave_history.get_leave_history",
 	]
 }
 
