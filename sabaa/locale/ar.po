@@ -445,6 +445,9 @@ msgstr "تم حفظ الصورة"
 msgid "Pick a fuel type ({0}) before you save the vehicle."
 msgstr "اختر نوع الوقود ({0}) قبل حفظ المركبة."
 
+msgid "Pick at least one column."
+msgstr "اختر عموداً واحداً على الأقل."
+
 msgid "Place of Issue"
 msgstr "مكان الإصدار"
 

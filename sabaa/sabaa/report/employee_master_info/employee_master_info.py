@@ -5,6 +5,7 @@ from dataclasses import asdict
 
 import frappe
 from frappe import _, _lt
+from frappe.model.utils.user_settings import get_user_settings
 from frappe.utils import date_diff, today
 
 from sabaa.sabaa.employee_workspace.employee_papers import EmployeePapers
@@ -27,6 +28,9 @@ EMPLOYEE_COLUMNS = (
 	("iban", _lt("IBAN"), "Data", None, 220),
 )
 EMPLOYEE_FILTERS = ("company", "department", "designation", "status")
+REPORT_NAME = "Employee Master Info"
+# The user settings key the Pick Columns dialog writes (employee_master_info.js).
+HIDDEN_COLUMNS_KEY = "hidden_columns"
 
 
 def execute(filters=None):
@@ -78,6 +82,9 @@ class EmployeeMasterInfo:
 				}
 			)
 		columns.append({"fieldname": "papers", "label": _("Papers"), "fieldtype": "Data", "width": 130})
+		hidden = get_hidden_columns()
+		for column in columns:
+			column["hidden"] = int(column["fieldname"] in hidden)
 		return columns
 
 	def get_data(self):
@@ -117,6 +124,13 @@ class EmployeeMasterInfo:
 
 def paper_key(paper):
 	return frappe.scrub(paper)
+
+
+def get_hidden_columns() -> set[str]:
+	"""The columns this user turned off with Pick Columns. Each user has their own."""
+	settings = frappe.parse_json(get_user_settings(REPORT_NAME)) or {}
+	hidden = settings.get(HIDDEN_COLUMNS_KEY) if isinstance(settings, dict) else None
+	return {fieldname for fieldname in hidden or [] if isinstance(fieldname, str)}
 
 
 def get_days_left(expiry_date):

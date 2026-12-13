@@ -42,6 +42,53 @@ frappe.query_reports["Employee Master Info"] = {
 		},
 	],
 
+	// Saved per user, as a list of hidden columns, so a column added later shows by default.
+	hidden_columns_key: "hidden_columns",
+
+	onload(report) {
+		const pick = () => this.pick_columns(report);
+		report.page.add_inner_button(__("Pick Columns"), pick);
+		// Frappe hides the inner buttons on a phone; the menu stays.
+		report.page.add_menu_item(__("Pick Columns"), pick);
+	},
+
+	pick_columns(report) {
+		const dialog = new frappe.ui.Dialog({
+			title: __("Pick Columns"),
+			fields: [
+				{
+					fieldname: "columns",
+					fieldtype: "MultiCheck",
+					label: __("Columns"),
+					columns: "15rem 3",
+					select_all: true,
+					sort_options: false,
+					options: report.columns.map((column) => ({
+						label: column.label,
+						value: column.fieldname,
+						checked: !column.hidden,
+					})),
+				},
+			],
+			primary_action_label: __("Apply"),
+			// The dialog leaves out a MultiCheck with nothing ticked.
+			primary_action: ({ columns = [] }) => {
+				if (!columns.length) {
+					frappe.msgprint(__("Pick at least one column."));
+					return;
+				}
+				const hidden = report.columns
+					.map((column) => column.fieldname)
+					.filter((fieldname) => !columns.includes(fieldname));
+				dialog.hide();
+				frappe.model.user_settings
+					.save(report.report_name, this.hidden_columns_key, hidden)
+					.then(() => report.refresh());
+			},
+		});
+		dialog.show();
+	},
+
 	formatter(value, row, column, data, default_formatter) {
 		const formatted = default_formatter(value, row, column, data);
 		if (column.fieldtype === "Link") {
@@ -52,9 +99,7 @@ frappe.query_reports["Employee Master Info"] = {
 		// A Days Left cell takes the color of the expiry date it counts down to.
 		const status_field = column.fieldname.replace(/_days_left$/, "_expiry") + "_status";
 		const status =
-			data &&
-			(data[status_field] ||
-				(column.fieldname === "papers" && data.papers_status));
+			data && (data[status_field] || (column.fieldname === "papers" && data.papers_status));
 		if (status && status.key !== "valid" && status.key !== "not_recorded") {
 			return `<span class="indicator-pill ${frappe.utils.escape_html(
 				status.color
