@@ -262,7 +262,9 @@ sabaa.employee_workspace.ListView = class ListView {
 			value ? `${pill(status)} <span>${esc(date(value))}</span>` : pill(status);
 		box.html(`<table class="table ews-table">
 			<thead><tr>
-				<th>${__("Full Name")}</th><th>${__("Full Name (Arabic)")}</th><th>${__("Status")}</th><th>${__("Department")}</th>
+				<th>${__("Full Name")}</th><th>${__("Full Name (Arabic)")}</th><th>${__("Status")}</th><th>${__(
+			"Department"
+		)}</th>
 				<th>${__("Designation", null, "Employee Workspace")}</th><th>${__("Nationality")}</th><th>${__(
 			"QID Expiry"
 		)}</th>
