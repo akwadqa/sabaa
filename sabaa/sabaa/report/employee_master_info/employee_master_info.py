@@ -4,26 +4,27 @@
 from dataclasses import asdict
 
 import frappe
-from frappe import _
+from frappe import _, _lt
 from frappe.utils import date_diff, today
 
 from sabaa.sabaa.employee_workspace.employee_papers import EmployeePapers
 from sabaa.sabaa.employee_workspace.paper_status import PAPERS, PaperStatus
 
+# Lazy labels: the module is imported once per worker, so _() here would fix the first user's language.
 EMPLOYEE_COLUMNS = (
-	("name", _("Employee"), "Link", "Employee", 130),
-	("employee_name", _("Full Name"), "Data", None, 200),
-	("custom_full_name_ar", _("Full Name (Arabic)"), "Data", None, 200),
-	("status", _("Status"), "Data", None, 80),
-	("department", _("Department"), "Link", "Department", 150),
-	("designation", _("Designation"), "Link", "Designation", 150),
-	("nationality", _("Nationality"), "Link", "Nationality", 110),
-	("cell_number", _("Mobile"), "Data", None, 120),
-	("date_of_birth", _("Date of Birth"), "Date", None, 110),
-	("date_of_joining", _("Date of Joining"), "Date", None, 110),
-	("custom_last_vacation_entry_date", _("Last Vacation Entry Date"), "Date", None, 140),
-	("bank_name", _("Bank Name"), "Data", None, 120),
-	("iban", _("IBAN"), "Data", None, 220),
+	("name", _lt("Employee"), "Link", "Employee", 130),
+	("employee_name", _lt("Full Name"), "Data", None, 200),
+	("custom_full_name_ar", _lt("Full Name (Arabic)"), "Data", None, 200),
+	("status", _lt("Status"), "Data", None, 80),
+	("department", _lt("Department"), "Link", "Department", 150),
+	("designation", _lt("Designation"), "Link", "Designation", 150),
+	("nationality", _lt("Nationality"), "Link", "Nationality", 110),
+	("cell_number", _lt("Mobile"), "Data", None, 120),
+	("date_of_birth", _lt("Date of Birth"), "Date", None, 110),
+	("date_of_joining", _lt("Date of Joining"), "Date", None, 110),
+	("custom_last_vacation_entry_date", _lt("Last Vacation Entry Date"), "Date", None, 140),
+	("bank_name", _lt("Bank Name"), "Data", None, 120),
+	("iban", _lt("IBAN"), "Data", None, 220),
 )
 EMPLOYEE_FILTERS = ("company", "department", "designation", "status")
 
@@ -43,7 +44,7 @@ class EmployeeMasterInfo:
 		columns = [
 			{
 				"fieldname": fieldname,
-				"label": label,
+				"label": str(label),
 				"fieldtype": fieldtype,
 				"options": options,
 				"width": width,

@@ -1,6 +1,8 @@
 # Copyright (c) 2026, Akwad Programming and Contributors
 # See license.txt
 
+from unittest.mock import patch
+
 import frappe
 from frappe.utils import add_days, getdate, today
 
@@ -46,6 +48,20 @@ class TestEmployeeMasterInfo(EmployeeWorkspaceTestCase):
 		self.assertEqual(rows[self.expired]["health_card_days_left"], -5)
 		self.assertEqual(rows[self.valid]["health_card_days_left"], 300)
 		self.assertIsNone(rows[self.valid]["qid_days_left"])
+
+	def test_labels_follow_the_current_language(self):
+		arabic = {"Full Name": "الاسم الكامل", "{0} Expiry": "انتهاء {0}", "QID": "البطاقة الشخصية"}
+		original_lang = frappe.local.lang
+		frappe.local.lang = "ar"
+		try:
+			with patch("frappe.translate.get_all_translations", return_value=arabic):
+				columns, _rows = execute(frappe._dict())
+		finally:
+			frappe.local.lang = original_lang
+
+		labels = {column["fieldname"]: column["label"] for column in columns}
+		self.assertEqual(labels["employee_name"], "الاسم الكامل")
+		self.assertEqual(labels["qid_expiry"], "انتهاء البطاقة الشخصية")
 
 	def test_paper_status_filter(self):
 		self.assertEqual(set(self.get_rows(paper_status="expired")), {self.expired})
