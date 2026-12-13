@@ -164,7 +164,12 @@ sabaa.employee_workspace.RenewalPanel = class RenewalPanel {
 			doctype: "Employee Reference",
 			name: this.print_name,
 			format: "Document Renewal Form",
+			// HR's form is an English letter. Desk prints it in English too (default_print_language).
+			_lang: "en",
 		});
+		// The letter head chosen in Employee Workspace Settings. Without one, the site's default prints.
+		const letter_head = this.record.view.renewal_letter_head;
+		if (letter_head) params.set("letterhead", letter_head);
 		window.open("/printview?" + params.toString(), "_blank", "noopener");
 	}
 

@@ -52,3 +52,22 @@ class TestDocumentRenewalForm(EmployeeWorkspaceTestCase):
 		self.assertIn("renew my Passport:P1234567", html)
 		self.assertIn("28800000001", html)
 		self.assertIn("01-May-2030", html)
+
+	def test_form_prints_the_chosen_letter_head(self):
+		letter_head = frappe.get_doc(
+			{
+				"doctype": "Letter Head",
+				"letter_head_name": "_Test EWS Letter Head",
+				"source": "HTML",
+				"content": "<p>_test_ews_letter_head_content</p>",
+			}
+		).insert()
+		passport = make_reference(self.employee, "Passport", "2030-05-01", reference_no="P1234567")
+
+		with_letter_head = frappe.get_print(
+			"Employee Reference", passport.name, PRINT_FORMAT, letterhead=letter_head.name
+		)
+
+		self.assertIn("_test_ews_letter_head_content", with_letter_head)
+		self.assertIn("rf-with-letter-head", with_letter_head)
+		self.assertNotIn("_test_ews_letter_head_content", self.render(passport))

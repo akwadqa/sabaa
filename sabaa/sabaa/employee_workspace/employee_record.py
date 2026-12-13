@@ -5,6 +5,7 @@ from frappe import _
 from frappe.utils import cstr, today
 from hrms.hr.doctype.leave_application.leave_application import get_leave_details
 
+from sabaa.sabaa.doctype.employee_workspace_settings.employee_workspace_settings import get_settings
 from sabaa.sabaa.employee_workspace.employee_papers import EmployeePapers
 from sabaa.sabaa.employee_workspace.paper_status import PaperStatus
 
@@ -71,6 +72,7 @@ class EmployeeRecord:
 			"papers": EmployeePapers([self.doc.name]).get_paper_rows(self.doc.name),
 			"vehicle": self.get_vehicle(),
 			"leave": self.get_leave(),
+			"renewal_letter_head": get_settings().renewal_form_letter_head,
 		}
 
 	def save(self, values, modified: str) -> dict:
