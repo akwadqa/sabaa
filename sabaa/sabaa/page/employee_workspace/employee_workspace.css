@@ -135,6 +135,11 @@
 	inset-inline-start: 0;
 }
 
+/* Change ID sits under the ID, apart from the next field. */
+.ews-id-field {
+	margin-bottom: var(--margin-md);
+}
+
 .ews-ar {
 	font-size: var(--text-lg);
 	font-weight: var(--weight-medium);

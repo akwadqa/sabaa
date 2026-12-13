@@ -114,6 +114,9 @@ msgstr "لا يمكن حذف {0}: يوجد تجديد أحدث مرتبط به �
 msgid "Change"
 msgstr "تغيير"
 
+msgid "Change ID"
+msgstr "تغيير المعرف"
+
 msgid "Change photo"
 msgstr "تغيير الصورة"
 
@@ -222,6 +225,9 @@ msgstr "أدخل سبب رفض التجديد."
 
 msgid "Enter the expiry date of the new copy."
 msgstr "أدخل تاريخ انتهاء النسخة الجديدة."
+
+msgid "Every record that links to this employee gets the new ID."
+msgstr "يأخذ كل سجل مرتبط بهذا الموظف المعرف الجديد."
 
 msgid "Expected a document name."
 msgstr "المتوقع اسم مستند."
@@ -359,6 +365,9 @@ msgstr "المرفق الجديد"
 
 msgid "New Copy"
 msgstr "النسخة الجديدة"
+
+msgid "New ID"
+msgstr "المعرف الجديد"
 
 msgid "Next employee"
 msgstr "الموظف التالي"
@@ -641,6 +650,9 @@ msgstr "مستند غير معروف: {0}."
 
 msgid "Update Current Copy"
 msgstr "تحديث النسخة الحالية"
+
+msgid "Updating related records..."
+msgstr "جارٍ تحديث السجلات المرتبطة..."
 
 msgid "Upload the photo to this employee first."
 msgstr "ارفع الصورة إلى هذا الموظف أولاً."

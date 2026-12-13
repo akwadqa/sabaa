@@ -69,12 +69,18 @@ class EmployeeRecord:
 			"image": self.doc.image,
 			"modified": cstr(self.doc.modified),
 			"can_write": self.doc.has_permission("write"),
+			"can_rename": self.can_rename,
 			"sections": self.get_sections(),
 			"papers": EmployeePapers([self.doc.name]).get_paper_rows(self.doc.name),
 			"vehicle": self.get_vehicle(),
 			"leave": self.get_leave(),
 			"renewal_letter_head": get_settings().renewal_form_letter_head,
 		}
+
+	@property
+	def can_rename(self) -> bool:
+		"""The same check as the Employee form's Rename; Frappe's rename checks write again on the server."""
+		return bool(self.doc.meta.allow_rename and self.doc.has_permission("write"))
 
 	def save(self, values, modified: str) -> dict:
 		values = parse_values(values, EDITABLE_EMPLOYEE_FIELDS, _("Employee"))

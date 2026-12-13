@@ -46,6 +46,7 @@ sabaa.employee_workspace.RecordView = class RecordView {
 
 		const [overview, ...rest] = view.sections;
 		this.render_field_section(page.main.find(".ews-sections-top"), overview);
+		this.render_id_field(page.main.find(".ews-sections-top .ews-col").first());
 		this.render_papers(page.main.find("#ews-sec-docs"));
 		this.renewal = new sabaa.employee_workspace.RenewalPanel(
 			this,
@@ -195,6 +196,62 @@ sabaa.employee_workspace.RecordView = class RecordView {
 				)
 			);
 		});
+	}
+
+	// The record ID, first in Overview. It changes through Frappe's Rename, as on the Employee form.
+	render_id_field(column) {
+		const field = $(`<div class="ews-id-field"></div>`).prependTo(column);
+		this.make_control(
+			field,
+			{ fieldname: "name", fieldtype: "Data", label: __("ID") },
+			this.name,
+			() => {},
+			true
+		);
+		if (!this.view.can_rename) return;
+		$(`<button class="btn btn-default btn-xs ews-change-id">${__("Change ID")}</button>`)
+			.appendTo(field)
+			.on("click", () => this.workspace.leave_record(() => this.ask_new_id()));
+	}
+
+	ask_new_id() {
+		const dialog = new frappe.ui.Dialog({
+			title: __("Change ID"),
+			fields: [
+				{
+					fieldname: "new_id",
+					fieldtype: "Data",
+					label: __("New ID"),
+					reqd: 1,
+					default: this.name,
+					description: __("Every record that links to this employee gets the new ID."),
+				},
+			],
+			primary_action_label: __("Change ID"),
+			primary_action: ({ new_id }) => {
+				dialog.hide();
+				if (new_id.trim() !== this.name) this.change_id(new_id.trim());
+			},
+		});
+		dialog.show();
+	}
+
+	// The call the Employee form's Rename makes, without merge and run at once, so the new ID opens next.
+	// Frappe shows its own "Document renamed" message.
+	change_id(new_id) {
+		const old_id = this.name;
+		frappe
+			.call({
+				method: "frappe.model.rename_doc.update_document_title",
+				args: { doctype: "Employee", docname: old_id, name: new_id, merge: 0, enqueue: 0 },
+				freeze: true,
+				freeze_message: __("Updating related records..."),
+			})
+			.then(({ message: name }) => {
+				const order = this.workspace.order;
+				if (order.includes(old_id)) order[order.indexOf(old_id)] = name;
+				this.workspace.open_employee(name);
+			});
 	}
 
 	add_section(container, key, title) {

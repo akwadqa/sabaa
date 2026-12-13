@@ -7,7 +7,7 @@ from frappe.utils import add_days, cstr, today
 
 from sabaa.sabaa.employee_workspace import api
 from sabaa.sabaa.employee_workspace.employee_papers import InvalidPaperError
-from sabaa.sabaa.employee_workspace.employee_record import InvalidWorkspaceValuesError
+from sabaa.sabaa.employee_workspace.employee_record import EmployeeRecord, InvalidWorkspaceValuesError
 from sabaa.sabaa.employee_workspace.testing_records import (
 	EmployeeWorkspaceTestCase,
 	make_reference,
@@ -112,6 +112,19 @@ class TestEmployeeRecord(EmployeeWorkspaceTestCase):
 		self.assertRaises(
 			frappe.TimestampMismatchError, api.save_employee, self.employee, {"relation": "Brother"}, stale
 		)
+
+	def test_hr_user_can_change_the_id(self):
+		frappe.set_user(make_test_user("renamer", ["HR User"]))
+		self.assertTrue(api.get_employee(self.employee)["can_rename"])
+
+	def test_reader_cannot_change_the_id(self):
+		reader = make_test_user("id_reader", ["Employee"])
+		frappe.share.add_docshare(
+			"Employee", self.employee, reader, read=1, flags={"ignore_share_permission": True}
+		)
+
+		frappe.set_user(reader)
+		self.assertFalse(EmployeeRecord(self.employee).can_rename)
 
 	def test_user_without_employee_access_is_refused(self):
 		frappe.set_user(make_test_user("no_hr", ["Employee"]))
