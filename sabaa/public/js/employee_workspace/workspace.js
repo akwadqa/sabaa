@@ -69,6 +69,8 @@ sabaa.employee_workspace.Workspace = class Workspace {
 		this.page.clear_actions();
 		this.page.clear_indicator();
 		this.page.clear_custom_actions();
+		// add_button also puts each button in the ⋯ menu; clear it so the list keeps no employee actions.
+		this.page.clear_menu();
 		this.page.icon_group.empty().addClass("hide");
 		this.page.sidebar.off(".ews").empty();
 		this.page.main.off(".ews").empty();

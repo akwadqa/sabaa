@@ -94,6 +94,9 @@ sabaa.employee_workspace.RecordView = class RecordView {
 			});
 			window.open("/printview?" + params.toString(), "_blank", "noopener");
 		});
+		// The ⋯ menu holds only the phone copies of these buttons, so show it on phones only, as
+		// Frappe's add_inner_button does; on a computer it would open empty.
+		page.menu_btn_group.addClass("hidden-xl");
 	}
 
 	render_sidebar() {
