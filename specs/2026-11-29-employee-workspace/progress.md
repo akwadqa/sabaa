@@ -82,6 +82,7 @@ The open questions page now has two parts. For HR: H1–H10 (business decisions,
 - 2026-12-01: Read HR's answers H1–H10. H4, H5, H6, H8 and H10 need new work (see the HR answers table).
 - 2026-12-01: Draft PR opened: [#12](https://github.com/akwadqa/sabaa/pull/12).
 - 2026-12-13: Closing enhancements after the user's staging test (design decision 16): photo Change and Remove in the employee sidebar, Sabaa letter head on the renewal form (Employee Workspace Settings, Letter Head), Employee Workspace and its settings at the top of the HR workspace, Arabic catalogue `sabaa/locale/ar.po` (228 entries). The page prints the renewal form in English for Arabic users too. 8 new tests. All 72 employee workspace tests pass on a fresh Frappe 15 + ERPNext + HRMS site (patches run by hand, `custom_hfdevice` added as a stand-in for the biometric app). Browser check as non-admin HR users in English and Arabic, at desktop and phone width. Deploy steps: migrate, `bench compile-po-to-mo --app sabaa --locale ar --force`, restart.
+- 2026-12-13: Staging feedback 1: the list shows the Arabic name (`custom_full_name_ar`) in a new Full Name (Arabic) column after Full Name. 1 new test, shown to fail without the fix. All 23 list and record tests and the translation test pass. Browser check as non-admin HR users in English and Arabic, at desktop and phone width. Deploy: restart only (no migrate).
 
 ## Test results (2026-11-29, sabaa.local)
 

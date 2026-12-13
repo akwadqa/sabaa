@@ -8,7 +8,16 @@ from frappe.utils import cint, getdate
 from sabaa.sabaa.employee_workspace.employee_papers import EmployeePapers
 from sabaa.sabaa.employee_workspace.paper_status import PAPERS, STATUSES, PaperStatus
 
-LIST_FIELDS = ("name", "employee_name", "status", "department", "designation", "nationality", "image")
+LIST_FIELDS = (
+	"name",
+	"employee_name",
+	"custom_full_name_ar",
+	"status",
+	"department",
+	"designation",
+	"nationality",
+	"image",
+)
 TEXT_FILTERS = ("name", "employee_name", "designation")
 PAPER_FILTERS = ("expired", "due_30", "due_60")
 PAGE_LENGTHS = (20, 100, 500)

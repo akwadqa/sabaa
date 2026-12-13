@@ -51,6 +51,14 @@ class TestEmployeeList(EmployeeWorkspaceTestCase):
 		self.assertEqual(rows[self.due]["papers"]["key"], "due_30")
 		self.assertEqual(rows[self.clean]["papers"]["key"], "valid")
 
+	def test_row_shows_arabic_name(self):
+		frappe.db.set_value("Employee", self.clean, "custom_full_name_ar", "موظف تجريبي")
+
+		_names, result = self.get_names()
+		rows = {row["name"]: row for row in result["rows"]}
+
+		self.assertEqual(rows[self.clean]["custom_full_name_ar"], "موظف تجريبي")
+
 	def test_nearest_expiry_sort(self):
 		result = api.get_employees({"employee_name": NAME_FILTER}, sort="nearest_expiry")
 		self.assertEqual([row["name"] for row in result["rows"]], [self.expired, self.due, self.clean])
