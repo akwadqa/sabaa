@@ -88,7 +88,6 @@ class LeaveHistory:
 			"date_of_joining": doc.date_of_joining,
 			"qid_expiry": paper("QID", "expiry_date"),
 			"health_card_expiry": paper("Health Card", "expiry_date"),
-			"relieving_date": doc.relieving_date,
 		}
 
 	def get_leaves(self) -> list[dict]:

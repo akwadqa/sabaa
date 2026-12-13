@@ -259,10 +259,6 @@ msgstr "إعدادات مساحة عمل الموظفين"
 msgid "Employee must be a name."
 msgstr "يجب أن يكون الموظف اسم سجل."
 
-msgctxt "Employee Leave History"
-msgid "End Date"
-msgstr "تاريخ النهاية"
-
 msgid "Enter a reason to reject the renewal."
 msgstr "أدخل سبب رفض التجديد."
 
@@ -732,10 +728,6 @@ msgstr "الكفالة"
 msgid "Sponsorship Details"
 msgstr "تفاصيل الكفالة"
 
-msgctxt "Employee Leave History"
-msgid "Start Date"
-msgstr "تاريخ البداية"
-
 msgid "Status"
 msgstr "الحالة"
 
@@ -832,6 +824,10 @@ msgstr "في انتظار {0}."
 
 msgid "Who gets the 60 and 30 day reminders for employee papers and vehicle Istimara."
 msgstr "من يستلم تذكيرات 60 و30 يوماً لمستندات الموظفين واستمارات المركبات."
+
+msgctxt "Employee Leave History"
+msgid "Work Start Date"
+msgstr "تاريخ بداية العمل"
 
 msgid "You have unsaved changes. Leave this employee without saving?"
 msgstr "لديك تغييرات غير محفوظة. هل تريد مغادرة هذا الموظف دون حفظ؟"

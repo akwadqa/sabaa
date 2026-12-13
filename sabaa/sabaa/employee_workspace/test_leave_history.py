@@ -104,6 +104,8 @@ class TestLeaveHistory(EmployeeWorkspaceTestCase):
 		self.assertIn("Employee Leave Report", html)
 		self.assertIn("First Leave", html)
 		self.assertIn("28281809686", html)
+		self.assertIn("Departure Date", html)
+		self.assertEqual(html.count("Work Start Date"), 2)
 		self.assertNotIn("Basic Salary", html)
 
 	def test_print_in_arabic_uses_the_arabic_fields(self):
