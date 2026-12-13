@@ -49,9 +49,11 @@ frappe.query_reports["Employee Master Info"] = {
 			return formatted.replace("<a ", '<a target="_blank" rel="noopener" ');
 		}
 
+		// A Days Left cell takes the color of the expiry date it counts down to.
+		const status_field = column.fieldname.replace(/_days_left$/, "_expiry") + "_status";
 		const status =
 			data &&
-			(data[`${column.fieldname}_status`] ||
+			(data[status_field] ||
 				(column.fieldname === "papers" && data.papers_status));
 		if (status && status.key !== "valid" && status.key !== "not_recorded") {
 			return `<span class="indicator-pill ${frappe.utils.escape_html(

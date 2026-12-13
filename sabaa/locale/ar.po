@@ -669,6 +669,9 @@ msgstr "من يستلم تذكيرات 60 و30 يوماً لمستندات ال�
 msgid "You have unsaved changes. Leave this employee without saving?"
 msgstr "لديك تغييرات غير محفوظة. هل تريد مغادرة هذا الموظف دون حفظ؟"
 
+msgid "{0} Days Left"
+msgstr "الأيام المتبقية لانتهاء {0}"
+
 msgid "{0} Expiry"
 msgstr "انتهاء {0}"
 

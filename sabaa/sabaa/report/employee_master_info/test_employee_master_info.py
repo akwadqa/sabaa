@@ -34,6 +34,19 @@ class TestEmployeeMasterInfo(EmployeeWorkspaceTestCase):
 		self.assertEqual(getdate(row["health_card_expiry"]), getdate(add_days(today(), -5)))
 		self.assertEqual(row["health_card_expiry_status"]["key"], "expired")
 
+	def test_days_left_beside_each_expiry(self):
+		columns, _rows = execute(frappe._dict())
+		fieldnames = [column["fieldname"] for column in columns]
+		for expiry in ("qid_expiry", "health_card_expiry", "driving_license_expiry"):
+			self.assertEqual(
+				fieldnames[fieldnames.index(expiry) + 1], expiry.replace("_expiry", "_days_left")
+			)
+
+		rows = self.get_rows()
+		self.assertEqual(rows[self.expired]["health_card_days_left"], -5)
+		self.assertEqual(rows[self.valid]["health_card_days_left"], 300)
+		self.assertIsNone(rows[self.valid]["qid_days_left"])
+
 	def test_paper_status_filter(self):
 		self.assertEqual(set(self.get_rows(paper_status="expired")), {self.expired})
 

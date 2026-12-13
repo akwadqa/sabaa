@@ -5,6 +5,7 @@ from dataclasses import asdict
 
 import frappe
 from frappe import _
+from frappe.utils import date_diff, today
 
 from sabaa.sabaa.employee_workspace.employee_papers import EmployeePapers
 from sabaa.sabaa.employee_workspace.paper_status import PAPERS, PaperStatus
@@ -67,6 +68,14 @@ class EmployeeMasterInfo:
 					"width": 110,
 				}
 			)
+			columns.append(
+				{
+					"fieldname": f"{key}_days_left",
+					"label": _("{0} Days Left").format(_(paper)),
+					"fieldtype": "Int",
+					"width": 110,
+				}
+			)
 		columns.append({"fieldname": "papers", "label": _("Papers"), "fieldtype": "Data", "width": 130})
 		return columns
 
@@ -95,6 +104,7 @@ class EmployeeMasterInfo:
 			statuses.append(status)
 			row[f"{key}_no"] = copy.get("reference_no")
 			row[f"{key}_expiry"] = copy.get("expiry_date")
+			row[f"{key}_days_left"] = get_days_left(copy.get("expiry_date"))
 			# The formatter colors the expiry cell from this value. It is not a column.
 			row[f"{key}_expiry_status"] = asdict(status)
 
@@ -106,3 +116,8 @@ class EmployeeMasterInfo:
 
 def paper_key(paper):
 	return frappe.scrub(paper)
+
+
+def get_days_left(expiry_date):
+	"""Days from today to the expiry date: negative once the paper has expired, None without a date."""
+	return date_diff(expiry_date, today()) if expiry_date else None
