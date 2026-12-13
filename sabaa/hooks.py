@@ -48,7 +48,10 @@ app_include_js = [
 # doctype_js = {"doctype" : "public/js/doctype.js"}
 
 doctype_js = {
-    "Purchase Order": "public/js/overrides/purchase_order_moq.js",
+    "Purchase Order": [
+        "public/js/overrides/purchase_order_moq.js",
+        "public/js/overrides/purchase_order_default_supplier.js",
+    ],
     "Item": "public/js/overrides/purchase_order_moq.js",
 	"Stock Entry": "public/js/overrides/stock_entry_custom.js",
 	"Sales Invoice": "public/js/overrides/sales_invoice.js",
@@ -170,6 +173,7 @@ after_migrate = [
 # }
 
 doc_events = {
+	"Pricing Rule": {"validate": "sabaa.sabaa.promotion.rules.prevent_manual_edit"},
 	"Purchase Order": {
 		"validate": [
 			"sabaa.override.purchase_order_gross_weight.calculate_total_gross_weight",
@@ -181,7 +185,13 @@ doc_events = {
         "validate": ["sabaa.override.total_qty_by_uom.calculate_total_qty_by_uom"]
     }, 
   	"Sales Invoice": {
+		"before_submit": "sabaa.sabaa.promotion.transactions.block_over_limit",
+		"on_submit": "sabaa.sabaa.promotion.transactions.update_promotion_counts",
+		"on_cancel": "sabaa.sabaa.promotion.transactions.update_promotion_counts",
         "before_validate": [
+			"sabaa.sabaa.promotion.transactions.keep_return_price",
+			"sabaa.sabaa.promotion.transactions.drop_ended_promotions",
+			"sabaa.sabaa.promotion.transactions.keep_ordered_promotion_price",
 			"sabaa.override.excise.calculate_item_excise"
 		],
         "validate": [
@@ -189,7 +199,19 @@ doc_events = {
 			"sabaa.override.total_qty_by_uom.calculate_total_qty_by_uom"
 		]
     },
+	"Sales Order": {
+		"before_validate": "sabaa.sabaa.promotion.transactions.drop_ended_promotions",
+		"before_submit": "sabaa.sabaa.promotion.transactions.block_over_limit",
+		"on_submit": "sabaa.sabaa.promotion.transactions.update_promotion_counts",
+		"on_cancel": "sabaa.sabaa.promotion.transactions.update_promotion_counts",
+	},
+	# ERPNext "Update Items" saves and deletes these rows one by one
+	"Sales Order Item": {
+		"before_update_after_submit": "sabaa.sabaa.promotion.transactions.refuse_promotion_row_update",
+		"before_cancel": "sabaa.sabaa.promotion.transactions.refuse_promotion_row_update",
+	},
 	"Delivery Note": {
+		"before_validate": "sabaa.sabaa.promotion.transactions.keep_ordered_promotion_price",
         "validate": ["sabaa.override.total_qty_by_uom.calculate_total_qty_by_uom"]
     },
 	"App Settings": {
@@ -206,23 +228,11 @@ doc_events = {
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"sabaa.tasks.all"
-# 	],
-# 	"daily": [
-# 		"sabaa.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"sabaa.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"sabaa.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"sabaa.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+	"daily": [
+		"sabaa.sabaa.promotion.expiry.end_expired_promotions",
+	],
+}
 
 # Testing
 # -------

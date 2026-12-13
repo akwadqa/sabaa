@@ -75,6 +75,15 @@ frappe.query_reports["Saba Sales Register"] = {
 			options: "Sales Person",
 		},
 		{
+			fieldname: "driver",
+			label: __("Driver"),
+			fieldtype: "MultiSelectList",
+			options: "Driver",
+			get_data: function (txt) {
+				return frappe.db.get_link_options("Driver", txt);
+			},
+		},
+		{
 			fieldname: "cost_center",
 			label: __("Cost Center"),
 			fieldtype: "Link",

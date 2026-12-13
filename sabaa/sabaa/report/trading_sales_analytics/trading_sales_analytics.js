@@ -82,6 +82,15 @@ frappe.query_reports["Trading Sales Analytics"] = {
 			},
 		},
 		{
+			fieldname: "driver",
+			label: __("Driver"),
+			fieldtype: "MultiSelectList",
+			options: "Driver",
+			get_data: function (txt) {
+				return frappe.db.get_link_options("Driver", txt);
+			},
+		},
+		{
 			fieldname: "range",
 			label: __("Range"),
 			fieldtype: "Select",
