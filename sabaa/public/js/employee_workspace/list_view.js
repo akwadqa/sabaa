@@ -262,24 +262,24 @@ sabaa.employee_workspace.ListView = class ListView {
 			value ? `${pill(status)} <span>${esc(date(value))}</span>` : pill(status);
 		box.html(`<table class="table ews-table">
 			<thead><tr>
-				<th>${__("Full Name")}</th><th>${__("Full Name (Arabic)")}</th><th>${__("Status")}</th><th>${__(
-			"Department"
-		)}</th>
+				<th>${__("ID")}</th><th>${__("Full Name")}</th><th>${__("Full Name (Arabic)")}</th><th>${__(
+			"Status"
+		)}</th><th>${__("Department")}</th>
 				<th>${__("Designation", null, "Employee Workspace")}</th><th>${__("Nationality")}</th><th>${__(
 			"QID Expiry"
 		)}</th>
-				<th>${__("Passport Expiry")}</th><th>${__("Papers")}</th><th>${__("ID")}</th>
+				<th>${__("Passport Expiry")}</th><th>${__("Papers")}</th>
 			</tr></thead>
 			<tbody>${rows
 				.map(
 					(r) => `<tr data-name="${esc(r.name)}">
+					<td class="text-muted">${esc(r.name)}</td>
 					<td><a href="/app/employee-workspace/${encodeURIComponent(r.name)}" class="ews-name">
 						${sabaa.employee_workspace.avatar(r.employee_name, r.image)} ${esc(r.employee_name)}</a></td>
 					<td><bdi dir="rtl" lang="ar">${esc(r.custom_full_name_ar)}</bdi></td>
 					<td>${esc(__(r.status))}</td><td>${esc(r.department)}</td><td>${esc(r.designation)}</td>
 					<td>${esc(r.nationality)}</td><td>${expiry(r.qid_expiry, r.qid_status)}</td>
-					<td>${expiry(r.passport_expiry, r.passport_status)}</td><td>${pill(r.papers)}</td>
-					<td class="text-muted">${esc(r.name)}</td></tr>`
+					<td>${expiry(r.passport_expiry, r.passport_status)}</td><td>${pill(r.papers)}</td></tr>`
 				)
 				.join("")}</tbody></table>`);
 	}
