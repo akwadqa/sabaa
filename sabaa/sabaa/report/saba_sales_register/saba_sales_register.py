@@ -402,7 +402,10 @@ def get_invoices(filters, additional_query_columns):
         # Get all descendant customer groups including the selected one
         customer_groups = get_descendants_of_customer_group(filters.customer_group)
         query = query.where(si.customer_group.isin(customer_groups))
-    
+
+    if filters.get("driver"):
+        query = query.where(si.driver.isin(filters.driver))
+
     if not filters.get("include_returns"):
         query = query.where((si.is_return.isnull()) | (si.is_return == 0))
 
