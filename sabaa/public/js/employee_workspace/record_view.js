@@ -1,6 +1,12 @@
 // Employee view: every section of one employee in one scroll, with one Save.
 frappe.provide("sabaa.employee_workspace");
 
+// The languages of the Employee Leave History print: its labels exist in English and Arabic.
+sabaa.employee_workspace.PRINT_LANGUAGES = [
+	["en", "English"],
+	["ar", "العربية"],
+];
+
 sabaa.employee_workspace.RecordView = class RecordView {
 	static NEEDS_ACTION = ["expired", "due_30", "due_60"];
 
@@ -400,9 +406,7 @@ sabaa.employee_workspace.RecordView = class RecordView {
 			)
 		)}</div>
 			<div class="ews-col"><div class="ews-leave-head"><h5>${__("Leave History")}</h5>
-				<button class="btn btn-default btn-xs ews-print-leave">${__(
-					"Print Leave History"
-				)}</button></div>${table(
+				${this.print_leave_menu()}</div>${table(
 			[__("Leave Type"), __("From Date"), __("To Date"), __("Days")],
 			history.map(
 				(l) => `<tr><td>${esc(l.leave_type)}</td><td>${esc(date(l.from_date))}</td>
@@ -411,14 +415,27 @@ sabaa.employee_workspace.RecordView = class RecordView {
 		)}</div></div>`);
 	}
 
-	// In the user's language; the print view's language menu switches between English and Arabic.
-	print_leave_history() {
+	// HR picks the print's language before printing (Afnan, 2026-12-13). Each language is named in
+	// its own script, so it reads the same whatever the user's language is.
+	print_leave_menu() {
+		const languages = sabaa.employee_workspace.PRINT_LANGUAGES.map(
+			([code, label]) => `<button class="dropdown-item ews-print-leave" data-lang="${code}"
+				lang="${code}" dir="auto">${label}</button>`
+		).join("");
+		return `<div class="dropdown">
+			<button class="btn btn-default btn-xs" data-toggle="dropdown" aria-haspopup="true"
+				aria-expanded="false">${__("Print Leave History")} ${frappe.utils.icon("select", "xs")}</button>
+			<div class="dropdown-menu dropdown-menu-right">${languages}</div>
+		</div>`;
+	}
+
+	print_leave_history(language) {
 		const params = new URLSearchParams({
 			doctype: "Employee",
 			name: this.name,
 			format: "Employee Leave History",
 			no_letterhead: 1,
-			_lang: frappe.boot.lang,
+			_lang: language,
 		});
 		window.open("/printview?" + params.toString(), "_blank", "noopener");
 	}
@@ -433,7 +450,9 @@ sabaa.employee_workspace.RecordView = class RecordView {
 				.next()
 				.toggleClass("hidden", this.collapsed[key]);
 		});
-		page.main.on("click.ews", ".ews-print-leave", () => this.print_leave_history());
+		page.main.on("click.ews", ".ews-print-leave", (e) =>
+			this.print_leave_history(e.currentTarget.dataset.lang)
+		);
 		page.main.on("click.ews", ".ews-open-paper", (e) =>
 			this.renewal.select(e.currentTarget.dataset.paper, true)
 		);
