@@ -31,12 +31,12 @@ Steps use checkboxes (`- [ ]`). Tick each step when it is done.
 
 ## Phase 1. Data model
 
-- [ ] DocType `Company Legal Document` with the fields of design decision 1 and the permissions of decision 7.
-- [ ] Controller: `status` is Current on insert; `validate` refuses any change of `status` other than through `renew` and `cancel_document`; issue date not after expiry date.
-- [ ] Whitelisted controller method `renew(expiry_date, reference_no=None, issue_date=None, attachment=None)`: checks write permission and status Current, inserts the new copy with `previous_document`, sets the old copy to Renewed. A second call on the same old copy fails.
-- [ ] Whitelisted controller method `cancel_document()`: Current → Cancelled.
-- [ ] Form: Renew and Cancel Document on Current documents only; indicator with the expiry status.
-- [ ] Tests for phase 1 in [test-plan.md](test-plan.md).
+- [x] DocType `Company Legal Document` with the fields of design decision 1 and the permissions of decision 7.
+- [x] Controller: `status` is Current on insert; `validate` refuses any change of `status` other than through `renew` and `cancel_document`; issue date not after expiry date.
+- [x] Whitelisted controller method `renew(expiry_date, reference_no=None, issue_date=None, attachment=None)`: checks write permission and status Current, inserts the new copy with `previous_document`, sets the old copy to Renewed. A second call on the same old copy fails.
+- [x] Whitelisted controller method `cancel_document()`: Current → Cancelled.
+- [x] Form: Renew and Cancel Document on Current documents only; indicator with the expiry status.
+- [x] Tests for phase 1 in [test-plan.md](test-plan.md).
 
 ## Phase 2. Reminders
 
