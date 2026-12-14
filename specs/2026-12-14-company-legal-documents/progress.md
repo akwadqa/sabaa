@@ -4,7 +4,7 @@
 
 Branch: `feat/company-legal-documents` from `develop`. Draft PR to `develop`.
 
-**Next step:** phase 4, release: mark the PR ready for review, then staging with the owner's go-ahead.
+**Next step:** phase 4, release: Afnan checks the feature on staging (enter a few documents from the PDF, the list, the report and its print).
 
 ## Status
 
@@ -13,9 +13,15 @@ Branch: `feat/company-legal-documents` from `develop`. Draft PR to `develop`.
 | Plan | Approved | Afnan, 2026-12-14 |
 | 1. Data model | Done | On the draft PR; not yet on a server |
 | 2. Reminders | Done | On the draft PR; not yet on a server |
-| 3. Screens | Done | On the draft PR; not yet on a server |
-| 4. Release | Not started | HR enters the documents by hand afterwards |
+| 3. Screens | Done | On staging since 2026-12-14 |
+| 4. Release | On staging | HR enters the documents by hand after the production release |
 | 5. After PR #12 | Waiting | `PaperStatus`, Arabic, HR workspace shortcuts |
+
+## 2026-12-14: phases 1 to 3 on staging
+
+- Done: as Afnan asked, staging (develop.akwad.qa, `saba-bench`, site `sabaa.akwad.qa`) stays on its local branch `feat/employee-workspace-promotion-limits`. `feat/company-legal-documents` at fbbcf9b was merged into it on the server as 1edd935. Its uncommitted changes (the staged Salesperson Warehouse Stock report and the deleted `hr_dashboard` workspace file) were stashed for the merge and restored exactly. Backup first: `20261214_115411-sabaa_akwad_qa-database.sql.gz`. Then an app-only sync of sabaa, its `after_migrate`, the Monday job added, cache cleared, `saba-bench` web and workers restarted.
+- Verified on staging: the merge had no conflicts and touched none of the uncommitted files; the DocType table, the report, both notifications and the job (`0 7 * * 1`) exist; the new modules import; ping answers 200.
+- Not verified: the screens on staging in the browser, and the emails (the job first runs on Monday).
 
 ## 2026-12-14: phase 3, screens
 
