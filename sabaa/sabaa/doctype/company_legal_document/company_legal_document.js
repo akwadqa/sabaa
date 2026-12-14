@@ -24,38 +24,20 @@ function set_status_indicator(frm) {
 	}
 }
 
+// The dialogs live with the Company Documents page, so the page and this form share them.
+function with_dialogs(callback) {
+	const base = "/assets/sabaa/js/company_documents/";
+	frappe.require([base + "common.js", base + "dialogs.js"], callback);
+}
+
 function show_renew_dialog(frm) {
-	const dialog = new frappe.ui.Dialog({
-		title: __("Renew Document"),
-		fields: [
-			{ fieldname: "expiry_date", fieldtype: "Date", label: __("New Expiry Date"), reqd: 1 },
-			{
-				fieldname: "reference_no",
-				fieldtype: "Data",
-				label: __("Reference Number"),
-				default: frm.doc.reference_no,
-			},
-			{ fieldname: "issue_date", fieldtype: "Date", label: __("Issue Date") },
-			{ fieldname: "attachment", fieldtype: "Attach", label: __("Attachment") },
-		],
-		primary_action_label: __("Renew"),
-		primary_action(values) {
-			frm.call("renew", {
-				expiry_date: values.expiry_date,
-				reference_no: values.reference_no || "",
-				issue_date: values.issue_date || null,
-				attachment: values.attachment || null,
-			}).then((r) => {
-				dialog.hide();
-				frappe.set_route("Form", frm.doctype, r.message);
-			});
-		},
-	});
-	dialog.show();
+	with_dialogs(() =>
+		sabaa.company_documents.show_renew_dialog(frm.doc, (new_name) =>
+			frappe.set_route("Form", frm.doctype, new_name)
+		)
+	);
 }
 
 function confirm_cancel_document(frm) {
-	frappe.confirm(__("Cancel this document? Its reminders stop, and the record is kept."), () =>
-		frm.call("cancel_document").then(() => frm.reload_doc())
-	);
+	with_dialogs(() => sabaa.company_documents.confirm_cancel(frm.doc, () => frm.reload_doc()));
 }

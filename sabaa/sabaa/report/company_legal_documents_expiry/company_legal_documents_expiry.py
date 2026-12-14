@@ -43,6 +43,8 @@ def get_columns():
 			"label": _("Document"),
 			"fieldname": "document_title",
 			"fieldtype": "Data",
+			# The datatable right-aligns a column whose first value is empty.
+			"align": "left",
 			"width": 220,
 		},
 	]
