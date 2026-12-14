@@ -40,10 +40,10 @@ Steps use checkboxes (`- [ ]`). Tick each step when it is done.
 
 ## Phase 2. Reminders
 
-- [ ] Check in the Frappe 15 source how Days Before selects documents.
-- [ ] Notifications `Company Document Expiry 60 Days` and `30 Days` with the four addresses in one CC row (design decision 5).
-- [ ] Weekly job (`scheduler_events["weekly"]`, or a cron for Monday morning): Current documents that are expired or due within 30 days, one email to the CC addresses of the 30-day notification; nothing when the list is empty. The email is sent from the job, never inside a user's request.
-- [ ] Tests for phase 2.
+- [x] Check in the Frappe 15 source how Days Before selects documents.
+- [x] Notifications `Company Document Expiry 60 Days` and `30 Days` with the four addresses in one CC row (design decision 5).
+- [x] Weekly job (a cron for Monday at 07:00; Frappe's "weekly" runs on Sunday): Current documents that are expired or due within 30 days, one email to the CC addresses of the 30-day notification; nothing when the list is empty. The email is sent from the job, never inside a user's request.
+- [x] Tests for phase 2.
 
 ## Phase 3. Screens
 

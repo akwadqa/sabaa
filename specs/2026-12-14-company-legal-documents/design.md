@@ -75,5 +75,6 @@ PR #12 (Employee Workspace) adds `PaperStatus`, the Arabic catalogue `sabaa/loca
 
 - Verified in sabaa: the `Employee Reference` fields, `PaperStatus`, the employee notification JSON.
 - Verified in Frappe v15.130.1: CC recipients get the email and the bell notification (decision 5).
-- Inferred, to check in the Frappe source before building: "Days Before" runs once a day from the scheduler, only for dates exactly N days ahead.
+- Verified in Frappe v15.130.1 (`notification.py`, `trigger_daily_alerts` and `get_documents_for_today`): "Days Before" runs once a day from the daily scheduler and selects only documents whose date is exactly N days ahead, then applies the condition.
+- Verified in Frappe v15.130.1: a standard notification needs a `.py` module beside its JSON (`load_standard_properties` imports it before sending). Without one, sending fails and Frappe only writes an Error Log.
 - Not verified: whether `a.hassan@sabagroup.net` exists as a user on production. Without a user, that address gets the email but no bell notification.

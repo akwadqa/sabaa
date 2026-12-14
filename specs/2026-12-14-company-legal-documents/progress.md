@@ -4,7 +4,7 @@
 
 Branch: `feat/company-legal-documents` from `develop`. Draft PR to `develop`.
 
-**Next step:** phase 2, reminders. Start by checking in the Frappe 15 source how Days Before selects documents.
+**Next step:** phase 3, screens: the list view and the Script Report.
 
 ## Status
 
@@ -12,10 +12,17 @@ Branch: `feat/company-legal-documents` from `develop`. Draft PR to `develop`.
 |---|---|---|
 | Plan | Approved | Afnan, 2026-12-14 |
 | 1. Data model | Done | On the draft PR; not yet on a server |
-| 2. Reminders | Not started | |
+| 2. Reminders | Done | On the draft PR; not yet on a server |
 | 3. Screens | Not started | |
 | 4. Release | Not started | HR enters the documents by hand afterwards |
 | 5. After PR #12 | Waiting | `PaperStatus`, Arabic, HR workspace shortcuts |
+
+## 2026-12-14: phase 2, reminders
+
+- Done: standard Notifications `Company Document Expiry 60 Days` and `Company Document Expiry 30 Days` (Days Before on Expiry Date, condition `doc.status == "Current"`, email and bell). The four addresses are one CC row in each. The message names the document, its type, expiry date and reference number, and links to the record. The weekly job `send_weekly_digest` runs on Mondays at 07:00 in the site's time zone. It emails one table of Current documents that are expired or due within 30 days, nearest first, to the CC addresses of the 30-day notification, and sends nothing when the list is empty. If that notification has no CC addresses, the job fails with a clear error instead of sending to nobody.
+- Verified: 9 new backend tests pass, and the 21 tests of phase 1 still pass. The tests check the CC addresses and condition of both notifications; that a frozen "today" selects a Current document exactly 60 or 30 days ahead but not one a day nearer, nor a Renewed or Cancelled one; that the alert's email goes to the four addresses with the document's details and link; and the weekly list, its recipients, the empty case and the missing-address case. Removing the Current filter or the empty-list check makes a test fail. ruff passes. The weekly email was rendered from the local site's records and checked by eye: status shows as text and colour, and each title links to its record. In Frappe's source: "Days Before" picks only dates exactly N days ahead, once a day.
+- Found: a standard notification needs a `.py` file beside its JSON, or sending fails and Frappe only logs it. The four notifications on `feat/employee-workspace` (PR #12: employee papers and vehicle Istimara, 60 and 30 days) have no `.py` file, so they would not send.
+- Not verified: the bell notification, because none of the four addresses is a user on the test site (a Frappe behaviour already verified for decision 5). Real delivery through the production mail account, until the release.
 
 ## 2026-12-14: phase 1, data model
 
