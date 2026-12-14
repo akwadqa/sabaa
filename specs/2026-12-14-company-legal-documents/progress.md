@@ -4,7 +4,7 @@
 
 Branch: `feat/company-legal-documents` from `develop`. Draft PR to `develop`.
 
-**Next step:** Afnan checks the Company Documents page on staging.
+**Next step:** Afnan checks the Company Documents page and the report print on staging.
 
 ## Status
 
@@ -18,9 +18,15 @@ Branch: `feat/company-legal-documents` from `develop`. Draft PR to `develop`.
 | 4. Release | On staging | HR enters the documents by hand after the production release |
 | 5. After PR #12 | Waiting | `PaperStatus`, Arabic, HR workspace shortcuts |
 
+## 2026-12-14: the print shows three statuses
+
+- Done: as Afnan asked, Due in 60 Days prints as Valid (green), so the print has the PDF's three statuses. The screen report, the page and the reminders keep all four.
+- Verified: the local print preview shows Expired, Due in 30 Days and Valid only; a document due in 55 days prints green and counts under Valid.
+- Not yet on staging.
+
 ## 2026-12-14: report print in the layout of HR's PDF
 
-- Done: as Afnan asked, with the PDF "Company Documents Expiry 2026" as the model. The report's print template shows the title "Company Legal Documents Expiration Date", "Status as of" today and the counts per status, then a numbered table: Company / Document, Establishment Card, Commercial Registration, Commercial License, Insurance and Expiry (Document Type Other), with the PDF's Arabic headers. Dates read DD-MMM-YYYY on their status colour; a trademark's goods (Description) show under its name. A document row names its company in small grey text, because the page and the report now hold several companies. The PDF has three statuses; the print keeps the four of decision 4 (Due in 60 Days in a paler yellow).
+- Done: as Afnan asked, with the PDF "Company Documents Expiry 2026" as the model. The report's print template shows the title "Company Legal Documents Expiration Date", "Status as of" today and the counts per status, then a numbered table: Company / Document, Establishment Card, Commercial Registration, Commercial License, Insurance and Expiry (Document Type Other), with the PDF's Arabic headers. Dates read DD-MMM-YYYY on their status colour; a trademark's goods (Description) show under its name. A document row names its company in small grey text, because the page and the report now hold several companies. The PDF has three statuses; see the entry above.
 - Verified: 6 report tests pass (1 new, the description for the print). The print preview on the local site was compared with the PDF by eye.
 - On staging since 2026-12-14: merged into `feat/employee-workspace-promotion-limits` as a18f0c3, uncommitted changes restored exactly, backup `20261214_130626-sabaa_akwad_qa-database.sql.gz`, cache cleared, `saba-bench` restarted; the report module imports and ping answers 200.
 - Not verified: printing on paper; the print on staging in the browser.

@@ -1,5 +1,6 @@
 <!-- Print in the layout of the PDF "Company Legal Documents Expiration Date" (design decision 8). -->
 <!-- Values from the database pass through esc(). The Arabic lines repeat the PDF's headers. -->
+<!-- Like the PDF, the print shows three statuses: "Due in 60 Days" prints as "Valid" (Afnan, 2026-12-14). -->
 {%
 	var esc = frappe.utils.escape_html;
 	var types = [
@@ -12,16 +13,17 @@
 	var styles = {
 		red: "background:#fde2e2;color:#9b1c1c;font-weight:700;",
 		orange: "background:#fdf1c7;color:#7a4f00;font-weight:700;",
-		yellow: "background:#fef8e1;color:#6b5300;",
 		green: "background:#e4f3dd;color:#2f5d1e;"
 	};
-	var order = ["red", "orange", "yellow", "green"];
+	var order = ["red", "orange", "green"];
+	var print_color = function(color) { return color === "yellow" ? "green" : color; };
 	var counts = {};
 	original_data.forEach(function(row) {
 		types.forEach(function(type) {
-			var color = row[type.fieldname + "_color"];
+			var color = print_color(row[type.fieldname + "_color"]);
 			if (!color) return;
-			counts[color] = counts[color] || { label: row[type.fieldname + "_status"], count: 0 };
+			var label = color === "green" ? __("Valid") : row[type.fieldname + "_status"];
+			counts[color] = counts[color] || { label: label, count: 0 };
 			counts[color].count += 1;
 		});
 	});
@@ -82,7 +84,7 @@
 					{% } %}
 					{% if (row.description) { %}<div class="cld-description">{%= esc(row.description) %}</div>{% } %}
 				</td>
-				{% types.forEach(function(type) { var color = row[type.fieldname + "_color"]; %}
+				{% types.forEach(function(type) { var color = print_color(row[type.fieldname + "_color"]); %}
 				<td class="cld-date" style="{%= color ? styles[color] : "" %}">{%= print_date(row[type.fieldname]) %}</td>
 				{% }); %}
 			</tr>
