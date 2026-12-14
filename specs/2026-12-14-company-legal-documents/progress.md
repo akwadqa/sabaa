@@ -22,7 +22,8 @@ Branch: `feat/company-legal-documents` from `develop`. Draft PR to `develop`.
 
 - Done: as Afnan asked, with the PDF "Company Documents Expiry 2026" as the model. The report's print template shows the title "Company Legal Documents Expiration Date", "Status as of" today and the counts per status, then a numbered table: Company / Document, Establishment Card, Commercial Registration, Commercial License, Insurance and Expiry (Document Type Other), with the PDF's Arabic headers. Dates read DD-MMM-YYYY on their status colour; a trademark's goods (Description) show under its name. A document row names its company in small grey text, because the page and the report now hold several companies. The PDF has three statuses; the print keeps the four of decision 4 (Due in 60 Days in a paler yellow).
 - Verified: 6 report tests pass (1 new, the description for the print). The print preview on the local site was compared with the PDF by eye.
-- Not verified: printing on paper; not yet on staging.
+- On staging since 2026-12-14: merged into `feat/employee-workspace-promotion-limits` as a18f0c3, uncommitted changes restored exactly, backup `20261214_130626-sabaa_akwad_qa-database.sql.gz`, cache cleared, `saba-bench` restarted; the report module imports and ping answers 200.
+- Not verified: printing on paper; the print on staging in the browser.
 
 ## 2026-12-14: the Company Documents page on staging
 
