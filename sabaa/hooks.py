@@ -224,6 +224,12 @@ scheduler_events = {
 	"daily": [
 		"sabaa.sabaa.promotion.expiry.end_expired_promotions",
 	],
+	"cron": {
+		# Mondays at 07:00 in the site's time zone (design decision 6).
+		"0 7 * * 1": [
+			"sabaa.sabaa.company_documents.weekly_digest.send_weekly_digest",
+		],
+	},
 }
 
 # Testing

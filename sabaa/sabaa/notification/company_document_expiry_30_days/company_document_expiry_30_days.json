@@ -1,0 +1,30 @@
+{
+ "attach_print": 0,
+ "channel": "Email",
+ "condition": "doc.status == \"Current\"",
+ "creation": "2026-12-14 12:00:00.000000",
+ "date_changed": "expiry_date",
+ "days_in_advance": 30,
+ "docstatus": 0,
+ "doctype": "Notification",
+ "document_type": "Company Legal Document",
+ "enabled": 1,
+ "event": "Days Before",
+ "idx": 0,
+ "is_standard": 1,
+ "message": "<p>{{ doc.document_title }} ({{ doc.document_type }}) expires on {{ frappe.format_date(doc.expiry_date) }}.</p>\n<p>Reference number: {{ doc.reference_no or \"-\" }}</p>\n<p><a href=\"{{ frappe.utils.get_url_to_form(doc.doctype, doc.name) }}\">Open the document</a></p>",
+ "message_type": "HTML",
+ "modified": "2026-12-14 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Sabaa",
+ "name": "Company Document Expiry 30 Days",
+ "owner": "Administrator",
+ "recipients": [
+  {
+   "cc": "hussien@sabagroup.net\na.hassan@sabagroup.net\nmsaad@sabagroup.net\nhr@sabagroup.net"
+  }
+ ],
+ "send_system_notification": 1,
+ "send_to_all_assignees": 0,
+ "subject": "{{ doc.document_title }} expires in 30 days"
+}
