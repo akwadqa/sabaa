@@ -4,7 +4,7 @@
 
 Branch: `feat/company-legal-documents` from `develop`. Draft PR to `develop`.
 
-**Next step:** phase 4, release: Afnan checks the feature on staging (enter a few documents from the PDF, the list, the report and its print).
+**Next step:** Afnan checks the Company Documents page on staging.
 
 ## Status
 
@@ -14,8 +14,15 @@ Branch: `feat/company-legal-documents` from `develop`. Draft PR to `develop`.
 | 1. Data model | Done | On the draft PR; not yet on a server |
 | 2. Reminders | Done | On the draft PR; not yet on a server |
 | 3. Screens | Done | On staging since 2026-12-14 |
+| 3b. Company and page | Done | Not yet on staging |
 | 4. Release | On staging | HR enters the documents by hand after the production release |
 | 5. After PR #12 | Waiting | `PaperStatus`, Arabic, HR workspace shortcuts |
+
+## 2026-12-14: phase 3b, Company and the Company Documents page
+
+- Done: decisions 11 and 12 from Afnan's review of staging. Company links to ERPNext's Company; Document is optional plain text; a hidden Title joins them and the reminders, weekly list and form use it. The patch `set_company_on_company_legal_documents` fills Company on older records with the default company. The Desk page `company-documents` (System Manager, HR Manager) shows the counts as filters, search and filters, the documents grouped by company, and a panel with the details, Renew, Edit, Cancel Document and the history (every copy, and the edits of the shown copy). Add Document and Edit share one dialog built from the DocType's fields; the server accepts only an allow-list of fields. The reminders, the weekly list and the report link to the page (`/app/company-documents?document=<name>`). The DocType form uses the page's Renew dialog.
+- Verified: 47 backend tests pass (9 new for the page API, 3 new for Company and Title; the report and reminder tests updated). Removing the field allow-list makes a test fail. ruff, prettier and eslint pass. In the browser as an HR Manager at desktop and phone width, light and dark: counts, the Expired filter, search, Add Document, Renew from the panel, Edit, the history, Open Report, and the page opening a document from its address. As a user without access: the page shows "Not Permitted" and the API answers 403.
+- Not verified: Arabic (phase 5). Uploading a file in the dialogs in the browser (the Attach field is Frappe's; a backend test covers the attachment of a renewal). Frappe saves no version history during tests unless asked; the history test asks for it.
 
 ## 2026-12-14: phases 1 to 3 on staging
 

@@ -53,11 +53,11 @@ Steps use checkboxes (`- [ ]`). Tick each step when it is done.
 
 ## Phase 3b. Company and the Company Documents page (decisions 11 and 12)
 
-- [ ] DocType: Company (Link, required), Document optional, hidden Title set on save; patch for records without a company. Reminders, weekly list and report use Company and Title.
-- [ ] Page API `sabaa/sabaa/company_documents/api.py`: list with counts, one document with its history, add and edit with an allow-list of fields, renew and cancel through the controller. Each checks permission first.
-- [ ] Page `company-documents`: counts, filters, grouped table, panel, add, edit and renew dialogs, opening a document from the address; phone layout.
-- [ ] Links in the reminders, the weekly list and the report open the page.
-- [ ] Tests and a browser check as an HR Manager and as a user without access, desktop and phone width.
+- [x] DocType: Company (Link, required), Document optional, hidden Title set on save; patch for records without a company. Reminders, weekly list and report use Company and Title.
+- [x] Page API `sabaa/sabaa/company_documents/api.py`: list with counts, one document with its history, add and edit with an allow-list of fields, renew and cancel through the controller. Each checks permission first.
+- [x] Page `company-documents`: counts, filters, grouped table, panel, add, edit and renew dialogs, opening a document from the address; phone layout.
+- [x] Links in the reminders, the weekly list and the report open the page.
+- [x] Tests and a browser check as an HR Manager and as a user without access, desktop and phone width.
 
 ## Phase 4. Release
 
