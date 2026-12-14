@@ -1,0 +1,50 @@
+<!-- Print in the layout of the PDF: counts per status, then each date on its status colour. -->
+{%
+	var background = { red: "#fde2e1", orange: "#ffe4cc", yellow: "#fff2bf", green: "#d9f2e0" };
+	var status_order = ["red", "orange", "yellow", "green"];
+	var counts = {};
+	original_data.forEach(function(row) {
+		columns.forEach(function(column) {
+			var color = row[column.fieldname + "_color"];
+			if (!color) return;
+			counts[color] = counts[color] || { label: row[column.fieldname + "_status"], count: 0 };
+			counts[color].count += 1;
+		});
+	});
+%}
+<h2 class="text-center">{%= __("Company Legal Documents Expiry") %}</h2>
+<p class="text-center">
+	{%= __("Status as of {0}", [frappe.datetime.str_to_user(frappe.datetime.get_today())]) %}
+</p>
+<p class="text-center">
+	{% status_order.forEach(function(color) { if (!counts[color]) return; %}
+	<span style="background: {%= background[color] %}; padding: 2px 8px; margin: 0 4px;">
+		{%= counts[color].label %}: {%= counts[color].count %}
+	</span>
+	{% }); %}
+</p>
+<table class="table table-bordered">
+	<thead>
+		<tr>
+			{% columns.forEach(function(column) { %}
+			<th>{%= column.label %}</th>
+			{% }); %}
+		</tr>
+	</thead>
+	<tbody>
+		{% original_data.forEach(function(row) { %}
+		<tr>
+			{% columns.forEach(function(column) { var color = row[column.fieldname + "_color"]; %}
+			{% if (color) { %}
+			<td style="background: {%= background[color] %};">
+				{%= frappe.datetime.str_to_user(row[column.fieldname]) %}<br>
+				<small>{%= row[column.fieldname + "_status"] %}</small>
+			</td>
+			{% } else { %}
+			<td>{%= row[column.fieldname] || "" %}</td>
+			{% } %}
+			{% }); %}
+		</tr>
+		{% }); %}
+	</tbody>
+</table>
