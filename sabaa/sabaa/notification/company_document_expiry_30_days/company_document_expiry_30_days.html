@@ -1,3 +1,3 @@
-<p>{{ doc.document_title }} ({{ doc.document_type }}) expires on {{ frappe.format_date(doc.expiry_date) }}.</p>
+<p>{{ doc.title }} ({{ doc.document_type }}) expires on {{ frappe.format_date(doc.expiry_date) }}.</p>
 <p>Reference number: {{ doc.reference_no or "-" }}</p>
-<p><a href="{{ frappe.utils.get_url_to_form(doc.doctype, doc.name) }}">Open the document</a></p>
+<p><a href="{{ frappe.utils.get_url("/app/company-documents?document=" ~ doc.name) }}">Open the document</a></p>

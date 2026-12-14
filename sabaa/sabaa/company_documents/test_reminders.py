@@ -83,7 +83,9 @@ class TestExpiryNotifications(CompanyLegalDocumentTestCase):
 			"Due in 30",
 			"Commercial Registration",
 			"CR-777",
-			f"/app/company-legal-document/{document.name}",
+			# The email is quoted-printable, so "=" reads "=3D".
+			f"/app/company-documents?document=3D{document.name}",
+			"_Test Company - Due in 30",
 		):
 			self.assertIn(text, message)
 
@@ -106,7 +108,7 @@ class TestWeeklyDigest(CompanyLegalDocumentTestCase):
 		row = next(d for d in get_due_documents(TODAY) if d.name == expired.name)
 
 		self.assertEqual((row.status_label, row.status_color), ("Expired", "red"))
-		self.assertIn(f"/app/company-legal-document/{expired.name}", row.url)
+		self.assertIn(f"/app/company-documents?document={expired.name}", row.url)
 
 	def test_sends_one_email_to_the_cc_addresses_of_the_30_day_notification(self):
 		make_document_due_in(-5)

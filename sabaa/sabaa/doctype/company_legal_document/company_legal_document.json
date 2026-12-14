@@ -5,6 +5,7 @@
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
+  "company",
   "document_title",
   "document_type",
   "reference_no",
@@ -18,16 +19,28 @@
   "section_break_attachment",
   "attachment",
   "column_break_attachment",
-  "previous_document"
+  "previous_document",
+  "title"
  ],
  "fields": [
   {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "reqd": 1,
+   "in_standard_filter": 1,
+   "remember_last_selected_value": 1,
+   "search_index": 1
+  },
+  {
    "fieldname": "document_title",
    "fieldtype": "Data",
-   "in_list_view": 1,
+   "in_list_view": 0,
    "in_standard_filter": 1,
-   "label": "Company / Document",
-   "reqd": 1
+   "label": "Document",
+   "reqd": 0,
+   "description": "Empty for the company's own card, such as its Establishment Card"
   },
   {
    "fieldname": "document_type",
@@ -106,11 +119,19 @@
    "no_copy": 1,
    "options": "Company Legal Document",
    "read_only": 1
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "hidden": 1,
+   "read_only": 1,
+   "no_copy": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-14 16:00:00.000000",
+ "modified": "2026-12-14 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sabaa",
  "name": "Company Legal Document",
@@ -139,11 +160,11 @@
    "write": 1
   }
  ],
- "search_fields": "document_title,reference_no",
+ "search_fields": "company,document_title,reference_no",
  "show_title_field_in_link": 1,
  "sort_field": "expiry_date",
  "sort_order": "ASC",
  "states": [],
- "title_field": "document_title",
+ "title_field": "title",
  "track_changes": 1
 }

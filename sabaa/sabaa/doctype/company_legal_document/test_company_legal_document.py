@@ -11,12 +11,15 @@ from sabaa.sabaa.doctype.company_legal_document.company_legal_document import (
 
 DOCTYPE = "Company Legal Document"
 SAVEPOINT = "company_legal_document_test"
+# ERPNext's test records make this company on every test site.
+TEST_COMPANY = "_Test Company"
 
 
 def make_document(**values):
 	return frappe.get_doc(
 		{
 			"doctype": DOCTYPE,
+			"company": TEST_COMPANY,
 			"document_title": "Test Trading Group",
 			"document_type": "Commercial Registration",
 			"reference_no": "CR-100",
@@ -65,9 +68,20 @@ class TestCompanyLegalDocument(CompanyLegalDocumentTestCase):
 		self.assertIsNone(document.previous_document)
 
 	def test_required_fields(self):
-		for fieldname in ("document_title", "expiry_date"):
-			with self.subTest(fieldname=fieldname):
-				self.assertRaises(frappe.MandatoryError, make_document, **{fieldname: None})
+		self.assertRaises(frappe.MandatoryError, make_document, expiry_date=None)
+		# A new document takes the user's default company, so the empty case is checked on the meta.
+		self.assertTrue(frappe.get_meta(DOCTYPE).get_field("company").reqd)
+
+	def test_document_is_optional(self):
+		document = make_document(document_title=None)
+		self.assertEqual(document.status, "Current")
+
+	def test_title_names_company_and_document(self):
+		self.assertEqual(make_document().title, f"{TEST_COMPANY} - Test Trading Group")
+
+	def test_title_names_document_type_for_the_company_own_card(self):
+		document = make_document(document_title=None, document_type="Establishment Card")
+		self.assertEqual(document.title, f"{TEST_COMPANY} - Establishment Card")
 
 	def test_issue_date_after_expiry_date_is_refused(self):
 		self.assertRaises(frappe.ValidationError, make_document, issue_date="2027-03-02")
@@ -113,8 +127,8 @@ class TestRenew(CompanyLegalDocumentTestCase):
 		self.assertEqual(str(new_copy.expiry_date), "2028-03-01")
 		self.assertEqual(str(new_copy.issue_date), "2027-02-20")
 		self.assertEqual(
-			(new_copy.document_title, new_copy.document_type, new_copy.issuing_authority),
-			("Test Trading Group", "Commercial Registration", "Ministry"),
+			(new_copy.company, new_copy.document_title, new_copy.document_type, new_copy.issuing_authority),
+			(TEST_COMPANY, "Test Trading Group", "Commercial Registration", "Ministry"),
 		)
 		self.assertEqual(new_copy.description, "Goods")
 		self.assertEqual(new_copy.reference_no, "CR-100")

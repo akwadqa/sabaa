@@ -23,7 +23,8 @@ frappe.query_reports["Company Legal Documents Expiry"] = {
 		// Status shows as text as well as colour.
 		const status = frappe.utils.escape_html(data[`${column.fieldname}_status`]);
 		const color = data[`${column.fieldname}_color`];
-		const url = frappe.utils.get_form_link("Company Legal Document", name);
+		// Documents open on the Company Documents page (design decision 11).
+		const url = `/app/company-documents?document=${encodeURIComponent(name)}`;
 		return `<a href="${url}" class="indicator-pill ${color}" title="${status}">${formatted} · ${status}</a>`;
 	},
 };

@@ -7,9 +7,10 @@ expired document is never mentioned again (design decision 6).
 import frappe
 from frappe import _
 from frappe.email.doctype.notification.notification import get_emails_from_template
-from frappe.utils import add_days, formatdate, get_url_to_form, getdate
+from frappe.utils import add_days, formatdate, getdate
 
 from sabaa.sabaa.company_documents.expiry_status import DUE_SOON_DAYS, get_expiry_status
+from sabaa.sabaa.company_documents.links import get_page_url
 
 DOCTYPE = "Company Legal Document"
 # The recipients live in one place: the CC row of this notification (design decision 6).
@@ -39,8 +40,8 @@ def get_due_documents(today=None):
 	documents = frappe.get_all(
 		DOCTYPE,
 		filters={"status": "Current", "expiry_date": ("<=", add_days(today, DUE_SOON_DAYS))},
-		fields=["name", "document_title", "document_type", "reference_no", "expiry_date"],
-		order_by="expiry_date asc, document_title asc",
+		fields=["name", "title", "document_type", "reference_no", "expiry_date"],
+		order_by="expiry_date asc, title asc",
 	)
 	for document in documents:
 		expiry_status = get_expiry_status(document.expiry_date, today)
@@ -49,7 +50,7 @@ def get_due_documents(today=None):
 				"expiry_date_text": formatdate(document.expiry_date),
 				"status_label": _(expiry_status.label),
 				"status_color": expiry_status.color,
-				"url": get_url_to_form(DOCTYPE, document.name),
+				"url": get_page_url(document.name),
 			}
 		)
 	return documents

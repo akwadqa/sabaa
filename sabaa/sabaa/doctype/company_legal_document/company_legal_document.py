@@ -31,6 +31,7 @@ class CompanyLegalDocument(Document):
 			self.validate_protected_fields()
 
 		self.validate_dates()
+		self.set_title()
 
 	def onload(self):
 		expiry_status = get_expiry_status(self.expiry_date)
@@ -53,6 +54,10 @@ class CompanyLegalDocument(Document):
 					),
 					exc=InvalidDocumentTransitionError,
 				)
+
+	def set_title(self):
+		# Design decision 12: Document is empty for the company's own cards.
+		self.title = f"{self.company} - {self.document_title or self.document_type}"
 
 	def validate_dates(self):
 		if self.issue_date and getdate(self.issue_date) > getdate(self.expiry_date):
@@ -100,6 +105,7 @@ class CompanyLegalDocument(Document):
 		new_copy = frappe.new_doc(self.doctype)
 		new_copy.update(
 			{
+				"company": self.company,
 				"document_title": self.document_title,
 				"document_type": self.document_type,
 				"issuing_authority": self.issuing_authority,

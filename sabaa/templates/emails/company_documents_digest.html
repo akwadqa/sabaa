@@ -19,7 +19,7 @@
 		{%- for document in documents %}
 		{%- set background, text = badge_colors[document.status_color] %}
 		<tr style="border-bottom: 1px solid #e5e7eb;">
-			<td><a href="{{ document.url }}">{{ document.document_title }}</a></td>
+			<td><a href="{{ document.url }}">{{ document.title }}</a></td>
 			<td>{{ _(document.document_type) }}</td>
 			<td>{{ document.reference_no or "-" }}</td>
 			<td>{{ document.expiry_date_text }}</td>

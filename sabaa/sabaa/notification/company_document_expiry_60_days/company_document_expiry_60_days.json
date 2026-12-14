@@ -12,9 +12,9 @@
  "event": "Days Before",
  "idx": 0,
  "is_standard": 1,
- "message": "<p>{{ doc.document_title }} ({{ doc.document_type }}) expires on {{ frappe.format_date(doc.expiry_date) }}.</p>\n<p>Reference number: {{ doc.reference_no or \"-\" }}</p>\n<p><a href=\"{{ frappe.utils.get_url_to_form(doc.doctype, doc.name) }}\">Open the document</a></p>",
+ "message": "<p>{{ doc.title }} ({{ doc.document_type }}) expires on {{ frappe.format_date(doc.expiry_date) }}.</p>\n<p>Reference number: {{ doc.reference_no or \"-\" }}</p>\n<p><a href=\"{{ frappe.utils.get_url(\"/app/company-documents?document=\" ~ doc.name) }}\">Open the document</a></p>",
  "message_type": "HTML",
- "modified": "2026-12-14 12:00:00.000000",
+ "modified": "2026-12-14 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sabaa",
  "name": "Company Document Expiry 60 Days",
@@ -26,5 +26,5 @@
  ],
  "send_system_notification": 1,
  "send_to_all_assignees": 0,
- "subject": "{{ doc.document_title }} expires in 60 days"
+ "subject": "{{ doc.title }} expires in 60 days"
 }

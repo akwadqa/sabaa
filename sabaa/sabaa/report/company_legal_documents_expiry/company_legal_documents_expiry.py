@@ -25,7 +25,7 @@ SUMMARY_ORDER = (EXPIRED, DUE_IN_30_DAYS, DUE_IN_60_DAYS, VALID)
 
 
 def execute(filters=None):
-	"""One row per Company / Document, one date column per document type."""
+	"""One row per Company and Document, one date column per document type."""
 	documents = get_documents(frappe._dict(filters or {}))
 	return get_columns(), get_rows(documents), None, None, get_summary(documents)
 
@@ -33,11 +33,18 @@ def execute(filters=None):
 def get_columns():
 	columns = [
 		{
-			"label": _("Company / Document"),
+			"label": _("Company"),
+			"fieldname": "company",
+			"fieldtype": "Link",
+			"options": "Company",
+			"width": 200,
+		},
+		{
+			"label": _("Document"),
 			"fieldname": "document_title",
 			"fieldtype": "Data",
-			"width": 260,
-		}
+			"width": 220,
+		},
 	]
 	for document_type in DOCUMENT_TYPES:
 		columns.append(
@@ -56,8 +63,9 @@ def get_documents(filters):
 	documents = frappe.get_list(
 		DOCTYPE,
 		filters={"status": filters.status} if filters.status else {},
-		fields=["name", "document_title", "document_type", "expiry_date"],
-		order_by="document_title asc, expiry_date asc",
+		fields=["name", "company", "document_title", "document_type", "expiry_date"],
+		# The company's own cards (no Document) come first in each company, as in the PDF.
+		order_by="company asc, document_title asc, expiry_date asc",
 	)
 	for document in documents:
 		document.expiry_status = get_expiry_status(document.expiry_date)
@@ -65,25 +73,26 @@ def get_documents(filters):
 
 
 def get_rows(documents):
-	rows_by_title = {}
+	rows_by_key = {}
 	for document in documents:
-		title_rows = rows_by_title.setdefault(document.document_title, [])
-		set_cell(get_free_row(title_rows, document), document)
-	return [row for title_rows in rows_by_title.values() for row in title_rows]
+		key_rows = rows_by_key.setdefault((document.company, document.document_title or ""), [])
+		set_cell(get_free_row(key_rows, document), document)
+	return [row for key_rows in rows_by_key.values() for row in key_rows]
 
 
-def get_free_row(title_rows, document):
-	"""The first row of this title whose column is still empty; a new row when all are taken.
+def get_free_row(key_rows, document):
+	"""The first row of this company and document whose column is still empty; a new row when
+	all are taken.
 
 	Two copies of the same type (a Renewed copy and its renewal, or two insurances) each keep
 	their date instead of one hiding the other."""
 	fieldname = frappe.scrub(document.document_type)
-	for row in title_rows:
+	for row in key_rows:
 		if fieldname not in row:
 			return row
 
-	row = frappe._dict(document_title=document.document_title)
-	title_rows.append(row)
+	row = frappe._dict(company=document.company, document_title=document.document_title or "")
+	key_rows.append(row)
 	return row
 
 

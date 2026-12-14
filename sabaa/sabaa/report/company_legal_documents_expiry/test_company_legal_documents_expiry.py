@@ -5,6 +5,7 @@ import frappe
 from frappe.utils import add_days, getdate
 
 from sabaa.sabaa.doctype.company_legal_document.test_company_legal_document import (
+	TEST_COMPANY,
 	CompanyLegalDocumentTestCase,
 	make_document,
 	make_test_user,
@@ -16,14 +17,14 @@ TITLE = "_Test CLDE Trading Group"
 
 
 def make_document_due_in(days, **values):
-	return make_document(document_title=TITLE, expiry_date=add_days(TODAY, days), **values)
+	values.setdefault("document_title", TITLE)
+	return make_document(expiry_date=add_days(TODAY, days), **values)
 
 
 def run_report(filters=None):
 	columns, rows, _message, _chart, summary = execute(
 		filters if filters is not None else {"status": "Current"}
 	)
-	rows = [row for row in rows if row.document_title.startswith("_Test CLDE")]
 	counts = {item["label"]: item["value"] for item in summary}
 	return columns, rows, counts
 
@@ -34,18 +35,19 @@ class TestCompanyLegalDocumentsExpiry(CompanyLegalDocumentTestCase):
 		# The local site may hold documents of its own; the tests count only from zero.
 		frappe.db.delete("Company Legal Document")
 
-	def test_one_row_per_title_with_each_date_in_its_type_column(self):
+	def test_rows_per_company_and_document_with_each_date_in_its_type_column(self):
+		other_company = "_Test Company 1"
 		with self.freeze_time(TODAY):
-			registration = make_document_due_in(100, document_type="Commercial Registration")
-			make_document_due_in(200, document_type="Insurance")
-			make_document(
-				document_title="_Test CLDE Canter Sticker", document_type="Other", expiry_date=TODAY
-			)
+			card = make_document_due_in(100, document_title=None, document_type="Establishment Card")
+			make_document_due_in(200, document_title=None, document_type="Insurance")
+			sticker = make_document_due_in(0, document_title="_Test CLDE Sticker", document_type="Other")
+			make_document_due_in(50, company=other_company, document_title=None)
 			columns, rows, _counts = run_report()
 
 		self.assertEqual(
 			[column["fieldname"] for column in columns],
 			[
+				"company",
 				"document_title",
 				"establishment_card",
 				"commercial_registration",
@@ -54,13 +56,17 @@ class TestCompanyLegalDocumentsExpiry(CompanyLegalDocumentTestCase):
 				"other",
 			],
 		)
-		self.assertEqual([row.document_title for row in rows], ["_Test CLDE Canter Sticker", TITLE])
-		group_row = rows[1]
-		self.assertEqual(getdate(group_row.commercial_registration), add_days(TODAY, 100))
-		self.assertEqual(group_row.commercial_registration_name, registration.name)
-		self.assertEqual(getdate(group_row.insurance), add_days(TODAY, 200))
-		self.assertNotIn("establishment_card", group_row)
-		self.assertEqual(getdate(rows[0].other), TODAY)
+		self.assertEqual(
+			[(row.company, row.document_title) for row in rows],
+			[(TEST_COMPANY, ""), (TEST_COMPANY, "_Test CLDE Sticker"), (other_company, "")],
+		)
+		own_row = rows[0]
+		self.assertEqual(getdate(own_row.establishment_card), add_days(TODAY, 100))
+		self.assertEqual(own_row.establishment_card_name, card.name)
+		self.assertEqual(getdate(own_row.insurance), add_days(TODAY, 200))
+		self.assertNotIn("other", own_row)
+		self.assertEqual(rows[1].other_name, sticker.name)
+		self.assertEqual(getdate(rows[2].commercial_registration), add_days(TODAY, 50))
 
 	def test_counts_and_colours_on_each_side_of_the_limits(self):
 		cases = {
@@ -73,7 +79,7 @@ class TestCompanyLegalDocumentsExpiry(CompanyLegalDocumentTestCase):
 		}
 		with self.freeze_time(TODAY):
 			for days in cases:
-				make_document(document_title=f"_Test CLDE {days:+d}", expiry_date=add_days(TODAY, days))
+				make_document_due_in(days, document_title=f"_Test CLDE {days:+d}")
 			_columns, rows, counts = run_report()
 
 		self.assertEqual(counts, {"Expired": 1, "Due in 30 Days": 2, "Due in 60 Days": 2, "Valid": 1})
