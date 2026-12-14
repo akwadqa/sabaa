@@ -12,7 +12,7 @@ Backend tests use `FrappeTestCase`; each test makes its own records and leaves n
 - Renew makes a new Current copy linked to the old one, sets the old copy to Renewed, and keeps the old attachment on the old copy.
 - Renew of a Renewed or Cancelled document is refused; a second Renew of the same copy is refused.
 - Cancel Document sets Cancelled; cancelling a Renewed document is refused.
-- Permissions: an HR Manager can read, create, write and renew, but not delete; a user without a permitted role gets "not found" on read and is refused on renew.
+- Permissions: an HR Manager can read, create, write and renew, but not delete; a user without a permitted role gets Frappe's "not permitted" (403) on read, renew and cancel, and the record does not change (design decision 7).
 - Expiry status: the day before today is Expired; today and today + 30 are Due in 30 Days; today + 31 and today + 60 are Due in 60 Days; today + 61 is Valid.
 
 ## Reminders
