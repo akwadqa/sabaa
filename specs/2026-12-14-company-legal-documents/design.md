@@ -36,7 +36,9 @@ HR enters the documents by hand in the new DocType, one record per date. There i
 Decisions by Afnan on 2026-12-14.
 
 1. **DocType `Company Legal Document`** (module Sabaa), one record per document copy. Named `CLD-.#####`, so a rename of the title breaks no link. `track_changes` on. Fields:
-   - **Company / Document** (`document_title`, Data, required): the row name of the PDF, for example "Saba Trading Group" or "Canter Sticker (99434)". Title field.
+   - **Company** (`company`, Link to Company, required, default the user's default company): who owns the document (decision 12).
+   - **Document** (`document_title`, Data, optional): what the document is, for example "Warehouse", "QNB ATM card", "Canter Sticker (99434)" or "Deretna Trademark (Class 29)". Empty when the document is the company's own card, such as its Establishment Card (decision 12).
+   - **Title** (`title`, Data, hidden, read-only): set on save from Company and Document, or Company and Document Type when Document is empty, for example "Saba Trading Group - Canter Sticker (99434)". Title field; the reminders and the weekly list use it.
    - **Document Type** (`document_type`, Select, required): Establishment Card, Commercial Registration, Commercial License, Insurance, Other. These are the PDF's columns, so the report keeps its layout.
    - **Expiry Date** (`expiry_date`, Date, required).
    - Optional: **Reference Number**, **Issuing Authority**, **Issue Date**, **Description** (Small Text, for the trademark goods), **Attachment** (Attach, private).
@@ -52,12 +54,25 @@ Decisions by Afnan on 2026-12-14.
 6. **Weekly list of expired and due documents (P1).** "Days Before" never fires for a date in the past, so the 9 expired documents would never be mentioned. Every Monday a scheduled job emails one list of Current documents that are expired or due within 30 days. It sends nothing when the list is empty. It reads its recipients from the CC row of `Company Document Expiry 30 Days`, so the addresses live in one place.
 7. **Access through the DocType's permissions.** No new role. The DocType ships with System Manager (all rights) and HR Manager (read, create, write; no delete). An administrator changes who may use it in **Role Permissions Manager** in Desk. The four recipients need a role with read access to open the link in a reminder; we check their roles on the site at handover.
    - A user without a permitted role gets Frappe's "not permitted" (403), not "not found" (Afnan, 2026-12-14). In the Desk form a missing record gives the same 403, so the user cannot tell whether a record exists (verified in the browser on Frappe 15.130.1).
-8. **Screens: a list and a report, no new workspace.**
-   - List view: Company / Document, Document Type, Expiry Date, and an indicator with the expiry status (colour and text). Default filter Status = Current, sorted by Expiry Date, nearest first.
-   - Script Report `Company Legal Documents Expiry`, in the PDF's layout: one row per Company / Document, one column per document type, each date coloured by its status, and a line of counts per status above the table. It prints from the report menu. Filter: Status (default Current).
-   - Dropped: the `Company Documents` workspace. People reach the list and the report from the search bar, and from two shortcuts in the `HR` workspace after PR #12 is merged (see Follow-ups).
+8. **Screens: the Company Documents page (decision 11), a list and a report, no new workspace.**
+   - List view, for administrators: Title, Document Type, Expiry Date, and an indicator with the expiry status (colour and text). Default filter Status = Current, sorted by Expiry Date, nearest first.
+   - Script Report `Company Legal Documents Expiry`, in the PDF's layout: one row per Company and Document, grouped by company (the company's own cards on the row with an empty Document), one column per document type, each date coloured by its status, and a line of counts per status above the table. It prints from the report menu. Filter: Status (default Current).
+   - Dropped: the `Company Documents` workspace. People reach the page and the report from the search bar, and from shortcuts in the `HR` workspace after PR #12 is merged (see Follow-ups).
 9. **No data import.** HR adds the documents in Desk after the release. Nothing is loaded by code or by Data Import.
 10. **Branch and PR.** Branch `feat/company-legal-documents` from `develop`, with its own draft PR to `develop`. It does not depend on PR #12.
+
+Decisions by Afnan on 2026-12-14, after the first version on staging. The approved layout is the [mock-up](https://claude.ai/artifact/3SJpJtrCwWraBLUMp5PyND).
+
+11. **One page for everything: `Company Documents`.** A Desk Page `company-documents` (module Sabaa, `/app/company-documents`), roles System Manager and HR Manager. HR does not need to open the DocType form. It is much simpler than the Employee Workspace: one screen, no sidebar.
+    - Top: **Open Report** and **Add Document**, and four counts (Expired, Due in 30 Days, Due in 60 Days, Valid) that filter the table when clicked.
+    - Filters: search (Document, Title and Reference Number), Company, Document Type, Status (default Current).
+    - Table grouped by company: Document (or the document type for the company's own cards), Document Type, Reference Number, Expiry Date with the expiry status as text and colour, and **Renew** on Current documents.
+    - A click on a row opens a panel beside the table (on a phone, over it): the details and the attachment, **Renew**, **Edit** and **Cancel Document** on Current documents, and **History**: every copy of the document (each renewal) and the edits of this copy from its version history.
+    - **Add Document** and **Edit** open one dialog with the document's fields; **Renew** opens the renewal dialog of decision 2. They save through the server, with the controller's checks; Edit cannot change Status or Previous Document.
+    - The page opens a document from its address (`/app/company-documents?document=CLD-00001`). The reminders, the weekly list and the report link there instead of to the form.
+    - The DocType form and list stay for administrators.
+12. **Company is a Link to Company; Document is plain text.** The PDF's "Company / Document" mixed who owns a document (Saba Trading Group or Green World for Foodstuffs Group) with what it is (an ATM card, a sticker, a trademark). Every company must exist as a Company in ERPNext. Linking Document to other records (Vehicle, Bank Account) was rejected: more work for HR, no better report.
+    - A patch fills Company on records saved before this change with the site's default company (2 test records on staging; none on production).
 
 Declined proposal:
 
@@ -69,7 +84,7 @@ PR #12 (Employee Workspace) adds `PaperStatus`, the Arabic catalogue `sabaa/loca
 
 - use `PaperStatus` instead of the feature's own status function;
 - add the Arabic entries for every new label, button and message;
-- add shortcuts to the list and the report in the `HR` workspace, in `add_hr_shortcuts`.
+- add shortcuts to the Company Documents page and the report in the `HR` workspace, in `add_hr_shortcuts`.
 
 ## Verified and inferred
 
