@@ -1,8 +1,8 @@
 # Company Legal Documents: Design
 
-**Status:** Approved by Afnan on 2026-12-14, with the changes in [Decisions](#decisions). The data import waits on HR's check of the CSV (decision 9).
+**Status:** Approved by Afnan on 2026-12-14, with the changes in [Decisions](#decisions).
 
-**Plan:** [plan.md](plan.md) · **Tests:** [test-plan.md](test-plan.md) · **Progress:** [progress.md](progress.md) · **Data:** [import-data.csv](import-data.csv)
+**Plan:** [plan.md](plan.md) · **Tests:** [test-plan.md](test-plan.md) · **Progress:** [progress.md](progress.md)
 
 ## Why
 
@@ -19,13 +19,7 @@ The task (2026-12-14) asks for a DocType that holds these documents and sends ex
 
 The PDF has 41 rows and 46 dates. Each row is a "Company / Document" (a company, a bank account, a contract, a vehicle sticker, a trademark). Each date sits in one of five columns: Establishment Card, Commercial Registration, Commercial License, Insurance, and Expiry (everything else). The PDF colours each date: Expired, Within 30 days, Valid.
 
-[import-data.csv](import-data.csv) holds the 46 dates, one line each. Its counts match the PDF legend (9, 2, 35). HR checks these points before the import:
-
-- Row numbers jump: there is no 26, two rows are 27, and the row after 38 is numbered 33.
-- The row after 38 (Class 31, brewing barley) has no brand name. Row 37 is also Class 31 for Deretna.
-- The trademark rows hold the full list of goods as their name. The CSV gives each a short title and keeps the goods list as the description.
-- "Green Customer Yearly commitment" is probably "Green Customs yearly commitment", like row 21.
-- Some dates sit in the Establishment Card column although the row is not an establishment card: Saba MOF Classification, QIB Credit Facility L.C, STG Civil Defence.
+HR enters the documents by hand in the new DocType, one record per date. There is no data import (Afnan, 2026-12-14). A trademark's long list of goods goes into **Description**, with a short title such as "Deretna Trademark (Class 29)".
 
 ## What we reuse from the employee papers
 
@@ -61,7 +55,7 @@ Decisions by Afnan on 2026-12-14.
    - List view: Company / Document, Document Type, Expiry Date, and an indicator with the expiry status (colour and text). Default filter Status = Current, sorted by Expiry Date, nearest first.
    - Script Report `Company Legal Documents Expiry`, in the PDF's layout: one row per Company / Document, one column per document type, each date coloured by its status, and a line of counts per status above the table. It prints from the report menu. Filter: Status (default Current).
    - Dropped: the `Company Documents` workspace. People reach the list and the report from the search bar, and from two shortcuts in the `HR` workspace after PR #12 is merged (see Follow-ups).
-9. **Load the 46 documents.** After HR checks the points above, we import [import-data.csv](import-data.csv) with Frappe's Data Import, first on staging, then on production after the owner approves. It creates 46 Current records. Attachments, reference numbers and issue dates are added by HR later.
+9. **No data import.** HR adds the documents in Desk after the release. Nothing is loaded by code or by Data Import.
 10. **Branch and PR.** Branch `feat/company-legal-documents` from `develop`, with its own draft PR to `develop`. It does not depend on PR #12.
 
 Declined proposal:
@@ -80,5 +74,5 @@ PR #12 (Employee Workspace) adds `PaperStatus`, the Arabic catalogue `sabaa/loca
 
 - Verified in sabaa: the `Employee Reference` fields, `PaperStatus`, the employee notification JSON.
 - Verified in Frappe v15.130.1: CC recipients get the email and the bell notification (decision 5).
-- Inferred, to check in the Frappe source before building: "Days Before" runs once a day from the scheduler, only for dates exactly N days ahead; Data Import inserts records without starting Days Before notifications.
+- Inferred, to check in the Frappe source before building: "Days Before" runs once a day from the scheduler, only for dates exactly N days ahead.
 - Not verified: whether `a.hassan@sabagroup.net` exists as a user on production. Without a user, that address gets the email but no bell notification.

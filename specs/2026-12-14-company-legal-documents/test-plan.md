@@ -24,6 +24,6 @@ Backend tests use `FrappeTestCase`; each test makes its own records and leaves n
 ## Report and screens
 
 - The report has one row per Company / Document and puts each date in its type's column; counts per status match the records.
-- With the 46 CSV records and today = 2026-12-11, the counts are Expired 9, Due in 30 Days 2, Due in 60 Days 3 and Valid 32. The PDF has no 60-day level, so its 35 Valid are 3 + 32.
+- With a fixed today, records on each side of the 30 and 60-day limits fall in the right status count, and Renewed and Cancelled records are left out under the default filter.
 - By hand, with screenshots: list indicator colours and text, Renew dialog, report print; desktop and phone width; a user without access cannot open the list or the report.
 - After PR #12 is merged: every new string has an Arabic entry (translation test), and the pages are checked in Arabic.

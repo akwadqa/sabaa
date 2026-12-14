@@ -40,7 +40,7 @@ Steps use checkboxes (`- [ ]`). Tick each step when it is done.
 
 ## Phase 2. Reminders
 
-- [ ] Check in the Frappe 15 source how Days Before selects documents, and that Data Import starts no notification.
+- [ ] Check in the Frappe 15 source how Days Before selects documents.
 - [ ] Notifications `Company Document Expiry 60 Days` and `30 Days` with the four addresses in one CC row (design decision 5).
 - [ ] Weekly job (`scheduler_events["weekly"]`, or a cron for Monday morning): Current documents that are expired or due within 30 days, one email to the CC addresses of the 30-day notification; nothing when the list is empty. The email is sent from the job, never inside a user's request.
 - [ ] Tests for phase 2.
@@ -51,12 +51,11 @@ Steps use checkboxes (`- [ ]`). Tick each step when it is done.
 - [ ] Script Report `Company Legal Documents Expiry`: Query Builder, columns per document type, coloured dates, status counts, print layout close to the PDF.
 - [ ] Browser check as an HR Manager and as a user without access, desktop and phone width.
 
-## Phase 4. Data and release
+## Phase 4. Release
 
-- [ ] HR confirms the CSV points (design, The source document). Update [import-data.csv](import-data.csv).
 - [ ] Mark the PR ready for review; deploy to staging with the owner's go-ahead, migrate.
-- [ ] Import the CSV on staging; check the report against the PDF (46 records, counts per status).
-- [ ] Owner approves the production deploy and the import of 46 records (skill `akwad-data-changes`). Check that the four recipients have a role that can read the DocType.
+- [ ] On staging, enter a few documents from the PDF by hand and check the list, the report and its print.
+- [ ] Owner approves the production deploy. Check that the four recipients have a role that can read the DocType.
 - [ ] Update [progress.md](progress.md) and write the user guide.
 
 ## Phase 5. After PR #12 is merged
