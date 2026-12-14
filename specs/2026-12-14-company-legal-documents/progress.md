@@ -14,9 +14,15 @@ Branch: `feat/company-legal-documents` from `develop`. Draft PR to `develop`.
 | 1. Data model | Done | On the draft PR; not yet on a server |
 | 2. Reminders | Done | On the draft PR; not yet on a server |
 | 3. Screens | Done | On staging since 2026-12-14 |
-| 3b. Company and page | Done | Not yet on staging |
+| 3b. Company and page | Done | On staging since 2026-12-14 |
 | 4. Release | On staging | HR enters the documents by hand after the production release |
 | 5. After PR #12 | Waiting | `PaperStatus`, Arabic, HR workspace shortcuts |
+
+## 2026-12-14: the Company Documents page on staging
+
+- Done: as Afnan asked, staging stays on `feat/employee-workspace-promotion-limits`. The first try stopped before any change: `patches.txt` conflicted, because both branches added patches at its end. Commit f8b8bf8 moves the Company patch higher in the file; it then merges cleanly with staging and with PR #12. Backup first: `20261214_125241-sabaa_akwad_qa-database.sql.gz`. Merged on the server as c8e0e5e; the uncommitted changes were stashed and restored exactly. Then an app-only sync of sabaa, the patch `set_company_on_company_legal_documents`, `after_migrate`, cache cleared, `saba-bench` web and workers restarted.
+- Verified on staging: the Company and Title columns and the page exist; the patch ran and set Saba Trading Group on the 2 test records; the new modules import; ping and the page's script answer 200.
+- Not verified: the page on staging in the browser.
 
 ## 2026-12-14: phase 3b, Company and the Company Documents page
 
