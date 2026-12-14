@@ -68,6 +68,12 @@ class TestCompanyLegalDocumentsExpiry(CompanyLegalDocumentTestCase):
 		self.assertEqual(rows[1].other_name, sticker.name)
 		self.assertEqual(getdate(rows[2].commercial_registration), add_days(TODAY, 50))
 
+	def test_rows_carry_the_description_for_the_print(self):
+		make_document_due_in(900, document_title="_Test CLDE Trademark", description="Meat, fish (Class 29)")
+		_columns, rows, _counts = run_report()
+
+		self.assertEqual(rows[0].description, "Meat, fish (Class 29)")
+
 	def test_counts_and_colours_on_each_side_of_the_limits(self):
 		cases = {
 			-1: "Expired",

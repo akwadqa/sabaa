@@ -65,7 +65,7 @@ def get_documents(filters):
 	documents = frappe.get_list(
 		DOCTYPE,
 		filters={"status": filters.status} if filters.status else {},
-		fields=["name", "company", "document_title", "document_type", "expiry_date"],
+		fields=["name", "company", "document_title", "document_type", "expiry_date", "description"],
 		# The company's own cards (no Document) come first in each company, as in the PDF.
 		order_by="company asc, document_title asc, expiry_date asc",
 	)
@@ -105,6 +105,9 @@ def set_cell(row, document):
 	row[f"{fieldname}_name"] = document.name
 	row[f"{fieldname}_status"] = _(document.expiry_status.label)
 	row[f"{fieldname}_color"] = document.expiry_status.color
+	# The print shows a trademark's goods under its name, as in the PDF.
+	if document.description and not row.get("description"):
+		row.description = document.description
 
 
 def get_summary(documents):

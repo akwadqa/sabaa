@@ -1,50 +1,92 @@
-<!-- Print in the layout of the PDF: counts per status, then each date on its status colour. -->
+<!-- Print in the layout of the PDF "Company Legal Documents Expiration Date" (design decision 8). -->
+<!-- Values from the database pass through esc(). The Arabic lines repeat the PDF's headers. -->
 {%
-	var background = { red: "#fde2e1", orange: "#ffe4cc", yellow: "#fff2bf", green: "#d9f2e0" };
-	var status_order = ["red", "orange", "yellow", "green"];
+	var esc = frappe.utils.escape_html;
+	var types = [
+		{ fieldname: "establishment_card", label: "Establishment Card", arabic: "قيد المنشأة" },
+		{ fieldname: "commercial_registration", label: "Commercial Registration", arabic: "السجل التجاري" },
+		{ fieldname: "commercial_license", label: "Commercial License", arabic: "الرخصة التجارية" },
+		{ fieldname: "insurance", label: "Insurance", arabic: "التأمين" },
+		{ fieldname: "other", label: "Expiry", arabic: "انتهاء الصلاحية" }
+	];
+	var styles = {
+		red: "background:#fde2e2;color:#9b1c1c;font-weight:700;",
+		orange: "background:#fdf1c7;color:#7a4f00;font-weight:700;",
+		yellow: "background:#fef8e1;color:#6b5300;",
+		green: "background:#e4f3dd;color:#2f5d1e;"
+	};
+	var order = ["red", "orange", "yellow", "green"];
 	var counts = {};
 	original_data.forEach(function(row) {
-		columns.forEach(function(column) {
-			var color = row[column.fieldname + "_color"];
+		types.forEach(function(type) {
+			var color = row[type.fieldname + "_color"];
 			if (!color) return;
-			counts[color] = counts[color] || { label: row[column.fieldname + "_status"], count: 0 };
+			counts[color] = counts[color] || { label: row[type.fieldname + "_status"], count: 0 };
 			counts[color].count += 1;
 		});
 	});
+	var print_date = function(value) { return value ? moment(value).format("DD-MMM-YYYY") : ""; };
 %}
-<h2 class="text-center">{%= __("Company Legal Documents Expiry") %}</h2>
-<p class="text-center">
-	{%= __("Status as of {0}", [frappe.datetime.str_to_user(frappe.datetime.get_today())]) %}
-</p>
-<p class="text-center">
-	{% status_order.forEach(function(color) { if (!counts[color]) return; %}
-	<span style="background: {%= background[color] %}; padding: 2px 8px; margin: 0 4px;">
-		{%= counts[color].label %}: {%= counts[color].count %}
-	</span>
-	{% }); %}
-</p>
-<table class="table table-bordered">
-	<thead>
-		<tr>
-			{% columns.forEach(function(column) { %}
-			<th>{%= column.label %}</th>
+<style>
+	.cld-print { font-size: 9pt; color: #1f2937; }
+	.cld-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px;
+		border-bottom: 3px solid #1f3a5f; padding-bottom: 6px; margin-bottom: 8px; }
+	.cld-head h1 { margin: 0; font-size: 15pt; font-weight: 700; color: #1f3a5f; white-space: nowrap; }
+	.cld-head p { margin: 2px 0 0; color: #6b7280; }
+	.cld-legend { text-align: right; font-size: 8pt; }
+	.cld-legend span { display: inline-block; margin-top: 2px; padding: 1px 6px; margin-left: 4px; border-radius: 2px; }
+	.cld-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+	.cld-table th { background: #1f3a5f; color: #fff; font-weight: 700; text-align: center;
+		padding: 5px 4px; border: 1px solid #1f3a5f; vertical-align: middle; line-height: 1.15;
+		white-space: normal; }
+	.cld-table th small { display: block; font-weight: 400; font-size: 7.5pt; }
+	.cld-table td { border: 1px solid #cbd5e1; padding: 3px 5px; vertical-align: middle; }
+	.cld-table tr { page-break-inside: avoid; }
+	.cld-no { width: 4.5%; text-align: center; color: #6b7280; }
+	.cld-name { width: 35.5%; }
+	.cld-date { width: 12%; text-align: center; white-space: nowrap; }
+	.cld-company { color: #6b7280; font-size: 7.5pt; }
+	.cld-description { color: #374151; font-size: 8pt; }
+</style>
+<div class="cld-print">
+	<div class="cld-head">
+		<div>
+			<h1>Company Legal Documents Expiration Date</h1>
+			<p>Status as of {%= moment(frappe.datetime.get_today()).format("D MMMM YYYY") %}</p>
+		</div>
+		<div class="cld-legend">
+			{% order.forEach(function(color) { if (!counts[color]) return; %}
+			<span style="{%= styles[color] %}">{%= esc(counts[color].label) %} ({%= counts[color].count %})</span>
 			{% }); %}
-		</tr>
-	</thead>
-	<tbody>
-		{% original_data.forEach(function(row) { %}
-		<tr>
-			{% columns.forEach(function(column) { var color = row[column.fieldname + "_color"]; %}
-			{% if (color) { %}
-			<td style="background: {%= background[color] %};">
-				{%= frappe.datetime.str_to_user(row[column.fieldname]) %}<br>
-				<small>{%= row[column.fieldname + "_status"] %}</small>
-			</td>
-			{% } else { %}
-			<td>{%= row[column.fieldname] || "" %}</td>
-			{% } %}
+		</div>
+	</div>
+	<table class="cld-table">
+		<thead>
+			<tr>
+				<th class="cld-no">S.<br>No.</th>
+				<th class="cld-name" style="text-align: left;">Company / Document</th>
+				{% types.forEach(function(type) { %}
+				<th class="cld-date">{%= type.label %}<small>{%= type.arabic %}</small></th>
+				{% }); %}
+			</tr>
+		</thead>
+		<tbody>
+			{% original_data.forEach(function(row, index) { %}
+			<tr>
+				<td class="cld-no">{%= index + 1 %}</td>
+				<td class="cld-name">
+					{% if (row.document_title) { %}
+					{%= esc(row.document_title) %} <span class="cld-company">{%= esc(row.company) %}</span>
+					{% } else { %}
+					{%= esc(row.company) %}
+					{% } %}
+					{% if (row.description) { %}<div class="cld-description">{%= esc(row.description) %}</div>{% } %}
+				</td>
+				{% types.forEach(function(type) { var color = row[type.fieldname + "_color"]; %}
+				<td class="cld-date" style="{%= color ? styles[color] : "" %}">{%= print_date(row[type.fieldname]) %}</td>
+				{% }); %}
+			</tr>
 			{% }); %}
-		</tr>
-		{% }); %}
-	</tbody>
-</table>
+		</tbody>
+	</table>
+</div>
