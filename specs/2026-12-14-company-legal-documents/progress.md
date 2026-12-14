@@ -18,6 +18,12 @@ Branch: `feat/company-legal-documents` from `develop`. Draft PR to `develop`.
 | 4. Release | On staging | HR enters the documents by hand after the production release |
 | 5. After PR #12 | Waiting | `PaperStatus`, Arabic, HR workspace shortcuts |
 
+## 2026-12-14: report print in the layout of HR's PDF
+
+- Done: as Afnan asked, with the PDF "Company Documents Expiry 2026" as the model. The report's print template shows the title "Company Legal Documents Expiration Date", "Status as of" today and the counts per status, then a numbered table: Company / Document, Establishment Card, Commercial Registration, Commercial License, Insurance and Expiry (Document Type Other), with the PDF's Arabic headers. Dates read DD-MMM-YYYY on their status colour; a trademark's goods (Description) show under its name. A document row names its company in small grey text, because the page and the report now hold several companies. The PDF has three statuses; the print keeps the four of decision 4 (Due in 60 Days in a paler yellow).
+- Verified: 6 report tests pass (1 new, the description for the print). The print preview on the local site was compared with the PDF by eye.
+- Not verified: printing on paper; not yet on staging.
+
 ## 2026-12-14: the Company Documents page on staging
 
 - Done: as Afnan asked, staging stays on `feat/employee-workspace-promotion-limits`. The first try stopped before any change: `patches.txt` conflicted, because both branches added patches at its end. Commit f8b8bf8 moves the Company patch higher in the file; it then merges cleanly with staging and with PR #12. Backup first: `20261214_125241-sabaa_akwad_qa-database.sql.gz`. Merged on the server as c8e0e5e; the uncommitted changes were stashed and restored exactly. Then an app-only sync of sabaa, the patch `set_company_on_company_legal_documents`, `after_migrate`, cache cleared, `saba-bench` web and workers restarted.
