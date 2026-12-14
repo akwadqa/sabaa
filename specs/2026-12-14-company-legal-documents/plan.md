@@ -26,7 +26,7 @@ Steps use checkboxes (`- [ ]`). Tick each step when it is done.
 | `sabaa/sabaa/company_documents/weekly_digest.py` | Weekly list of expired and due documents |
 | `sabaa/templates/emails/company_documents_digest.html` | Email of the weekly list |
 | `sabaa/sabaa/notification/company_document_expiry_{60,30}_days/` | The two notifications |
-| `sabaa/sabaa/report/company_legal_documents_expiry/` | Script Report in the PDF layout |
+| `sabaa/sabaa/report/company_legal_documents_expiry/` | Script Report in the PDF layout, with its print template (`.html`) |
 | `sabaa/hooks.py` | Weekly scheduler event |
 
 ## Phase 1. Data model
@@ -47,9 +47,9 @@ Steps use checkboxes (`- [ ]`). Tick each step when it is done.
 
 ## Phase 3. Screens
 
-- [ ] List view indicator, default filter and sort (design decision 8).
-- [ ] Script Report `Company Legal Documents Expiry`: Query Builder, columns per document type, coloured dates, status counts, print layout close to the PDF.
-- [ ] Browser check as an HR Manager and as a user without access, desktop and phone width.
+- [x] List view indicator, default filter and sort (design decision 8).
+- [x] Script Report `Company Legal Documents Expiry`: `frappe.get_list` (applies the user's permissions), columns per document type, coloured dates, status counts, a print template in the layout of the PDF.
+- [x] Browser check as an HR Manager and as a user without access, desktop and phone width.
 
 ## Phase 4. Release
 

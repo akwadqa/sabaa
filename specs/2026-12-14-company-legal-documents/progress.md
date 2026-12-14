@@ -4,7 +4,7 @@
 
 Branch: `feat/company-legal-documents` from `develop`. Draft PR to `develop`.
 
-**Next step:** phase 3, screens: the list view and the Script Report.
+**Next step:** phase 4, release: mark the PR ready for review, then staging with the owner's go-ahead.
 
 ## Status
 
@@ -13,9 +13,15 @@ Branch: `feat/company-legal-documents` from `develop`. Draft PR to `develop`.
 | Plan | Approved | Afnan, 2026-12-14 |
 | 1. Data model | Done | On the draft PR; not yet on a server |
 | 2. Reminders | Done | On the draft PR; not yet on a server |
-| 3. Screens | Not started | |
+| 3. Screens | Done | On the draft PR; not yet on a server |
 | 4. Release | Not started | HR enters the documents by hand afterwards |
 | 5. After PR #12 | Waiting | `PaperStatus`, Arabic, HR workspace shortcuts |
+
+## 2026-12-14: phase 3, screens
+
+- Done: the list shows Company / Document, Status, Document Type and Expiry Date, with an indicator: the expiry status (text and colour) for Current documents, otherwise Renewed or Cancelled in grey. Its default filter is Status = Current, sorted by Expiry Date, nearest first. The list works out the expiry status in the browser with the thresholds of `expiry_status.py`. Script Report `Company Legal Documents Expiry` (System Manager, HR Manager): one row per Company / Document, one column per document type, each date with its status as text on its colour, linked to its record. The counts per status sit above the table. Filter Status, default Current, or All. Two copies of one type under one title (a Renewed copy and its renewal under All) get a row each, so no date hides another. The report reads through `frappe.get_list`, so the user's permissions apply. Printing from the report menu uses the report's print template: the counts, then the table with each cell on its status colour, as in the PDF.
+- Verified: 5 new backend tests pass (columns and rows, counts and statuses on each side of the 30 and 60-day limits with a frozen today, Renewed and Cancelled left out under Current, two copies in two rows under All, a user without access refused), and the 30 tests of phases 1 and 2 still pass. Removing the Status filter makes a test fail. ruff, prettier and eslint pass (pre-commit). In the browser with 13 sample documents, as an HR Manager at desktop and phone width: the list shows the 11 Current documents nearest first with the right indicators, and the report shows 7 rows with counts Expired 3, Due in 30 Days 2, Due in 60 Days 2, Valid 4. The print preview shows the colours and counts. As a user without a role for the DocType, the list and the report show "Not Permitted", and the report API answers 403.
+- Not verified: Arabic (phase 5). On a phone the report table scrolls sideways and long status pills in the list are cut, as in every Desk list and report. The counts for Due in 30 and Due in 60 Days show in black above the report, because Desk colours only red, green and blue there; the label carries the status.
 
 ## 2026-12-14: phase 2, reminders
 
