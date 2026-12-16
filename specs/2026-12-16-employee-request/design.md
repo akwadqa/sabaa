@@ -1,6 +1,6 @@
 # Employee Request: Design
 
-**Status:** Questions answered 2026-12-16: "as recommended" for all except Q2 (roles), which the owner answers in a PR comment. Nothing is built yet.
+**Status:** Questions answered 2026-12-16: "as recommended" for all except Q2 (roles), which the owner answers in a PR comment. Built in this PR; the two role names are still open (Q2).
 
 **Plan:** [plan.md](plan.md) · **Tests:** [test-plan.md](test-plan.md) · **Progress:** [progress.md](progress.md)
 
@@ -105,10 +105,24 @@ Same feature, built new. Differences from HighClass are in **bold**.
 3. **Standards fixes over a straight copy.** Raw SQL becomes Query Builder, permission hooks return a
    bool, `ignore_permissions` is kept only inside `apply_action` after the role check, with a comment
    naming that check, and functions stay short. (Akwad standards; no change to behaviour.)
-4. **Frappe 15 behaviour is checked, not assumed.** Before building, each framework call used by the
-   port is tried on the Saba bench (`create_custom_fields`, `make_notification_logs`,
-   `frappe.sendmail`, `get_url_to_form`, list `get_indicator`). *Inferred, not verified yet:* that
-   HighClass runs the same Frappe major version as Saba.
+4. **Frappe 15 behaviour is checked, not assumed.** Verified on the bench (2026-12-16): Frappe 15.130.1,
+   ERPNext 15.129.0, HRMS 15.64.12. The calls the port uses (`create_custom_fields`,
+   `make_notification_logs`, `frappe.sendmail`, `get_url_to_form`, Query Builder `between` and
+   `orderby`) run in the tests. HighClass's Frappe version is still unchecked, so a behaviour that
+   differs between the two apps shows up in Saba's tests, not in a comparison.
+5. **Verified in the Frappe source:** a `has_permission` hook can only deny. A `True` never grants
+   access, so DocPerm still decides who may read, write or create. The hook returns `True` or `False`.
+6. **Names.** Requests are named `EMP-REQ-26-00001` (format `EMP-REQ-{YY}-{#####}`), so the print and the
+   messages show a readable number. HighClass used random names. The `project` field is not copied:
+   nothing in the flow uses it.
+7. **Staff who are also employees.** ERPNext adds a User Permission on each employee's own Employee
+   record. A staff user (HR, Accounts) with an Employee record is then limited to their own record when
+   they pick the employee of a request. This is standard Frappe behaviour and the site decides it (HR
+   Settings, or removing the User Permission). The app does not override it. The tests remove the User
+   Permission of their staff users.
+8. **Email.** Notifications queue an email after the bell notification. A site with no default outgoing
+   Email Account logs an "Employee Request notification failed" error and still approves the request.
+   Staging and production need that account (it exists on a working site).
 
 ## Questions
 

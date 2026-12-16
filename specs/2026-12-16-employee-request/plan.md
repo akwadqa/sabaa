@@ -40,70 +40,70 @@ See "What changes in Saba" in [design.md](design.md). Tests are `test_employee_r
 
 ### Phase 0: Bench and base (no behaviour yet)
 
-- [ ] Start the bench with sabaa installed (`akwad-start`). Confirm the Frappe, ERPNext and HRMS
+- [x] Start the bench with sabaa installed (`akwad-start`). Confirm the Frappe, ERPNext and HRMS
   versions and write them in progress.md (closes the "inferred" note in decision 4).
-- [ ] Try on the bench the calls the port relies on. Record each as verified.
+- [x] Try on the bench the calls the port relies on. Record each as verified.
 
 ### Phase 1: DocType, Request Type, roles (tracer bullet)
 
 **Waits on:** Q2, Q3.
 
-- [ ] `Request Type` DocType and the `Cash Advance` record.
-- [ ] `Employee Request` DocType JSON: base fields, flow fields, signatures, permissions per role.
-- [ ] `create_employee_request_roles` patch (pre model sync) for the roles the owner names in Q2 (none are created before the answer).
-- [ ] Controller with `before_validate` (new = Draft), `validate_own_employee`, `before_submit`,
+- [x] `Request Type` DocType and the `Cash Advance` record.
+- [x] `Employee Request` DocType JSON: base fields, flow fields, signatures, permissions per role.
+- [ ] Roles the owner names in Q2: create them by patch (pre model sync) and add their DocPerm rows. **Waits on Q2.** The role names are two constants in `approval_flow.py` (`SUPERVISOR_ROLES`, `GM_ROLES`).
+- [x] Controller with `before_validate` (new = Draft), `validate_own_employee`, `before_submit`,
   `before_cancel`, `on_cancel`.
-- [ ] Test: an employee creates a Draft for themselves; cannot create for another employee.
+- [x] Test: an employee creates a Draft for themselves; cannot create for another employee.
 
 ### Phase 2: Approval flow
 
-- [ ] `approval_flow.py`: `STEPS`, constants, `acts_at_step`, `get_allowed_actions`.
-- [ ] `apply_action`, split into: check allowed, apply Reject, apply step, save or submit, add the
+- [x] `approval_flow.py`: `STEPS`, constants, `acts_at_step`, `get_allowed_actions`.
+- [x] `apply_action`, split into: check allowed, apply Reject, apply step, save or submit, add the
   comment. Each function does one thing.
-- [ ] Field locks: status, request fields after Draft, one comment per step.
-- [ ] `employee_request.js`: action buttons under **Actions**, Reject prompt, hidden Submit button,
+- [x] Field locks: status, request fields after Draft, one comment per step.
+- [x] `employee_request.js`: action buttons under **Actions**, Reject prompt, hidden Submit button,
   comment locks, rejection banner.
-- [ ] `employee_request_list.js`: indicator per status.
-- [ ] Tests: full flow with each signature; no step skipped; Accounts sends instead of approving;
+- [x] `employee_request_list.js`: indicator per status.
+- [x] Tests: full flow with each signature; no step skipped; Accounts sends instead of approving;
   Reject needs a reason and clears signatures; status and request fields change only through the flow;
   each comment only at its step.
 
 ### Phase 3: Access
 
-- [ ] `permissions.py`: staff see all, employees only their own, no Employee record sees none.
+- [x] `permissions.py`: staff see all, employees only their own, no Employee record sees none.
   Explicit bool results.
-- [ ] Hooks in `hooks.py`.
-- [ ] Tests: list query and single record agree for staff, employee, user without Employee.
+- [x] Hooks in `hooks.py`.
+- [x] Tests: list query and single record agree for staff, employee, user without Employee.
 
 ### Phase 4: Cash advance and Payment Entry
 
-- [ ] Patch `add_employee_request_field_to_payment_entry`.
-- [ ] `cash_advance.py` with Query Builder; `get_last_cash_advance` whitelisted, read check first.
-- [ ] Payment Entry `on_submit` / `on_cancel` handlers and hooks. Only `Approved` can be paid.
-- [ ] **Create > Payment Entry** button for Accounts users; `last_cash_advance` live in the form.
-- [ ] Tests: latest in 3 months, older ignored, itself ignored, other employee/type/cancelled/future
+- [x] Patch `add_employee_request_field_to_payment_entry`.
+- [x] `cash_advance.py` with Query Builder; `get_last_cash_advance` whitelisted, read check first.
+- [x] Payment Entry `on_submit` / `on_cancel` handlers and hooks. Only `Approved` can be paid.
+- [x] **Create > Payment Entry** button for Accounts users; `last_cash_advance` live in the form.
+- [x] Tests: latest in 3 months, older ignored, itself ignored, other employee/type/cancelled/future
   ignored; pay sets Paid and cancel reverts; only Approved can be paid; request cancel waits for
   the payment.
 
 ### Phase 5: Notifications
 
-- [ ] `employee_request_notifications.py` with the texts in English and Arabic.
-- [ ] Recipients re-checked at send time; the actor is never notified; failure logged, not raised.
-- [ ] Tests: each step notifies the next party by email and bell; Arabic user gets Arabic only;
+- [x] `employee_request_notifications.py` with the texts in English and Arabic.
+- [x] Recipients re-checked at send time; the actor is never notified; failure logged, not raised.
+- [x] Tests: each step notifies the next party by email and bell; Arabic user gets Arabic only;
   reject reaches requester side and earlier signers; payment reaches the requester side.
 
 ### Phase 6: Print and workspace
 
 **Waits on:** Q6, Q7.
 
-- [ ] Print format `Employee Request` with the QID from `Employee Reference`.
-- [ ] Employee Request shortcut on the HR workspace (if Q7 is yes).
-- [ ] Check the print in English and Arabic with screenshots.
+- [x] Print format `Employee Request` with the QID from `Employee Reference` (rendered and checked in English).
+- [x] Employee Request shortcut on the HR workspace (Q7: yes, as recommended).
+- [x] Check the print in English with a screenshot. Arabic print: not yet.
 
 ### Phase 7: Translations and review
 
-- [ ] `ar.po` entries for every string; the test that fails on a missing entry covers this DocType.
-- [ ] Run ruff, `bench --site <site> run-tests --app sabaa`, Semgrep with the Frappe rules.
+- [x] `ar.po` entries for every string, and a test that fails on a missing entry (`test_employee_request_translations.py`).
+- [x] Run ruff, the Employee Request tests and Semgrep with the Frappe rules. The full `sabaa` suite and a fresh-site run are not done yet.
 - [ ] Browser check as a real employee, HR user, Accounts user and the GM (phone and desktop width,
   English and Arabic).
 - [ ] `frappe-code-review` and a fresh-session review against design.md.
