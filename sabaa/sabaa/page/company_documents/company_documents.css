@@ -1,0 +1,79 @@
+/* Company Documents page (design decision 11). Desk variables keep light and dark mode. */
+.cd-page { display: flex; gap: var(--padding-lg); align-items: flex-start; }
+.cd-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--padding-md); }
+.cd-counts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--padding-md); }
+.cd-count {
+	display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: start;
+	padding: 12px 14px; border-radius: var(--border-radius-lg); border: 1px solid var(--border-color);
+	background: var(--card-bg); color: var(--text-muted);
+}
+.cd-count-active { border: 2px solid var(--text-color); }
+.cd-count-value { font-size: var(--text-2xl); font-weight: 600; color: var(--text-color); }
+.cd-count-red { color: var(--red-600); }
+.cd-count-orange { color: var(--orange-600); }
+.cd-count-yellow { color: var(--yellow-700); }
+.cd-count-green { color: var(--green-600); }
+.cd-filters { display: flex; flex-wrap: wrap; gap: var(--padding-sm); }
+.cd-filters .form-group, .cd-filters .frappe-control { margin: 0; }
+.cd-filter-search { flex: 2 1 220px; }
+.cd-filter { flex: 1 1 160px; }
+.cd-group {
+	background: var(--card-bg); border: 1px solid var(--border-color);
+	border-radius: var(--border-radius-lg); overflow: hidden; margin-bottom: var(--padding-md);
+}
+.cd-group-title { margin: 0; padding: 10px 16px; font-size: var(--text-base); font-weight: 600; background: var(--subtle-fg); }
+.cd-row {
+	display: grid; grid-template-columns: 2fr 1.4fr 1fr 2.1fr 80px; gap: 12px; align-items: center;
+	padding: 8px 16px; border-top: 1px solid var(--border-color); cursor: pointer;
+}
+.cd-row:hover, .cd-row-open { background: var(--highlight-color); }
+.cd-row-head { color: var(--text-muted); font-size: var(--text-sm); cursor: default; background: none !important; }
+.cd-row-open-btn {
+	border: 0; background: none; padding: 0; text-align: start; font-weight: 500; color: var(--text-color);
+}
+.cd-cell-muted { color: var(--text-muted); }
+.cd-expiry { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; white-space: nowrap; }
+.cd-row-actions { text-align: end; }
+.cd-empty { padding: 32px; text-align: center; }
+.cd-panel {
+	width: 380px; flex-shrink: 0; position: sticky; top: calc(var(--navbar-height) + 16px);
+	background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--border-radius-lg);
+	padding: 18px; display: flex; flex-direction: column; gap: 14px; max-height: calc(100vh - 120px); overflow-y: auto;
+}
+.cd-panel[hidden] { display: none; }
+.cd-panel-head, .cd-panel-title { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+.cd-panel-title { justify-content: flex-start; flex-wrap: wrap; }
+.cd-panel-title h2 { margin: 0; font-size: var(--text-xl); }
+.cd-details { display: grid; grid-template-columns: 130px 1fr; row-gap: 8px; margin: 0; }
+.cd-details dt { color: var(--text-muted); font-weight: normal; }
+.cd-details dd { margin: 0; overflow-wrap: anywhere; }
+.cd-description { white-space: pre-line; margin: 0; color: var(--text-muted); }
+.cd-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cd-history { border-top: 1px solid var(--border-color); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.cd-history h3 { margin: 0; font-size: var(--text-base); font-weight: 600; }
+.cd-history-item { display: flex; gap: 10px; }
+.cd-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gray-400); margin-top: 6px; flex-shrink: 0; }
+.cd-dot-current { background: var(--text-color); }
+
+@media (max-width: 991px) {
+	/* The counts become one row of chips that scrolls sideways. */
+	.cd-counts { display: flex; overflow-x: auto; gap: var(--padding-sm); }
+	.cd-count { flex-direction: row; align-items: center; flex-shrink: 0; gap: 6px; padding: 6px 12px; border-radius: 18px; }
+	.cd-count-value { font-size: var(--text-base); }
+	.cd-type-repeated { display: none; }
+	.cd-row-head { display: none; }
+	.cd-row {
+		grid-template-columns: 1fr auto; row-gap: 4px;
+		grid-template-areas: "name actions" "type actions" "expiry expiry";
+	}
+	.cd-row-open-btn { grid-area: name; }
+	.cd-type { grid-area: type; }
+	.cd-reference { display: none; }
+	.cd-expiry { grid-area: expiry; }
+	.cd-row-actions { grid-area: actions; }
+	/* On a phone or tablet the panel covers the table, like a sheet. */
+	.cd-panel {
+		position: fixed; inset: var(--navbar-height) 0 0 0; width: auto; max-height: none;
+		border-radius: 0; z-index: 1020;
+	}
+}

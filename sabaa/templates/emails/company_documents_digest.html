@@ -1,0 +1,32 @@
+{%- set badge_colors = {
+	"red": ("#fde8e8", "#9b1c1c"),
+	"orange": ("#feecdc", "#8a2c0d"),
+	"yellow": ("#fdf6b2", "#723b13"),
+	"green": ("#def7ec", "#03543f"),
+} -%}
+<p>{{ _("These company documents are Current and expired or due within {0} days.").format(due_soon_days) }}</p>
+<table cellpadding="8" cellspacing="0" style="border-collapse: collapse; width: 100%; font-size: 14px;">
+	<thead>
+		<tr style="background-color: #f3f4f6; text-align: start;">
+			<th style="text-align: start;">{{ _("Company / Document") }}</th>
+			<th style="text-align: start;">{{ _("Document Type") }}</th>
+			<th style="text-align: start;">{{ _("Reference Number") }}</th>
+			<th style="text-align: start;">{{ _("Expiry Date") }}</th>
+			<th style="text-align: start;">{{ _("Status") }}</th>
+		</tr>
+	</thead>
+	<tbody>
+		{%- for document in documents %}
+		{%- set background, text = badge_colors[document.status_color] %}
+		<tr style="border-bottom: 1px solid #e5e7eb;">
+			<td><a href="{{ document.url }}">{{ document.title }}</a></td>
+			<td>{{ _(document.document_type) }}</td>
+			<td>{{ document.reference_no or "-" }}</td>
+			<td>{{ document.expiry_date_text }}</td>
+			<td>
+				<span style="background-color: {{ background }}; color: {{ text }}; padding: 2px 8px; border-radius: 10px; white-space: nowrap;">{{ document.status_label }}</span>
+			</td>
+		</tr>
+		{%- endfor %}
+	</tbody>
+</table>
