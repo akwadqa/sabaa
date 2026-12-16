@@ -43,3 +43,5 @@ sabaa.patches.limit_payroll_records_to_payroll_access
 sabaa.patches.set_employee_workspace_settings
 sabaa.patches.set_renewal_form_letter_head
 sabaa.patches.set_entitled_leave_days_per_year
+sabaa.patches.add_employee_request_field_to_payment_entry
+sabaa.patches.create_cash_advance_request_type
