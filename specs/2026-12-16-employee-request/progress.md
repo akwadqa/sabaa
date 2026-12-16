@@ -1,6 +1,6 @@
 # Employee Request: Progress
 
-**Next step:** the owner answers the questions in [design.md](design.md#questions); then start Phase 0.
+**Next step:** the owner names the Saba roles (PR comment, Q2); then start Phase 0.
 
 ## Log
 

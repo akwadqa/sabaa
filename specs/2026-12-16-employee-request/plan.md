@@ -50,7 +50,7 @@ See "What changes in Saba" in [design.md](design.md). Tests are `test_employee_r
 
 - [ ] `Request Type` DocType and the `Cash Advance` record.
 - [ ] `Employee Request` DocType JSON: base fields, flow fields, signatures, permissions per role.
-- [ ] `create_employee_request_roles` patch (pre model sync) for roles from Q2.
+- [ ] `create_employee_request_roles` patch (pre model sync) for the roles the owner names in Q2 (none are created before the answer).
 - [ ] Controller with `before_validate` (new = Draft), `validate_own_employee`, `before_submit`,
   `before_cancel`, `on_cancel`.
 - [ ] Test: an employee creates a Draft for themselves; cannot create for another employee.

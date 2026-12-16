@@ -1,6 +1,6 @@
 # Employee Request: Design
 
-**Status:** Draft for the owner's review. Nothing is built yet. Open questions are in [Questions](#questions).
+**Status:** Questions answered 2026-12-16: "as recommended" for all except Q2 (roles), which the owner answers in a PR comment. Nothing is built yet.
 
 **Plan:** [plan.md](plan.md) · **Tests:** [test-plan.md](test-plan.md) · **Progress:** [progress.md](progress.md)
 
@@ -112,17 +112,19 @@ Same feature, built new. Differences from HighClass are in **bold**.
 
 ## Questions
 
-Each has a recommendation. Answer "as recommended" to accept all.
+Owner's answer (2026-12-16): as recommended for every question except Q2. Each recommendation below is now the decision, except Q2.
 
 1. **Does an Employee Request already exist on the Saba site (staging or production)?**
    Recommended: no. If yes, send the count and the old statuses and we add a data patch. We do not
    touch site data without approval.
-2. **Who are the General Manager and the supervisors at Saba?** The design for the Employee Workspace
-   says the GM and Chairman have no role on production. Recommended: reuse the existing pattern.
-   Create the role `General Manager` and a role `Request Supervisor` (new, empty) by patch; the owner
-   assigns them to users on the site at handover. Alternative: choose approvers in `Employee Workspace
-   Settings` as levels. That is more flexible but changes the flow from fixed steps to configured
-   steps, so it is not recommended for the first release.
+2. **Which Saba roles replace the HighClass roles that Saba does not have?** (Owner, 2026-12-16: not
+   decided here. The owner is asked in a comment on the PR, and the answer is recorded here.)
+   - Standard roles the flow uses and Saba has: `HR Manager`, `HR User`, `Accounts Manager`,
+     `Accounts User`, `Employee`, `System Manager`.
+   - HighClass roles with no Saba equivalent known to us: `General Manager`, and the supervisor roles
+     `HighClass Contract Managment` and `Service Order management`.
+   - Phase 1 waits on this answer. No role is created until then.
+
 3. **Which request types does Saba need?** HighClass has `Cash Advance` as a special type (it drives
    the Payment Entry link and the last advance). Recommended: ship `Request Type` as an empty DocType
    plus `Cash Advance`, and HR adds the rest in Desk.
