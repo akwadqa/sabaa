@@ -4,6 +4,22 @@
 
 ## Log
 
+- 2026-12-16 (staging): New long-lived branch `staging` = `develop` + the feature branches under evaluation
+  (owner's decision, 2026-12-16). Staging (`sabaa.akwad.qa`) now runs it. Each new feature branch is merged
+  into `staging` and deployed; `develop` keeps only approved work. Checked first: the employee workspace,
+  promotion limits, company documents and warehouse stock PRs are all merged into `develop` (squash), and
+  staging differed from `develop` in 14 small files only, so `staging` starts from `develop`.
+  - Deployed `b486fda` (merge of this branch). Backup first: `20261216_125359-sabaa_akwad_qa-partial-database.sql.gz`
+    (Payment Entry, Custom Field, Workspace, Workspace Shortcut, Patch Log, Role, DocPerm tables). App-only
+    sync, the 2 patches ran, after_migrate hooks, Arabic catalogue compiled, cache cleared, web and workers
+    restarted.
+  - The old checkout branch `feat/employee-workspace-promotion-limits` (147 local commits, never pushed) stays
+    on the server. One local change stays too: `hr_dashboard.json` deleted in the working tree.
+  - **Verified:** server HEAD is `b486fda`, `/api/method/ping` answers 200, the new tables, column, Cash
+    Advance type, HR shortcut and permissions exist, the modules import, web and workers run.
+  - **On staging:** no default outgoing Email Account (every action shows an error popup; the bell
+    notifications work). No `General Manager` role exists and `Sales Supervisor` has no permission on the
+    DocType, so only Administrator and System Manager can act at the supervisor and GM steps.
 - 2026-12-16 (build): Built phases 0-6 while the roles question waits. Role names are two constants
   (`SUPERVISOR_ROLES = Sales Supervisor`, `GM_ROLES = General Manager`), both **provisional**; no role is
   created and no DocPerm row names them yet, so only Administrator and System Manager can act at the
