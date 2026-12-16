@@ -123,6 +123,10 @@ Owner's answer (2026-12-16): as recommended for every question except Q2. Each r
      `Accounts User`, `Employee`, `System Manager`.
    - HighClass roles with no Saba equivalent known to us: `General Manager`, and the supervisor roles
      `HighClass Contract Managment` and `Service Order management`.
+   - Checked on staging (read-only, 2026-12-16): no `General Manager` role (only `PO Approver - GM` and
+     `PO Approver - DGM`, for purchase orders). No HR supervisor role. `Sales Supervisor` (20 users) and
+     `Supervisor Workspsce` (15 users) exist and look like sales roles. `Employee Request` and
+     `Request Type` do not exist on staging (production not checked).
    - Phase 1 waits on this answer. No role is created until then.
 
 3. **Which request types does Saba need?** HighClass has `Cash Advance` as a special type (it drives
