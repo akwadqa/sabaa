@@ -56,7 +56,6 @@ doctype_js = {
 	"Stock Entry": "public/js/overrides/stock_entry_custom.js",
 	"Sales Invoice": "public/js/overrides/sales_invoice.js",
 	"Sales Order": "public/js/overrides/sales_order.js",
-	"Employee": "public/js/overrides/employee_reference_button.js",
 	"Company": "public/js/overrides/company.js"
 }
 
@@ -96,6 +95,7 @@ jinja = {
  	"methods": [
 		"sabaa.hooks_call.fetch_leave_balance",
 		"sabaa.sabaa.invoice_stamp.get_invoice_stamp_url",
+		"sabaa.sabaa.employee_workspace.leave_history.get_leave_history",
 	]
 }
 
@@ -105,7 +105,12 @@ jinja = {
 # before_install = "sabaa.install.before_install"
 # after_install = "sabaa.install.after_install"
 
-after_migrate = ["sabaa.sabaa.custom_html_block.sync_custom_html_blocks"]
+after_migrate = [
+	"sabaa.sabaa.custom_html_block.sync_custom_html_blocks",
+	"sabaa.sabaa.workspace_access.apply_workspace_roles",
+	"sabaa.sabaa.workspace_access.add_hr_shortcuts",
+	"sabaa.sabaa.doctype.employee_workspace_settings.employee_workspace_settings.sync_reminder_recipients",
+]
 
 # Uninstallation
 # ------------
@@ -211,6 +216,9 @@ doc_events = {
     },
 	"App Settings": {
 		"validate": "sabaa.sabaa.invoice_stamp.validate_stamp_files"
+	},
+	"Employee": {
+		"on_update": "sabaa.sabaa.doctype.employee_reference.employee_reference.sync_employee_fields"
 	},
 }
 

@@ -1,0 +1,866 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: sabaa\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid " or "
+msgstr " أو "
+
+msgid "A new copy becomes current after an HR Manager approves it."
+msgstr "تصبح النسخة الجديدة سارية بعد موافقة مدير الموارد البشرية عليها."
+
+msgid "A new copy cannot be current before it is approved."
+msgstr "لا يمكن أن تكون النسخة الجديدة سارية قبل الموافقة عليها."
+
+msgid "A new copy must start as Draft or Pending Approval."
+msgstr "يجب أن تبدأ النسخة الجديدة بحالة مسودة أو في انتظار الموافقة."
+
+msgid "A {0} renewal for this employee already waits for approval: {1}."
+msgstr "يوجد طلب تجديد {0} لهذا الموظف في انتظار الموافقة: {1}."
+
+msgid "Active"
+msgstr "نشط"
+
+msgid "Add"
+msgstr "إضافة"
+
+msgid "Add Copy"
+msgstr "إضافة نسخة"
+
+msgid "Add Employee"
+msgstr "إضافة موظف"
+
+msgid "Add at least one approval level."
+msgstr "أضف مستوى موافقة واحداً على الأقل."
+
+msgid "Address and Contact"
+msgstr "العنوان وجهة الاتصال"
+
+msgid "All Employees"
+msgstr "كل الموظفين"
+
+msgid "Allocated"
+msgstr "المخصصة"
+
+msgid "Allowances"
+msgstr "البدلات"
+
+msgid "Appointment Date"
+msgstr "تاريخ الموعد"
+
+msgid "Approval"
+msgstr "الموافقة"
+
+msgid "Approval Level"
+msgstr "مستوى الموافقة"
+
+msgid "Approval Levels"
+msgstr "مستويات الموافقة"
+
+msgid "Approval level {0} ({1}): {2} cannot change Employee Reference. Give it the {3} role."
+msgstr "مستوى الموافقة {0} ({1}): لا يستطيع {2} تعديل مستندات الموظف. امنحه دور {3}."
+
+msgid "Approval level {0}: pick an Approver Role or an Approver User, not both."
+msgstr "مستوى الموافقة {0}: اختر دور المعتمد أو المستخدم المعتمد، وليس كليهما."
+
+msgid "Approve"
+msgstr "موافقة"
+
+msgid "Approved"
+msgstr "تمت الموافقة"
+
+msgid "Approved By"
+msgstr "وافق عليه"
+
+msgid "Approved On"
+msgstr "تاريخ الموافقة"
+
+msgid "Approved by {0}, {1}"
+msgstr "وافق عليه {0}، {1}"
+
+msgid "Approver Role"
+msgstr "دور المعتمد"
+
+msgid "Approver User"
+msgstr "المستخدم المعتمد"
+
+msgid "Approvers"
+msgstr "الموافقون"
+
+msgid "Arrival Date"
+msgstr "تاريخ الوصول"
+
+msgid "Attachment"
+msgstr "المرفق"
+
+msgid "Attachment & History"
+msgstr "المرفق والسجل"
+
+msgid "Attendance and Shift"
+msgstr "الحضور والوردية"
+
+msgid "Balance"
+msgstr "الرصيد"
+
+msgid "Bank A/C No."
+msgstr "رقم حساب البنك"
+
+msgid "Bank Name"
+msgstr "اسم البنك"
+
+msgid "Basic Salary"
+msgstr "الراتب الأساسي"
+
+msgid "Cancel"
+msgstr "إلغاء"
+
+msgid "Cannot delete {0}: a newer renewal reference links back to it as its previous reference."
+msgstr "لا يمكن حذف {0}: يوجد تجديد أحدث مرتبط به كمرجع سابق."
+
+msgid "Change"
+msgstr "تغيير"
+
+msgid "Change photo"
+msgstr "تغيير الصورة"
+
+msgctxt "Employee Workspace"
+msgid "Clear filters"
+msgstr "مسح عوامل التصفية"
+
+msgid "Company"
+msgstr "الشركة"
+
+msgid "Company Email"
+msgstr "البريد الإلكتروني للشركة"
+
+msgid "Contract"
+msgstr "العقد"
+
+msgid "Contract Document"
+msgstr "مستند العقد"
+
+msgctxt "Employee Workspace"
+msgid "Correct"
+msgstr "تصحيح"
+
+msgid "Current"
+msgstr "حالي"
+
+msgid "Current Address"
+msgstr "العنوان الحالي"
+
+msgid "Current Copy"
+msgstr "النسخة الحالية"
+
+msgid "Date of Birth"
+msgstr "تاريخ الميلاد"
+
+msgid "Date of Joining"
+msgstr "تاريخ الانضمام"
+
+msgctxt "Employee Leave History"
+msgid "Date of Joining"
+msgstr "تاريخ التعيين"
+
+msgid "Dates"
+msgstr "التواريخ"
+
+msgid "Days"
+msgstr "أيام"
+
+msgid "Days Inside the Country"
+msgstr "مدة الإقامة داخل البلد"
+
+msgctxt "Employee Workspace"
+msgid "Default Shift"
+msgstr "الوردية الافتراضية"
+
+msgid "Department"
+msgstr "القسم"
+
+msgid "Departure Date"
+msgstr "تاريخ المغادرة"
+
+msgctxt "Employee Leave History"
+msgid "Designation"
+msgstr "الوظيفة"
+
+msgctxt "Employee Workspace"
+msgid "Designation"
+msgstr "المسمى الوظيفي"
+
+msgid "Document"
+msgstr "مستند"
+
+msgid "Document Renewal"
+msgstr "تجديد المستندات"
+
+msgid "Draft"
+msgstr "مسودة"
+
+msgid "Driving License"
+msgstr "رخصة القيادة"
+
+msgctxt "Employee Leave History"
+msgid "Driving License Expiry"
+msgstr "تاريخ انتهاء رخصة القيادة"
+
+msgid "Due in 30 Days"
+msgstr "تنتهي خلال 30 يوماً"
+
+msgid "Due in 60 Days"
+msgstr "تنتهي خلال 60 يوماً"
+
+msgid "Eighteenth Leave"
+msgstr "الإجازة الثامنة عشرة"
+
+msgid "Eighth Leave"
+msgstr "الإجازة الثامنة"
+
+msgid "Eleventh Leave"
+msgstr "الإجازة الحادية عشرة"
+
+msgid "Emergency Contact Name"
+msgstr "اسم جهة الاتصال في حالات الطوارئ"
+
+msgid "Emergency Phone"
+msgstr "هاتف الطوارئ"
+
+msgid "Employee"
+msgstr "الموظف"
+
+msgid "Employee Leave History"
+msgstr "سجل إجازات الموظف"
+
+msgid "Employee Leave Report"
+msgstr "تقرير إجازات الموظف"
+
+msgid "Employee Master Info"
+msgstr "البيانات الرئيسية للموظفين"
+
+msgid "Employee Name"
+msgstr "اسم الموظف"
+
+msgid "Employee Reference"
+msgstr "مستندات الموظف"
+
+msgid "Employee Status"
+msgstr "حالة الموظف"
+
+msgid "Employee Workspace"
+msgstr "مساحة عمل الموظفين"
+
+msgid "Employee Workspace Settings"
+msgstr "إعدادات مساحة عمل الموظفين"
+
+msgid "Employee must be a name."
+msgstr "يجب أن يكون الموظف اسم سجل."
+
+msgid "Enter a reason to reject the renewal."
+msgstr "أدخل سبب رفض التجديد."
+
+msgid "Enter the expiry date of the new copy."
+msgstr "أدخل تاريخ انتهاء النسخة الجديدة."
+
+msgid "Entitled Leave Days"
+msgstr "الإجازات المستحقة"
+
+msgid "Entitled Leave Days per Year"
+msgstr "أيام الإجازة المستحقة لكل سنة"
+
+msgid "Every record that links to this employee gets the new ID."
+msgstr "يأخذ كل سجل مرتبط بهذا الموظف المعرف الجديد."
+
+msgid "Expected a document name."
+msgstr "المتوقع اسم مستند."
+
+msgid "Expense Approver"
+msgstr "معتمد النفقات"
+
+msgid "Expired"
+msgstr "منتهية"
+
+msgid "Expiry Date"
+msgstr "تاريخ الانتهاء"
+
+msgid "Expiry Reminder Recipient"
+msgstr "مستلم تذكير الانتهاء"
+
+msgid "Expiry Reminders"
+msgstr "تذكيرات الانتهاء"
+
+msgid "Fifteenth Leave"
+msgstr "الإجازة الخامسة عشرة"
+
+msgid "Fifth Leave"
+msgstr "الإجازة الخامسة"
+
+msgid "Filters must be an object."
+msgstr "يجب أن تكون عوامل التصفية كائناً."
+
+msgid "First Leave"
+msgstr "الإجازة الأولى"
+
+msgid "First Name"
+msgstr "الاسم الأول"
+
+msgid "Fourteenth Leave"
+msgstr "الإجازة الرابعة عشرة"
+
+msgid "Fourth Leave"
+msgstr "الإجازة الرابعة"
+
+msgid "From Date"
+msgstr "من التاريخ"
+
+msgid "Fuel Type"
+msgstr "نوع الوقود"
+
+msgid "Full Name"
+msgstr "الاسم الكامل"
+
+msgid "Full Name (Arabic)"
+msgstr "الاسم الكامل (بالعربية)"
+
+msgid "HF-Device"
+msgstr "جهاز البصمة (HF)"
+
+msgid "HR gets a reminder 60 days and 30 days before each expiry date."
+msgstr "تصل الموارد البشرية تذكيرات قبل 60 يوماً و30 يوماً من كل تاريخ انتهاء."
+
+msgid "Health Card"
+msgstr "البطاقة الصحية"
+
+msgctxt "Employee Leave History"
+msgid "Health Card Expiry"
+msgstr "تاريخ انتهاء البطاقة الصحية"
+
+msgid "Health Certificate"
+msgstr "الشهادة الصحية"
+
+msgid "History"
+msgstr "السجل"
+
+msgid "Holiday List"
+msgstr "قائمة العطلات"
+
+msgid "IBAN"
+msgstr "رقم الحساب البنكي الدولي"
+
+msgid "ID"
+msgstr "معرف"
+
+msgid "Insurance"
+msgstr "التأمين"
+
+msgid "Is Current"
+msgstr "سارية"
+
+msgid "Issue Date"
+msgstr "تاريخ الإصدار"
+
+msgid "Istimara Expiry"
+msgstr "انتهاء الاستمارة"
+
+msgid "Istimara No."
+msgstr "رقم الاستمارة"
+
+msgid "Istimara Status"
+msgstr "حالة الاستمارة"
+
+msgid "Last Name"
+msgstr "الاسم الأخير"
+
+msgid "Last Vacation Entry Date"
+msgstr "تاريخ العودة من آخر إجازة"
+
+msgctxt "Employee Workspace"
+msgid "Leave"
+msgstr "الإجازات"
+
+msgid "Leave Approver"
+msgstr "معتمد الإجازات"
+
+msgid "Leave Balance"
+msgstr "رصيد الإجازات"
+
+msgctxt "Employee Leave History"
+msgid "Leave Days"
+msgstr "عدد أيام الإجازات"
+
+msgid "Leave Days Difference"
+msgstr "فرق أيام الإجازة"
+
+msgid "Leave Days Taken"
+msgstr "الإجازات المستهلكة"
+
+msgid "Leave History"
+msgstr "سجل الإجازات"
+
+msgid "Leave Type"
+msgstr "نوع الإجازة"
+
+msgid "Leave {0}"
+msgstr "الإجازة {0}"
+
+msgid "Letter Head"
+msgstr "رأس الخطاب"
+
+msgid "License Plate"
+msgstr "لوحة الترخيص"
+
+msgid "License Type"
+msgstr "نوع الرخصة"
+
+msgid "Loading..."
+msgstr "جارٍ التحميل..."
+
+msgctxt "Employee Workspace"
+msgid "Make"
+msgstr "الشركة المصنعة"
+
+msgid "Middle Name"
+msgstr "الاسم الأوسط"
+
+msgid "Mobile"
+msgstr "جوال"
+
+msgid "Model"
+msgstr "الطراز"
+
+msgid "Nationality"
+msgstr "الجنسية"
+
+msgid "Nearest Expiry"
+msgstr "الأقرب انتهاءً"
+
+msgid "New Attachment"
+msgstr "المرفق الجديد"
+
+msgid "New Copy"
+msgstr "النسخة الجديدة"
+
+msgid "Next employee"
+msgstr "الموظف التالي"
+
+msgid "Nineteenth Leave"
+msgstr "الإجازة التاسعة عشرة"
+
+msgid "Ninth Leave"
+msgstr "الإجازة التاسعة"
+
+msgid "No approved leaves"
+msgstr "لا توجد إجازات معتمدة"
+
+msgid "No copies yet."
+msgstr "لا توجد نسخ بعد."
+
+msgid "No copy is recorded for this document yet. Use Add Copy to record the first one."
+msgstr "لم تُسجَّل أي نسخة لهذا المستند بعد. استخدم «إضافة نسخة» لتسجيل أول نسخة."
+
+msgid "No employees match these filters"
+msgstr "لا يوجد موظفون يطابقون عوامل التصفية هذه"
+
+msgid "No vehicle is linked to this employee."
+msgstr "لا توجد مركبة مرتبطة بهذا الموظف."
+
+msgctxt "Employee Leave History"
+msgid "No."
+msgstr "م"
+
+msgid "None"
+msgstr "لا شيء"
+
+msgid "Not Recorded"
+msgstr "غير مسجل"
+
+msgid "Not Saved"
+msgstr "غير محفوظ"
+
+msgid "Number"
+msgstr "رقم"
+
+msgid "Official Documents"
+msgstr "المستندات الرسمية"
+
+msgid "Old Attachment"
+msgstr "المرفق القديم"
+
+msgid "Old Document No"
+msgstr "رقم المستند القديم"
+
+msgid "One row per approval level, in order. Pick a role or a user on each row. A renewal becomes current after the last level approves."
+msgstr "صف واحد لكل مستوى موافقة، بالترتيب. اختر دوراً أو مستخدماً في كل صف. يصبح التجديد سارياً بعد موافقة المستوى الأخير."
+
+msgid "Only a renewal that waits for approval can be approved or rejected."
+msgstr "لا يمكن الموافقة أو الرفض إلا على تجديد في انتظار الموافقة."
+
+msgid "Only the current reference for a document can be renewed."
+msgstr "لا يمكن تجديد إلا النسخة السارية من المستند."
+
+msgctxt "Employee Workspace"
+msgid "Open"
+msgstr "فتح"
+
+msgid "Open Report"
+msgstr "فتح التقرير"
+
+msgid "Overview"
+msgstr "نظرة عامة"
+
+msgid "Paper Status"
+msgstr "حالة المستندات"
+
+msgid "Paper values must be an object."
+msgstr "يجب أن تكون قيم المستند كائناً."
+
+msgid "Papers"
+msgstr "المستندات"
+
+msgid "Passport"
+msgstr "جواز السفر"
+
+msgid "Passport Expiry"
+msgstr "انتهاء جواز السفر"
+
+msgctxt "Employee Leave History"
+msgid "Passport Expiry"
+msgstr "تاريخ انتهاء جواز السفر"
+
+msgid "Passport No."
+msgstr "رقم جواز السفر"
+
+msgid "Payroll Cost Center"
+msgstr "مركز تكلفة الرواتب"
+
+msgid "Pending Approval"
+msgstr "في انتظار الموافقة"
+
+msgid "Photo saved"
+msgstr "تم حفظ الصورة"
+
+msgid "Pick a fuel type ({0}) before you save the vehicle."
+msgstr "اختر نوع الوقود ({0}) قبل حفظ المركبة."
+
+msgid "Pick at least one column."
+msgstr "اختر عموداً واحداً على الأقل."
+
+msgid "Place of Issue"
+msgstr "مكان الإصدار"
+
+msgid "Place of Work"
+msgstr "مكان العمل"
+
+msgid "Previous Reference"
+msgstr "المرجع السابق"
+
+msgid "Previous employee"
+msgstr "الموظف السابق"
+
+msgid "Print Leave History"
+msgstr "طباعة سجل الإجازات"
+
+msgid "Print Master Sheet"
+msgstr "طباعة البيانات الرئيسية"
+
+msgid "Print Renewal Form"
+msgstr "طباعة نموذج التجديد"
+
+msgid "Printed under the signature box, for example General Manager."
+msgstr "يُطبع تحت خانة التوقيع، مثل: المدير العام."
+
+msgid "QID"
+msgstr "البطاقة الشخصية (QID)"
+
+msgid "QID Expiry"
+msgstr "انتهاء البطاقة الشخصية"
+
+msgctxt "Employee Leave History"
+msgid "QID Expiry"
+msgstr "تاريخ انتهاء الإقامة"
+
+msgid "QID No."
+msgstr "الرقم الشخصي"
+
+msgid "Reason"
+msgstr "السبب"
+
+msgid "Receiving Date"
+msgstr "تاريخ الاستلام"
+
+msgid "Reference"
+msgstr "المرجع"
+
+msgid "Reference No"
+msgstr "رقم المرجع"
+
+msgid "Reference Number"
+msgstr "رقم المرجع"
+
+msgid "Reject"
+msgstr "رفض"
+
+msgid "Reject Renewal"
+msgstr "رفض التجديد"
+
+msgid "Rejected"
+msgstr "مرفوض"
+
+msgid "Rejected: {0}"
+msgstr "مرفوض: {0}"
+
+msgid "Rejection Reason"
+msgstr "سبب الرفض"
+
+msgid "Relation"
+msgstr "العلاقة"
+
+msgid "Reminder Recipients"
+msgstr "مستلمو التذكيرات"
+
+msgid "Reminder Recipients row {0}: pick a Role or a User, not both."
+msgstr "مستلمو التذكيرات، الصف {0}: اختر دوراً أو مستخدماً، وليس كليهما."
+
+msgid "Remove"
+msgstr "إزالة"
+
+msgid "Remove the photo of {0}?"
+msgstr "هل تريد إزالة صورة {0}؟"
+
+msgid "Renew"
+msgstr "تجديد"
+
+msgid "Renew or edit"
+msgstr "تجديد أو تعديل"
+
+msgid "Renew {0}? This will create a new reference and mark this one as replaced."
+msgstr "تجديد {0}؟ سيتم إنشاء نسخة جديدة ووضع علامة «مستبدلة» على هذه النسخة."
+
+msgid "Renewal Approval"
+msgstr "الموافقة على التجديد"
+
+msgid "Renewal Approval Level"
+msgstr "مستوى الموافقة على التجديد"
+
+msgid "Renewal Approver"
+msgstr "معتمد التجديد"
+
+msgid "Renewal Form"
+msgstr "نموذج التجديد"
+
+msgid "Reports to"
+msgstr "يرفع تقاريره إلى"
+
+msgid "Role"
+msgstr "الدور"
+
+msgid "Row corrected."
+msgstr "تم تصحيح الصف."
+
+msgid "Rows per page"
+msgstr "عدد الصفوف في الصفحة"
+
+msgid "Salary"
+msgstr "الراتب"
+
+msgctxt "Employee Workspace"
+msgid "Salary Mode"
+msgstr "طريقة صرف الراتب"
+
+msgid "Save"
+msgstr "حفظ"
+
+msgid "Save Row"
+msgstr "حفظ الصف"
+
+msgid "Saved"
+msgstr "تم الحفظ"
+
+msgid "Saving here updates vehicle {0}."
+msgstr "الحفظ هنا يحدّث المركبة {0}."
+
+msgid "Second Leave"
+msgstr "الإجازة الثانية"
+
+msgid "Sections"
+msgstr "الأقسام"
+
+msgid "Select a reference row to renew."
+msgstr "اختر صف مستند لتجديده."
+
+msgid "Select only one row to renew at a time."
+msgstr "اختر صفاً واحداً فقط للتجديد في كل مرة."
+
+msgid "Seventeenth Leave"
+msgstr "الإجازة السابعة عشرة"
+
+msgid "Seventh Leave"
+msgstr "الإجازة السابعة"
+
+msgctxt "Employee Workspace"
+msgid "Shift Request Approver"
+msgstr "معتمد طلبات الورديات"
+
+msgid "Show Current Only"
+msgstr "عرض السارية فقط"
+
+msgid "Sixteenth Leave"
+msgstr "الإجازة السادسة عشرة"
+
+msgid "Sixth Leave"
+msgstr "الإجازة السادسة"
+
+msgid "Snapshot of the attachment that existed before this renewal."
+msgstr "نسخة من المرفق الذي كان موجوداً قبل هذا التجديد."
+
+msgid "Someone saved this employee after you opened it. Reload the employee and try again."
+msgstr "قام شخص آخر بحفظ هذا الموظف بعد أن فتحته. أعد تحميل الموظف وحاول مرة أخرى."
+
+msgid "Sponsor"
+msgstr "الكفيل"
+
+msgid "Sponsorship"
+msgstr "الكفالة"
+
+msgid "Sponsorship Details"
+msgstr "تفاصيل الكفالة"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Status cannot change from {0} to {1}."
+msgstr "لا يمكن تغيير الحالة من {0} إلى {1}."
+
+msgid "Submit for Approval"
+msgstr "إرسال للموافقة"
+
+msgid "Superseded"
+msgstr "مستبدلة"
+
+msgid "Taken"
+msgstr "المستخدمة"
+
+msgid "Tenth Leave"
+msgstr "الإجازة العاشرة"
+
+msgid "The Employee Leave History print counts the entitled leave days as years of service times these days."
+msgstr "تحسب طباعة سجل إجازات الموظف الإجازات المستحقة بضرب سنوات الخدمة في هذه الأيام."
+
+msgid "The current copy stays valid until the new one is approved."
+msgstr "تبقى النسخة الحالية سارية حتى تتم الموافقة على النسخة الجديدة."
+
+msgid "The letter head printed on the Document Renewal Form."
+msgstr "رأس الخطاب المطبوع على نموذج تجديد المستندات."
+
+msgid "The level in Employee Workspace Settings that must approve next."
+msgstr "المستوى في إعدادات مساحة عمل الموظفين الذي يجب أن يوافق تالياً."
+
+msgid "The photo must be a file link."
+msgstr "يجب أن تكون الصورة رابط ملف."
+
+msgid "These fields cannot be set on a paper: {0}."
+msgstr "لا يمكن تعيين هذه الحقول على المستند: {0}."
+
+msgid "These {0} fields cannot be changed here: {1}."
+msgstr "لا يمكن تغيير حقول {0} هذه هنا: {1}."
+
+msgid "Third Leave"
+msgstr "الإجازة الثالثة"
+
+msgid "Thirteenth Leave"
+msgstr "الإجازة الثالثة عشرة"
+
+msgid "This renewal waits for {0}. Only that approver can approve or reject it."
+msgstr "هذا التجديد في انتظار {0}. لا يستطيع الموافقة عليه أو رفضه إلا هذا المعتمد."
+
+msgid "Title"
+msgstr "العنوان"
+
+msgid "To Date"
+msgstr "إلى تاريخ"
+
+msgctxt "Employee Leave History"
+msgid "Total"
+msgstr "الإجمالي"
+
+msgid "Twelfth Leave"
+msgstr "الإجازة الثانية عشرة"
+
+msgid "Twentieth Leave"
+msgstr "الإجازة العشرون"
+
+msgid "Unknown paper: {0}."
+msgstr "مستند غير معروف: {0}."
+
+msgid "Update Current Copy"
+msgstr "تحديث النسخة الحالية"
+
+msgid "Updating related records..."
+msgstr "جارٍ تحديث السجلات المرتبطة..."
+
+msgid "Upload the photo to this employee first."
+msgstr "ارفع الصورة إلى هذا الموظف أولاً."
+
+msgid "User"
+msgstr "المستخدم"
+
+msgid "Valid"
+msgstr "سارية"
+
+msgid "Vehicle"
+msgstr "المركبة"
+
+msgid "Vehicle Owner"
+msgstr "مالك المركبة"
+
+msgid "Waiting for {0}"
+msgstr "في انتظار {0}"
+
+msgid "Waiting for {0}."
+msgstr "في انتظار {0}."
+
+msgid "Who gets the 60 and 30 day reminders for employee papers and vehicle Istimara."
+msgstr "من يستلم تذكيرات 60 و30 يوماً لمستندات الموظفين واستمارات المركبات."
+
+msgctxt "Employee Leave History"
+msgid "Work Start Date"
+msgstr "تاريخ بداية العمل"
+
+msgid "You have unsaved changes. Leave this employee without saving?"
+msgstr "لديك تغييرات غير محفوظة. هل تريد مغادرة هذا الموظف دون حفظ؟"
+
+msgid "{0} Days Left"
+msgstr "الأيام المتبقية لانتهاء {0}"
+
+msgid "{0} Expiry"
+msgstr "انتهاء {0}"
+
+msgid "{0} No."
+msgstr "رقم {0}"
+
+msgid "{0} current copy updated."
+msgstr "تم تحديث النسخة الحالية من {0}."
+
+msgid "{0} of {1} employees"
+msgstr "{0} من {1} موظف"
+
+msgid "{0} renewal approved. It now waits for {1}."
+msgstr "تمت الموافقة على تجديد {0}. وهو الآن في انتظار {1}."
+
+msgid "{0} renewal approved. The new expiry date is now on the employee."
+msgstr "تمت الموافقة على تجديد {0}. تاريخ الانتهاء الجديد مسجل الآن على الموظف."
+
+msgid "{0} renewal of {1} waits for your approval"
+msgstr "تجديد {0} للموظف {1} في انتظار موافقتك"
+
+msgid "{0} renewal rejected. The current copy is unchanged."
+msgstr "تم رفض تجديد {0}. النسخة الحالية لم تتغير."
+
+msgid "{0} renewal submitted for approval. The current copy stays valid until then."
+msgstr "تم إرسال تجديد {0} للموافقة. تبقى النسخة الحالية سارية حتى ذلك الحين."
+
+msgid "{0} values must be an object."
+msgstr "يجب أن تكون قيم {0} كائناً."
