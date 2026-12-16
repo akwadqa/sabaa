@@ -864,3 +864,123 @@ msgstr "تم إرسال تجديد {0} للموافقة. تبقى النسخة �
 
 msgid "{0} values must be an object."
 msgstr "يجب أن تكون قيم {0} كائناً."
+
+msgid "Employee Request"
+msgstr "طلب موظف"
+
+msgid "Request Type"
+msgstr "نوع الطلب"
+
+msgid "Request Date"
+msgstr "تاريخ الطلب"
+
+msgid "Name of Employee"
+msgstr "اسم الموظف"
+
+msgid "Last Cash Advance"
+msgstr "آخر سلفة نقدية"
+
+msgid "Latest Cash Advance paid to this employee in the 3 months before the request date."
+msgstr "آخر سلفة نقدية دُفعت لهذا الموظف خلال الأشهر الثلاثة التي تسبق تاريخ الطلب."
+
+msgid "Request Details"
+msgstr "تفاصيل الطلب"
+
+msgid "Supervisor Comments"
+msgstr "ملاحظات المشرف"
+
+msgid "HR Comments"
+msgstr "ملاحظات الموارد البشرية"
+
+msgid "Finance Manager Comments"
+msgstr "ملاحظات المدير المالي"
+
+msgid "General Manager Remarks"
+msgstr "ملاحظات المدير العام"
+
+msgid "Sent for Review By"
+msgstr "أُرسل للمراجعة بواسطة"
+
+msgid "Sent for Review On"
+msgstr "تاريخ الإرسال للمراجعة"
+
+msgid "HR Approved By"
+msgstr "اعتمدته الموارد البشرية بواسطة"
+
+msgid "HR Approved On"
+msgstr "تاريخ اعتماد الموارد البشرية"
+
+msgid "Accounts Reviewed By"
+msgstr "راجعته الحسابات بواسطة"
+
+msgid "Accounts Reviewed On"
+msgstr "تاريخ مراجعة الحسابات"
+
+msgid "GM Approved By"
+msgstr "اعتمده المدير العام بواسطة"
+
+msgid "GM Approved On"
+msgstr "تاريخ اعتماد المدير العام"
+
+msgid "Amended From"
+msgstr "معدّل من"
+
+msgid "Pending HR Review"
+msgstr "بانتظار مراجعة الموارد البشرية"
+
+msgid "Pending Accounts Review"
+msgstr "بانتظار مراجعة الحسابات"
+
+msgid "Pending GM Approval"
+msgstr "بانتظار موافقة المدير العام"
+
+msgid "Reject Request"
+msgstr "رفض الطلب"
+
+msgid "Cash Advance"
+msgstr "سلفة نقدية"
+
+msgid "Send for HR Review"
+msgstr "إرسال لمراجعة الموارد البشرية"
+
+msgid "Send for GM Approval"
+msgstr "إرسال لموافقة المدير العام"
+
+msgid "You cannot {0} this request at status {1}."
+msgstr "لا يمكنك تنفيذ «{0}» على هذا الطلب في حالة {1}."
+
+msgid "Please enter the reason for the rejection."
+msgstr "يرجى إدخال سبب الرفض."
+
+msgid "Rejected at {0}: {1}"
+msgstr "تم الرفض في مرحلة {0}: {1}"
+
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+msgid "You can only create requests for yourself."
+msgstr "يمكنك إنشاء طلبات لنفسك فقط."
+
+msgid "Use the action buttons to change the status."
+msgstr "استخدم أزرار الإجراءات لتغيير الحالة."
+
+msgid "{0} cannot be changed after the request is sent for review."
+msgstr "لا يمكن تغيير {0} بعد إرسال الطلب للمراجعة."
+
+msgid "You can't change {0} at this step."
+msgstr "لا يمكنك تغيير {0} في هذه المرحلة."
+
+msgid "The request is submitted by the General Manager's approval."
+msgstr "يتم اعتماد الطلب بموافقة المدير العام."
+
+msgid "Cancel Payment Entry {0} first."
+msgstr "قم بإلغاء قيد الدفع {0} أولاً."
+
+msgid "Employee Request {0} must be Approved before it is paid. Its status is {1}."
+msgstr "يجب اعتماد طلب الموظف {0} قبل دفعه. حالته الحالية {1}."
+
+msgid "Cash Advance against {0}"
+msgstr "سلفة نقدية مقابل {0}"
+
+msgid "Approvals"
+msgstr "الموافقات"
