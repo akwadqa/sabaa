@@ -1,0 +1,150 @@
+# Employee Request: Design
+
+**Status:** Draft for the owner's review. Nothing is built yet. Open questions are in [Questions](#questions).
+
+**Plan:** [plan.md](plan.md) · **Tests:** [test-plan.md](test-plan.md) · **Progress:** [progress.md](progress.md)
+
+## Why
+
+Employees, supervisors and HR at Saba need one place to ask for things (a cash advance, a letter, a
+certificate) and to see who approved. The same feature already runs in the HighClass app. Saba gets the
+same flow so both clients work the same way.
+
+Source: highclass commit [`cc8b5a9`](https://github.com/akwadqa/highclass/commit/cc8b5a9004c4127c08c047e271f17d2104a433e0)
+(PR #32, "Employee Request cash advance and approval flow"). It changes 18 files (+1495 / -69).
+
+## What the HighClass feature does
+
+1. **Approval flow in code, no Frappe Workflow.** One read-only `status` field:
+   `Draft → Pending HR Review → Pending Accounts Review → Pending GM Approval → Approved → Paid`, plus
+   `Cancelled`.
+2. **Actions, not a free status.** The server sends the actions the current user may take at the current
+   step (`onload`). Buttons call `apply_action`: *Send for HR Review*, *Approve*, *Send for GM Approval*,
+   *Reject*. Only `apply_action` moves the status.
+3. **Reject** needs a reason, returns the request to Draft and clears the signatures.
+4. **Submit on approval.** The General Manager's Approve submits the document. The Submit button is
+   hidden and `before_submit` refuses any other path.
+5. **One comment per party**, locked to the party's step and role (supervisor, HR, finance manager,
+   general manager). Request fields lock once the request leaves Draft.
+6. **Signatures.** Each step stores who and when (`sent_by/on`, `hr_approved_by/on`,
+   `accounts_approved_by/on`, `gm_approved_by/on`). The print format shows them.
+7. **Employees see only their own requests** (`permission_query_conditions` and `has_permission`).
+   Staff roles see all. An employee can only create a request for themselves.
+8. **Cash advance.**
+   - `last_cash_advance`: the latest Cash Advance paid to the employee in the 3 months before the request
+     date. Calculated on save, and shown live in the form.
+   - Custom field `custom_employee_request` on Payment Entry, and a **Create > Payment Entry** button on an
+     approved Cash Advance for Accounts users.
+   - Payment Entry `on_submit` sets the request to `Paid` (and stores the Payment Entry and amount);
+     `on_cancel` sets it back to `Approved`. A request that is not `Approved` cannot be paid.
+   - Cancelling a request is refused while its Payment Entry is submitted.
+9. **Notifications** (bell and email), each in the user's own language (Arabic or English):
+   *Action Required* to the next step's role users, *Approved*, *Rejected* (requester side and earlier
+   signers), *Paid*. The actor is never notified. A notification failure is logged and never undoes the
+   approval.
+10. **Print formats:** `Employee Request` (English, with signatures) and `Employee Request Form`.
+11. **List view** shows the step as the indicator (colour per status, "Rejected" for a returned draft).
+12. **Patches** to move old data to the new model (see below).
+
+## What Saba has now
+
+| Item | State (checked in `origin/develop`, 2026-12-16) |
+|---|---|
+| `Employee Request` DocType | **Does not exist** in sabaa or in the other Saba apps. HighClass changed an existing one; Saba needs it created. |
+| `Request Type` DocType | **Does not exist.** In HighClass it is a DocType with one field, `request_type`. |
+| Employee custom fields | The QID and passport fields were removed from Employee. Papers live in `Employee Reference` (current copy per type). `Employee.employee_number`, `nationality`, `designation`, `department`, `date_of_joining` exist. |
+| Roles | HR Manager, HR User, Accounts Manager, Accounts User and Employee are standard. **`General Manager` is not standard, and the employee-workspace design says the GM and Chairman have no roles on production.** No supervisor role exists. |
+| Approver pattern | `Employee Workspace Settings` already lets HR choose approval levels by role or user, and approvers get a role with write access (`Renewal Approver`). |
+| Patch and permission style | Patches in `sabaa/patches` registered in `patches.txt` (`[pre_model_sync]` / `[post_model_sync]`); no fixtures; Frappe 15, Python 3.10. |
+| Translations | `sabaa/locale/ar.po`, compiled per server. |
+| Delivery | PRs target `develop`; PR title must be a Conventional Commit; `develop` releases through semantic-release. |
+
+## What changes in Saba
+
+Same feature, built new. Differences from HighClass are in **bold**.
+
+### New files
+
+| File | Responsibility |
+|---|---|
+| `sabaa/sabaa/doctype/request_type/` | `Request Type` DocType (name = the type). **New in Saba.** |
+| `sabaa/sabaa/doctype/employee_request/employee_request.json` | The whole DocType: the base fields HighClass already had (type, employee, date, details, four comments, employee info copies) **plus** the flow fields. Submittable, `title_field = name_of_employee`. **Permissions in the JSON, not by patch.** |
+| `.../employee_request/employee_request.py` | Controller `EmployeeRequest`: `onload`, `validate`, `before_submit`, `on_cancel`, `apply_action`. **The flow is split into small functions (the HighClass `apply_action` is about 40 lines).** |
+| `.../employee_request/approval_flow.py` | **New.** The `STEPS` map, the constants and the pure role/step rules, so the controller stays short and the rules are testable on their own. |
+| `.../employee_request/cash_advance.py` | **New.** `get_last_cash_advance_amount`, the whitelisted `get_last_cash_advance`, and the Payment Entry handlers. **Query Builder, not raw SQL.** |
+| `.../employee_request/permissions.py` | **New.** `get_permission_query_conditions` and `has_permission`. **Returns an explicit bool, never `None`.** |
+| `.../employee_request/employee_request_notifications.py` | As HighClass. **Recipients are read from current access at send time.** |
+| `.../employee_request/employee_request.js`, `employee_request_list.js` | Form buttons, field locks, list indicator. |
+| `sabaa/sabaa/print_format/employee_request/`, `employee_request_form/` | The two print formats. **The QID comes from the employee's current `Employee Reference`, because Saba has no QID field on Employee.** |
+| `sabaa/patches/add_employee_request_field_to_payment_entry.py` | Custom field `custom_employee_request` on Payment Entry, `"module": "Sabaa"`. |
+| `sabaa/patches/create_employee_request_roles.py` | Roles the flow needs that do not exist (see Questions Q2). |
+| `sabaa/locale/ar.po` | Arabic for every new label, message and button. |
+
+### Changed files
+
+| File | Change |
+|---|---|
+| `sabaa/hooks.py` | `permission_query_conditions` and `has_permission` for Employee Request. Payment Entry `on_submit` and `on_cancel` handlers, as dotted paths. |
+| `sabaa/patches.txt` | The new patches. |
+| `sabaa/sabaa/workspace_access/__init__.py` | Add an Employee Request shortcut to the HR workspace (only if the owner wants it, Q7). |
+
+### Not copied
+
+- **The data patches** `submit_approved_employee_requests`, `move_employee_requests_to_approval_steps`,
+  `set_employee_request_permissions`, `set_employee_request_flow_permissions`. They convert HighClass's
+  old data and permissions. Saba has no Employee Requests, so there is nothing to convert. If the Saba
+  site already holds requests (Q1), we write one patch for that data instead.
+- `workflow_state` field and the old `Employee request` Workflow. Saba never had them.
+
+## Decisions
+
+1. **Same flow as HighClass.** Same steps, same actions, same signatures. The owner asked for "the same
+   feature". (Owner, 2026-12-16, in the request.)
+2. **No Frappe Workflow.** Matches the Employee Reference decision and the Akwad standard. Status moves
+   only through `apply_action`.
+3. **Standards fixes over a straight copy.** Raw SQL becomes Query Builder, permission hooks return a
+   bool, `ignore_permissions` is kept only inside `apply_action` after the role check, with a comment
+   naming that check, and functions stay short. (Akwad standards; no change to behaviour.)
+4. **Frappe 15 behaviour is checked, not assumed.** Before building, each framework call used by the
+   port is tried on the Saba bench (`create_custom_fields`, `make_notification_logs`,
+   `frappe.sendmail`, `get_url_to_form`, list `get_indicator`). *Inferred, not verified yet:* that
+   HighClass runs the same Frappe major version as Saba.
+
+## Questions
+
+Each has a recommendation. Answer "as recommended" to accept all.
+
+1. **Does an Employee Request already exist on the Saba site (staging or production)?**
+   Recommended: no. If yes, send the count and the old statuses and we add a data patch. We do not
+   touch site data without approval.
+2. **Who are the General Manager and the supervisors at Saba?** The design for the Employee Workspace
+   says the GM and Chairman have no role on production. Recommended: reuse the existing pattern.
+   Create the role `General Manager` and a role `Request Supervisor` (new, empty) by patch; the owner
+   assigns them to users on the site at handover. Alternative: choose approvers in `Employee Workspace
+   Settings` as levels. That is more flexible but changes the flow from fixed steps to configured
+   steps, so it is not recommended for the first release.
+3. **Which request types does Saba need?** HighClass has `Cash Advance` as a special type (it drives
+   the Payment Entry link and the last advance). Recommended: ship `Request Type` as an empty DocType
+   plus `Cash Advance`, and HR adds the rest in Desk.
+4. **Is the Accounts step the same?** Accounts Manager sends to the GM (does not approve), Accounts
+   User and Manager can create the Payment Entry. Recommended: same as HighClass.
+5. **Who can send for HR review?** HighClass: the employee for their own request, any supervisor or
+   HR user for anyone. Recommended: same.
+6. **Print formats.** Do we copy both (`Employee Request` and `Employee Request Form`)? The second is
+   the older form that HighClass kept. Recommended: copy only `Employee Request` (English, with
+   signatures) and add an Arabic title line; skip `Employee Request Form`, which prints the status
+   from the removed `workflow_state` and the QID from fields Saba does not have.
+7. **Shortcut.** Add "Employee Request" to the HR workspace? Recommended: yes, same place as the
+   Employee Workspace shortcuts.
+8. **Notification language and recipients.** Same as HighClass: Arabic users get Arabic. Recommended:
+   same.
+
+## Risks
+
+| Risk | Handling |
+|---|---|
+| A Payment Entry hook that raises blocks the payment. HighClass raises on purpose when the request is not `Approved`. | Same. The error text is translated. Tested. |
+| `has_permission` returning `None` is treated as deny in newer Frappe. | The hook returns `True` or `False` only. |
+| Users who have no Employee record cannot create requests. | The error says so ("create requests for yourself only"). Tested. |
+| Role names differ from HighClass (`Technical Engineer`, `Project Manager`, `HighClass Contract Managment`). | Saba roles are chosen in Q2. No HighClass role name is copied. |
+| Open Employee Request tabs after the release. | Additive only. A new DocType has no older frontend. |
