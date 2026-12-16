@@ -105,12 +105,12 @@ class TestLeaveHistory(EmployeeWorkspaceTestCase):
 		self.assertIn("First Leave", html)
 		self.assertIn("28281809686", html)
 		self.assertIn("Departure Date", html)
-		self.assertEqual(html.count("Work Start Date"), 2)
-		# The open boxes show the last leave: departure, arrival, and arrival again as the work start.
+		self.assertNotIn("Work Start Date", html)
+		# The open boxes show the last leave: its departure and its arrival.
 		departure = frappe.utils.formatdate(add_days(today(), -100), "yyyy-M-d")
 		arrival = frappe.utils.formatdate(add_days(today(), -91), "yyyy-M-d")
 		self.assertEqual(html.count(departure), 2)
-		self.assertEqual(html.count(arrival), 4)
+		self.assertEqual(html.count(arrival), 2)
 		self.assertNotIn("Basic Salary", html)
 
 	def test_print_in_arabic_uses_the_arabic_fields(self):
