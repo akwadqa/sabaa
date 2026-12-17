@@ -45,10 +45,10 @@ class EmployeeWorkspaceSettings(Document):
 				exc=InvalidApprovalLevelError,
 			)
 
-		if not can_change_references(row):
+		if not can_open_references(row):
 			frappe.throw(
 				_(
-					"Approval level {0} ({1}): {2} cannot change Employee Reference. Give it the {3} role."
+					"Approval level {0} ({1}): {2} cannot open Employee Reference. Give it the {3} role."
 				).format(row.idx, row.title, row.approver_role or row.approver_user, _(APPROVER_ROLE)),
 				exc=InvalidApprovalLevelError,
 			)
@@ -90,10 +90,11 @@ def get_settings() -> EmployeeWorkspaceSettings:
 	return frappe.get_cached_doc(SETTINGS)
 
 
-def can_change_references(row) -> bool:
+def can_open_references(row) -> bool:
+	"""Approvers need only read permission: Approve and Reject check the level, not write access."""
 	if row.approver_user:
-		return frappe.has_permission("Employee Reference", "write", user=row.approver_user)
-	return row.approver_role in get_doctype_roles("Employee Reference", "write")
+		return frappe.has_permission("Employee Reference", "read", user=row.approver_user)
+	return row.approver_role in get_doctype_roles("Employee Reference", "read")
 
 
 def sync_reminder_recipients(settings=None):

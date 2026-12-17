@@ -118,6 +118,42 @@ class TestApprovalLevels(SettingsTestCase):
 			)
 		)
 
+	def test_a_change_after_an_approval_sends_the_renewal_back_to_level_one(self):
+		self.approve_as(self.hr_manager)
+		frappe.set_user(make_test_user("lvl_hr_user", ["HR User"]))
+		renewal = frappe.get_doc("Employee Reference", self.renewal_name)
+		renewal.expiry_date = "2099-01-01"
+
+		renewal.save()
+
+		self.assertEqual(frappe.db.get_value("Employee Reference", self.renewal_name, "approval_level"), 1)
+
+	def test_saving_without_a_change_keeps_the_level(self):
+		self.approve_as(self.hr_manager)
+		renewal = frappe.get_doc("Employee Reference", self.renewal_name)
+		# As the form sends it: dates as text.
+		renewal.expiry_date = str(renewal.expiry_date)
+
+		renewal.save()
+
+		self.assertEqual(frappe.db.get_value("Employee Reference", self.renewal_name, "approval_level"), 2)
+
+	def test_approver_needs_no_write_permission(self):
+		self.assertFalse(frappe.has_permission("Employee Reference", "write", user=self.gm))
+		self.approve_as(self.hr_manager)
+
+		renewal = self.approve_as(self.gm)
+
+		self.assertEqual(renewal.approval_level, 3)
+
+	def test_approver_cannot_edit_the_renewal(self):
+		self.approve_as(self.hr_manager)
+		frappe.set_user(self.gm)
+		renewal = frappe.get_doc("Employee Reference", self.renewal_name)
+		renewal.expiry_date = "2099-01-01"
+
+		self.assertRaises(frappe.PermissionError, renewal.save)
+
 	def test_form_prints_one_signature_box_per_level(self):
 		html = frappe.get_print(
 			"Employee Reference", self.renewal_name, "Document Renewal Form", no_letterhead=1
@@ -135,7 +171,7 @@ class TestSettingsValidation(SettingsTestCase):
 		self.assertRaises(InvalidApprovalLevelError, self.set_levels, ("GM", "HR Manager", self.gm))
 		self.assertRaises(InvalidApprovalLevelError, self.set_levels, ("GM", None, None))
 
-	def test_approver_must_be_able_to_change_references(self):
+	def test_approver_must_be_able_to_open_references(self):
 		clerk = make_test_user("lvl_clerk", ["Employee"])
 
 		self.assertRaises(InvalidApprovalLevelError, self.set_levels, ("Clerk", None, clerk))
