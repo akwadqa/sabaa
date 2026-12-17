@@ -4,6 +4,15 @@
 
 ## Log
 
+- 2026-12-17 (review fix): A review of the employee documents approval found that a plain save could
+  bypass the approval (fixed separately on `fix/employee-reference-approval`). The same check here found one
+  gap: any user with write permission (HR, Accounts Manager, an employee on their own draft) could fill in
+  another party's signature, the rejection reason or `payment_entry` with a plain save. Now only
+  `apply_action` and the Payment Entry handlers change them (design decision 6). The other two gaps found
+  there do not apply: request fields already lock after Draft, and the supervisor and General Manager
+  already act without write permission. 5 new tests, the 4 regression tests shown to fail before the fix;
+  all 56 Employee Request tests pass on sabaa.localhost.
+
 - 2026-12-16 (staging): New long-lived branch `staging` = `develop` + the feature branches under evaluation
   (owner's decision, 2026-12-16). Staging (`sabaa.akwad.qa`) now runs it. Each new feature branch is merged
   into `staging` and deployed; `develop` keeps only approved work. Checked first: the employee workspace,

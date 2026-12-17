@@ -841,6 +841,9 @@ msgstr "انتهاء {0}"
 msgid "{0} No."
 msgstr "رقم {0}"
 
+msgid "{0} changes only through the action buttons."
+msgstr "لا يتغير {0} إلا من خلال أزرار الإجراءات."
+
 msgid "{0} current copy updated."
 msgstr "تم تحديث النسخة الحالية من {0}."
 

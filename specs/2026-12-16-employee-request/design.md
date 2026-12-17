@@ -27,7 +27,10 @@ Source: highclass commit [`cc8b5a9`](https://github.com/akwadqa/highclass/commit
 5. **One comment per party**, locked to the party's step and role (supervisor, HR, finance manager,
    general manager). Request fields lock once the request leaves Draft.
 6. **Signatures.** Each step stores who and when (`sent_by/on`, `hr_approved_by/on`,
-   `accounts_approved_by/on`, `gm_approved_by/on`). The print format shows them.
+   `accounts_approved_by/on`, `gm_approved_by/on`). The print format shows them. Only `apply_action` sets
+   the signatures and the rejection reason, and only the Payment Entry handlers set `payment_entry`: a plain
+   save, from the form or the REST API, cannot change them (review fix, 2026-12-17: before it, any user with
+   write permission could fill in another party's signature).
 7. **Employees see only their own requests** (`permission_query_conditions` and `has_permission`).
    Staff roles see all. An employee can only create a request for themselves.
 8. **Cash advance.**

@@ -2,6 +2,7 @@
 # See license.txt
 
 import frappe
+from frappe.client import save as client_save
 
 from sabaa.sabaa.doctype.employee_request.approval_flow import (
 	APPROVE,
@@ -109,6 +110,62 @@ class TestEmployeeRequestFlow(EmployeeRequestTestCase):
 		doc = self.get_request()
 
 		self.assertRaises(frappe.ValidationError, doc.submit)
+
+	def test_plain_save_cannot_sign_a_step(self):
+		self.run_to(PENDING_GM)
+		frappe.set_user(self.staff.hr)
+		values = self.get_request().as_dict()
+		values.update({"gm_approved_by": self.staff.hr, "gm_approved_on": "2026-12-17 10:00:00"})
+
+		self.assertRaises(frappe.PermissionError, client_save, values)
+
+		self.assertIsNone(self.get_request().gm_approved_by)
+
+	def test_form_save_with_the_signatures_as_text_still_works(self):
+		self.act(self.request, self.user, SEND)
+		frappe.set_user(self.staff.hr)
+		# As the form sends the document: every date and datetime as text.
+		values = frappe.parse_json(frappe.as_json(self.get_request().as_dict()))
+		values["hr_comments"] = "Checked."
+
+		client_save(values)
+
+		self.assertEqual(self.get_request().hr_comments, "Checked.")
+
+	def test_employee_cannot_sign_their_own_draft(self):
+		frappe.set_user(self.user)
+		doc = self.get_request()
+		doc.hr_approved_by = self.user
+
+		self.assertRaises(frappe.PermissionError, doc.save)
+
+	def test_plain_save_cannot_change_the_rejection_or_the_payment(self):
+		self.act(self.request, self.user, SEND)
+		self.act(self.request, self.staff.hr, REJECT, "Add details")
+		frappe.set_user(self.staff.hr)
+		for field, value in (("rejection_reason", "Something else"), ("payment_entry", "ACC-PAY-0001")):
+			doc = self.get_request()
+			doc.set(field, value)
+			# Only the controller rule is under test, not whether the Payment Entry exists.
+			doc.flags.ignore_links = True
+			self.assertRaises(frappe.PermissionError, doc.save)
+
+	def test_new_request_cannot_carry_a_payment(self):
+		doc = frappe.get_doc(
+			{
+				"doctype": "Employee Request",
+				"request_type": "Letter",
+				"name_of_employee": self.employee,
+				"request_date": "2026-12-10",
+				"request_details": "Please issue the letter.",
+				"payment_entry": "ACC-PAY-0001",
+			}
+		)
+		# Only the controller rule is under test, not whether the Payment Entry exists.
+		doc.flags.ignore_links = True
+		doc.insert()
+
+		self.assertIsNone(frappe.db.get_value("Employee Request", doc.name, "payment_entry"))
 
 	def test_request_fields_lock_after_sending(self):
 		self.act(self.request, self.user, SEND)

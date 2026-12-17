@@ -12,6 +12,7 @@ from sabaa.sabaa.doctype.employee_request.approval_flow import (
 	CANCELLED,
 	COMMENT_FIELDS,
 	DRAFT,
+	FLOW_FIELDS,
 	REJECT,
 	REQUEST_FIELDS,
 	SEND,
@@ -111,12 +112,14 @@ class EmployeeRequest(Document):
 		if self.is_new():
 			self.status = DRAFT
 			self.rejection_reason = None
+			self.payment_entry = None
 			self.clear_signatures()
 
 	def validate(self):
 		before = self.get_doc_before_save()
 		self.validate_own_employee()
 		self.validate_status_change(before)
+		self.validate_flow_fields(before)
 		self.validate_request_fields(before)
 		self.validate_comment_fields(before)
 		self.set_last_cash_advance()
@@ -129,6 +132,17 @@ class EmployeeRequest(Document):
 		# The status moves only through apply_action. Paid and Cancelled are set with db_set.
 		if before and before.status != self.status and not self.flags.from_action:
 			frappe.throw(_("Use the action buttons to change the status."), frappe.PermissionError)
+
+	def validate_flow_fields(self, before):
+		if not before or self.flags.from_action:
+			return
+		for field in FLOW_FIELDS:
+			# As text: the form sends a datetime as a string, the saved value is a datetime.
+			if cstr(before.get(field)) != cstr(self.get(field)):
+				frappe.throw(
+					_("{0} changes only through the action buttons.").format(_(self.meta.get_label(field))),
+					frappe.PermissionError,
+				)
 
 	def validate_request_fields(self, before):
 		if not before or before.status == DRAFT:
