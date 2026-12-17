@@ -850,6 +850,9 @@ msgstr "رقم {0}"
 msgid "{0} changes only through Approve or Reject."
 msgstr "لا يتغير {0} إلا بالموافقة أو الرفض."
 
+msgid "{0} changes only through the action buttons."
+msgstr "لا يتغير {0} إلا من خلال أزرار الإجراءات."
+
 msgid "{0} current copy updated."
 msgstr "تم تحديث النسخة الحالية من {0}."
 

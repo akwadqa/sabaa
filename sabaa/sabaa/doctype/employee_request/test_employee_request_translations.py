@@ -21,6 +21,7 @@ MESSAGES = (
 	"Use the action buttons to change the status.",
 	"{0} cannot be changed after the request is sent for review.",
 	"You can't change {0} at this step.",
+	"{0} changes only through the action buttons.",
 	"The request is submitted by the General Manager's approval.",
 	"Cancel Payment Entry {0} first.",
 	"Employee Request {0} must be Approved before it is paid. Its status is {1}.",

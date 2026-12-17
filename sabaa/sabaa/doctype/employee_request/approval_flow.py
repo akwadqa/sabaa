@@ -67,6 +67,14 @@ SIGNATURE_FIELDS = {
 
 COMMENT_FIELDS = tuple(step["comment"] for step in STEPS.values())
 
+# Set only by apply_action, and by the Payment Entry handlers with db.set_value. A plain save, from the form
+# or the REST API, cannot change them.
+FLOW_FIELDS = (
+	"rejection_reason",
+	"payment_entry",
+	*(field for fields in SIGNATURE_FIELDS.values() for field in fields),
+)
+
 # Filled by the creator; locked once the request leaves Draft.
 REQUEST_FIELDS = ("request_type", "request_date", "name_of_employee", "request_details")
 
