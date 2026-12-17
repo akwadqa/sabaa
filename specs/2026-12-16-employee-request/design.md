@@ -1,6 +1,6 @@
 # Employee Request: Design
 
-**Status:** Questions answered 2026-12-16: "as recommended" for all except Q2 (roles), which the owner answers in a PR comment. Built in this PR; the two role names are still open (Q2).
+**Status:** Questions answered 2026-12-16. Q2 answered 2026-12-17 by the business: the approval follows the employee documents approval flow (decision 0). Built in this PR.
 
 **Plan:** [plan.md](plan.md) · **Tests:** [test-plan.md](test-plan.md) · **Progress:** [progress.md](progress.md)
 
@@ -101,8 +101,28 @@ Same feature, built new. Differences from HighClass are in **bold**.
 
 ## Decisions
 
-1. **Same flow as HighClass.** Same steps, same actions, same signatures. The owner asked for "the same
-   feature". (Owner, 2026-12-16, in the request.)
+0. **The approval follows the employee documents approval flow** (business answer to Q2, 2026-12-17:
+   "Please the same employee documents approval flow"). It replaces the fixed HighClass steps of
+   decision 1 and the "What the HighClass feature does" items 1-6 and 11.
+   - HR sets the levels in **Employee Workspace Settings → Employee Request Approval**: one row per level,
+     in order, each with a Title and an Approver Role or an Approver User, as for renewals (same child
+     DocType, `Renewal Approval Level`). A patch starts it with the renewal levels.
+   - Statuses: Draft → Pending Approval (level 1 … last) → Approved → Paid, plus Rejected and Cancelled.
+     `approval_level` holds the waiting level.
+   - **Send for Approval** (the employee for their own request, or HR) starts level 1. **Approve** by the
+     waiting level's approver adds a row to the **Approvals** table (level, title, approver, date, optional
+     comment) and moves to the next level; at the last level it approves and submits the request.
+     **Reject** at any level needs a reason and ends the request as Rejected, as for renewals.
+   - Approvers act through the flow with read permission only. A user approver with no HR or Accounts
+     role gets the `Employee Request Approver` role (read, print). The approvers of every level read
+     every request; only HR and Accounts edit other employees' requests.
+   - Only the flow changes the status, the level, the Approvals rows, the sender, the rejection reason
+     and the payment link. The print shows a signature and the comment of each approved level.
+   - Notifications: the waiting level's approvers get "Action Required"; after the last level, the
+     requester is told it is approved and Accounts is asked to pay it; a rejection tells the requester and
+     the earlier approvers.
+1. ~~**Same flow as HighClass.** Same steps, same actions, same signatures. The owner asked for "the same
+   feature". (Owner, 2026-12-16, in the request.)~~ Superseded on 2026-12-17 by decision 0.
 2. **No Frappe Workflow.** Matches the Employee Reference decision and the Akwad standard. Status moves
    only through `apply_action`.
 3. **Standards fixes over a straight copy.** Raw SQL becomes Query Builder, permission hooks return a
@@ -144,7 +164,9 @@ Owner's answer (2026-12-16): as recommended for every question except Q2. Each r
      `PO Approver - DGM`, for purchase orders). No HR supervisor role. `Sales Supervisor` (20 users) and
      `Supervisor Workspsce` (15 users) exist and look like sales roles. `Employee Request` and
      `Request Type` do not exist on staging (production not checked).
-   - Phase 1 waits on this answer. No role is created until then.
+   - **Answered 2026-12-17** (business, through the owner): "Please the same employee documents approval
+     flow". No supervisor or General Manager role is created: HR picks a role or a user for each level
+     (decision 0).
 
 3. **Which request types does Saba need?** HighClass has `Cash Advance` as a special type (it drives
    the Payment Entry link and the last advance). Recommended: ship `Request Type` as an empty DocType

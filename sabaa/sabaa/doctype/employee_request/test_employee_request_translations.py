@@ -9,8 +9,6 @@ from sabaa.sabaa.doctype.employee_request.approval_flow import (
 	CASH_ADVANCE,
 	REJECT,
 	SEND,
-	SEND_TO_GM,
-	STEPS,
 )
 
 MESSAGES = (
@@ -19,10 +17,14 @@ MESSAGES = (
 	"Rejected at {0}: {1}",
 	"You can only create requests for yourself.",
 	"Use the action buttons to change the status.",
-	"{0} cannot be changed after the request is sent for review.",
+	"{0} cannot be changed after the request is sent for approval.",
 	"You can't change {0} at this step.",
 	"{0} changes only through the action buttons.",
-	"The request is submitted by the General Manager's approval.",
+	"The request is submitted by the last level's approval.",
+	"Set the Employee Request approval levels in Employee Workspace Settings first.",
+	"Waiting for {0}.",
+	"Approve Request",
+	"Comment",
 	"Cancel Payment Entry {0} first.",
 	"Employee Request {0} must be Approved before it is paid. Its status is {1}.",
 	"Cash Advance against {0}",
@@ -41,11 +43,10 @@ class TestEmployeeRequestTranslations(FrappeTestCase):
 		texts |= {
 			SEND,
 			APPROVE,
-			SEND_TO_GM,
 			REJECT,
 			CASH_ADVANCE,
-			*(step["action"] for step in STEPS.values()),
 		}
+		texts |= {field.label for field in frappe.get_meta("Employee Request Approval").fields if field.label}
 		texts |= {"Employee Request", "Request Type"}
 
 		self.assertEqual(self.get_untranslated(texts), [])

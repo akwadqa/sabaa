@@ -1,9 +1,24 @@
 # Employee Request: Progress
 
-**Next step:** the owner names the Saba roles (PR comment, Q2). Then: create the two roles by patch, add their DocPerm rows, set the constants in `approval_flow.py`, and test as those roles.
+**Next step:** HR checks the levels in Employee Workspace Settings → Employee Request Approval on staging and tests the flow (see the 2026-12-17 entry).
 
 ## Log
 
+- 2026-12-17 (approval levels): Rebuilt the approval on the employee documents model (design decision 0,
+  the business answer to Q2). HR sets the levels in Employee Workspace Settings (role or user per level);
+  the request passes them in order; the last level approves and submits it; Reject ends it as Rejected.
+  New: `Employee Request Approval` child table (one row per approved level, with an optional comment),
+  `approval_level`, role `Employee Request Approver` (read), patches `create_employee_request_approver_role`
+  and `set_employee_request_approval_levels` (levels from the renewal levels; requests waiting at an old
+  step move to level 1). Removed: the fixed HR, Accounts and GM steps, their comment and signature fields,
+  and the provisional `Sales Supervisor` and `General Manager` roles.
+  - **Verified on sabaa.localhost:** 59 Employee Request tests pass (flow 19, levels 4, access 11, cash
+    advance 15, notifications 9, translations 2), with the settings, reference and workspace translation
+    tests. Browser: a General Manager user with only the approver role saw "Waiting for General Manager.",
+    a read-only form, approved with a comment, and the request was approved and submitted; the print shows
+    a signature and a comment per level. Found and fixed during the check: a level approver who also has the
+    Employee role could edit other employees' drafts.
+  - **Not verified:** Arabic and dark mode in the browser.
 - 2026-12-17 (review fix): A review of the employee documents approval found that a plain save could
   bypass the approval (fixed separately on `fix/employee-reference-approval`). The same check here found one
   gap: any user with write permission (HR, Accounts Manager, an employee on their own draft) could fill in

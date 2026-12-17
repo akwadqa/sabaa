@@ -7,6 +7,8 @@
  "field_order": [
   "section_approval",
   "approval_levels",
+  "section_request_approval",
+  "request_approval_levels",
   "section_reminders",
   "reminder_recipients",
   "section_print",
@@ -27,6 +29,18 @@
    "label": "Approval Levels",
    "options": "Renewal Approval Level",
    "reqd": 1
+  },
+  {
+   "description": "One row per approval level, in order, as for renewals. Pick a role or a user on each row. A request is approved after the last level approves.",
+   "fieldname": "section_request_approval",
+   "fieldtype": "Section Break",
+   "label": "Employee Request Approval"
+  },
+  {
+   "fieldname": "request_approval_levels",
+   "fieldtype": "Table",
+   "label": "Approval Levels",
+   "options": "Renewal Approval Level"
   },
   {
    "description": "Who gets the 60 and 30 day reminders for employee papers and vehicle Istimara.",
@@ -70,7 +84,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-13 12:00:00.000000",
+ "modified": "2026-12-17 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sabaa",
  "name": "Employee Workspace Settings",

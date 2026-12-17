@@ -4,16 +4,17 @@ import frappe
 from erpnext.setup.doctype.employee.test_employee import make_employee
 from frappe.tests.utils import FrappeTestCase
 
-from sabaa.sabaa.doctype.employee_request.approval_flow import (
-	ACCOUNTS_APPROVER_ROLES,
-	CASH_ADVANCE,
-	GM_ROLES,
-	HR_ROLES,
-	SUPERVISOR_ROLES,
+from sabaa.sabaa.doctype.employee_request.approval_flow import CASH_ADVANCE
+from sabaa.sabaa.doctype.employee_workspace_settings.employee_workspace_settings import (
+	REQUEST_APPROVER_ROLE,
+	SETTINGS,
 )
 
 SAVEPOINT = "employee_request_test"
 LETTER = "Letter"
+HR_TITLE = "HR Manager"
+ACCOUNTS_TITLE = "Accounts"
+GM_TITLE = "General Manager"
 
 
 class EmployeeRequestTestCase(FrappeTestCase):
@@ -24,8 +25,6 @@ class EmployeeRequestTestCase(FrappeTestCase):
 		self.users = []
 		self.addCleanup(self.clean_up)
 		ensure_outgoing_email_account()
-		for role in SUPERVISOR_ROLES | GM_ROLES:
-			ensure_role(role)
 		for request_type in (CASH_ADVANCE, LETTER):
 			if not frappe.db.exists("Request Type", request_type):
 				frappe.get_doc({"doctype": "Request Type", "request_type": request_type}).insert()
@@ -33,6 +32,8 @@ class EmployeeRequestTestCase(FrappeTestCase):
 	def clean_up(self):
 		frappe.set_user("Administrator")
 		frappe.db.rollback(save_point=SAVEPOINT)
+		# The savepoint rollback does not clear the cached settings.
+		frappe.clear_document_cache(SETTINGS, SETTINGS)
 		# The roles of a user are cached by user, and the user is gone after the rollback.
 		for user in self.users:
 			frappe.clear_cache(user=user)
@@ -72,18 +73,29 @@ class EmployeeRequestTestCase(FrappeTestCase):
 			frappe.set_user("Administrator")
 
 	def make_staff(self):
-		"""One user for each step of the flow."""
-		return frappe._dict(
-			hr=self.make_person("hr", sorted(HR_ROLES)[:1])[0],
-			accounts=self.make_person("accounts", sorted(ACCOUNTS_APPROVER_ROLES))[0],
-			gm=self.make_person("gm", sorted(GM_ROLES))[0],
-			supervisor=self.make_person("supervisor", sorted(SUPERVISOR_ROLES))[0],
+		"""One approver for each of three levels: HR Manager (role), Accounts Manager (role) and the
+		General Manager (a user, who has only the Employee Request Approver role)."""
+		staff = frappe._dict(
+			hr=self.make_person("hr", ["HR Manager"])[0],
+			accounts=self.make_person("accounts", ["Accounts Manager"])[0],
+			gm=self.make_person("gm", [REQUEST_APPROVER_ROLE])[0],
 		)
+		set_request_levels(
+			(HR_TITLE, "HR Manager", None),
+			(ACCOUNTS_TITLE, "Accounts Manager", None),
+			(GM_TITLE, None, staff.gm),
+		)
+		return staff
 
 
-def ensure_role(role):
-	if not frappe.db.exists("Role", role):
-		frappe.get_doc({"doctype": "Role", "role_name": role, "desk_access": 1}).insert()
+def set_request_levels(*levels):
+	settings = frappe.get_single(SETTINGS)
+	settings.request_approval_levels = []
+	for title, role, user in levels:
+		settings.append(
+			"request_approval_levels", {"title": title, "approver_role": role, "approver_user": user}
+		)
+	settings.save()
 
 
 def ensure_outgoing_email_account():
