@@ -29,6 +29,7 @@ MESSAGES = (
 	"Employee Request {0} must be Approved before it is paid. Its status is {1}.",
 	"Cash Advance against {0}",
 	"Reject Request",
+	"Request Type {0} is disabled. Choose an active request type.",
 )
 
 

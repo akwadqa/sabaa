@@ -6,7 +6,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-17 18:00:00.000000",
+ "modified": "2026-12-17 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sabaa",
  "owner": "Administrator",
@@ -74,7 +74,8 @@
    "label": "Request Type",
    "options": "Request Type",
    "reqd": 1,
-   "in_standard_filter": 1
+   "in_standard_filter": 1,
+   "link_filters": "[[\"Request Type\",\"status\",\"=\",\"Active\"]]"
   },
   {
    "fieldname": "request_date",

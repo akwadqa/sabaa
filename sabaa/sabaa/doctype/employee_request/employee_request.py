@@ -26,6 +26,7 @@ from sabaa.sabaa.doctype.employee_workspace_settings.employee_workspace_settings
 	ApprovalLevel,
 	get_settings,
 )
+from sabaa.sabaa.doctype.request_type.request_type import is_request_type_disabled
 
 
 class NoApprovalLevelsError(frappe.ValidationError):
@@ -146,6 +147,7 @@ class EmployeeRequest(Document):
 		self.validate_status_change(before)
 		self.validate_flow_fields(before)
 		self.validate_request_fields(before)
+		self.validate_request_type(before)
 		self.set_last_cash_advance()
 
 	def validate_own_employee(self):
@@ -183,6 +185,18 @@ class EmployeeRequest(Document):
 						_(self.meta.get_label(field))
 					)
 				)
+
+	def validate_request_type(self, before):
+		# The link field offers only active types; this also stops the API and older open forms.
+		# A request that already has a type keeps it after HR disables the type.
+		if before and before.request_type == self.request_type:
+			return
+		if is_request_type_disabled(self.request_type):
+			frappe.throw(
+				_("Request Type {0} is disabled. Choose an active request type.").format(
+					frappe.bold(_(self.request_type))
+				)
+			)
 
 	def set_last_cash_advance(self):
 		if self.docstatus != 0:

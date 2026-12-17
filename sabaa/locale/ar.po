@@ -981,3 +981,9 @@ msgstr "سلفة نقدية مقابل {0}"
 
 msgid "Approvals"
 msgstr "الموافقات"
+
+msgid "Request Type {0} is disabled. Choose an active request type."
+msgstr "نوع الطلب {0} معطّل. اختر نوع طلب فعّالاً."
+
+msgid "A disabled request type is not offered for new requests. Existing requests keep it."
+msgstr "لا يظهر نوع الطلب المعطّل في الطلبات الجديدة. وتحتفظ الطلبات الحالية به."

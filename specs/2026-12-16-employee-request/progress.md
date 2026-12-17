@@ -4,6 +4,17 @@
 
 ## Log
 
+- 2026-12-17 (request type status): Request Type has a Status, Active or Disabled (design decision 9). Only
+  active types are offered on a request, and the server refuses a disabled type on a new request. Existing
+  requests keep their type. Existing types become Active through the column default (checked on
+  sabaa.localhost). **Verified:** 5 new tests, and all Employee Request tests pass (flow 19, levels 4,
+  access 11, cash advance 15, notifications 9, translations 2); `search_link` with the field's filter
+  leaves out a disabled type. **Not deployed to staging yet.**
+- 2026-12-17 (staging deploy): `staging` at f9cb724 is live on sabaa.akwad.qa. The deploy also took a
+  UOM fix from another branch live. App-only sync: both patches ran, and the request levels were copied from the
+  renewal levels (Deputy Manager, then HR manager). The approver role has read access only. `ping` answers
+  200 and the web log shows no new errors. A partial backup was taken first
+  (`20261217_172606-sabaa_akwad_qa-partial-database.sql.gz`).
 - 2026-12-17 (approval levels): Rebuilt the approval on the employee documents model (design decision 0,
   the business answer to Q2). HR sets the levels in Employee Workspace Settings (role or user per level);
   the request passes them in order; the last level approves and submits it; Reject ends it as Rejected.
