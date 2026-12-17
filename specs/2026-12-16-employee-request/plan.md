@@ -46,11 +46,11 @@ See "What changes in Saba" in [design.md](design.md). Tests are `test_employee_r
 
 ### Phase 1: DocType, Request Type, roles (tracer bullet)
 
-**Waits on:** Q2, Q3.
+**Waits on:** nothing (Q2 answered 2026-12-17).
 
 - [x] `Request Type` DocType and the `Cash Advance` record.
 - [x] `Employee Request` DocType JSON: base fields, flow fields, signatures, permissions per role.
-- [ ] Roles the owner names in Q2: create them by patch (pre model sync) and add their DocPerm rows. **Waits on Q2.** The role names are two constants in `approval_flow.py` (`SUPERVISOR_ROLES`, `GM_ROLES`).
+- [x] Approval levels instead of fixed roles (Q2 answered 2026-12-17, design decision 0): `request_approval_levels` in Employee Workspace Settings, role `Employee Request Approver` (read) by patch, levels started from the renewal levels by patch.
 - [x] Controller with `before_validate` (new = Draft), `validate_own_employee`, `before_submit`,
   `before_cancel`, `on_cancel`.
 - [x] Test: an employee creates a Draft for themselves; cannot create for another employee.
