@@ -2,6 +2,7 @@
 # See license.txt
 
 import frappe
+from frappe.client import save as client_save
 
 from sabaa.patches.set_employee_reference_status import execute as set_status_patch
 from sabaa.sabaa.doctype.employee_reference.employee_reference import (
@@ -97,6 +98,55 @@ class TestEmployeeReferenceApproval(EmployeeWorkspaceTestCase):
 		renewal.submit_for_approval()
 
 		self.assertEqual(renewal.status, "Pending Approval")
+
+	def test_plain_save_cannot_approve(self):
+		renewal = self.make_pending_renewal()
+		frappe.set_user(make_test_user("hr_user", ["HR User"]))
+		values = frappe.get_doc("Employee Reference", renewal.name).as_dict()
+		values.update({"status": "Approved", "is_current": 1})
+
+		self.assertRaises(RenewalApprovalPermissionError, client_save, values)
+
+		self.assertEqual(
+			frappe.db.get_value("Employee Reference", renewal.name, "status"), "Pending Approval"
+		)
+		self.assertEqual(frappe.db.get_value("Employee Reference", self.current.name, "is_current"), 1)
+
+	def test_plain_save_cannot_reject(self):
+		renewal = self.make_pending_renewal()
+		renewal.status = "Rejected"
+
+		self.assertRaises(RenewalApprovalPermissionError, renewal.save)
+
+	def test_plain_save_cannot_change_approval_fields(self):
+		renewal = self.make_pending_renewal()
+		frappe.set_user(make_test_user("hr_user", ["HR User"]))
+		changes = (
+			(self.current.name, "is_current", 0),
+			(self.current.name, "approved_by", "Guest"),
+			(renewal.name, "approval_level", 3),
+			(renewal.name, "previous_reference", None),
+		)
+		for name, field, value in changes:
+			reference = frappe.get_doc("Employee Reference", name)
+			reference.set(field, value)
+			self.assertRaises(RenewalApprovalPermissionError, reference.save)
+
+	def test_new_copy_cannot_carry_an_approval(self):
+		reference = frappe.get_doc(
+			{
+				"doctype": "Employee Reference",
+				"employee": self.employee,
+				"document": "Passport",
+				"approved_by": "Guest",
+				"approval_level": 3,
+			}
+		).insert()
+
+		saved = frappe.db.get_value(
+			"Employee Reference", reference.name, ["approved_by", "approval_level"], as_dict=True
+		)
+		self.assertEqual(saved, {"approved_by": None, "approval_level": 0})
 
 
 class TestSetEmployeeReferenceStatusPatch(EmployeeWorkspaceTestCase):
