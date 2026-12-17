@@ -6,7 +6,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-16 12:00:00.000000",
+ "modified": "2026-12-17 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sabaa",
  "owner": "Administrator",
@@ -18,7 +18,8 @@
  "autoname": "field:request_type",
  "naming_rule": "By fieldname",
  "field_order": [
-  "request_type"
+  "request_type",
+  "status"
  ],
  "track_changes": 1,
  "fields": [
@@ -27,7 +28,19 @@
    "fieldtype": "Data",
    "label": "Request Type",
    "reqd": 1,
-   "unique": 1
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Active\nDisabled",
+   "default": "Active",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "description": "A disabled request type is not offered for new requests. Existing requests keep it."
   }
  ],
  "permissions": [

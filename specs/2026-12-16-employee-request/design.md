@@ -146,6 +146,11 @@ Same feature, built new. Differences from HighClass are in **bold**.
 8. **Email.** Notifications queue an email after the bell notification. A site with no default outgoing
    Email Account logs an "Employee Request notification failed" error and still approves the request.
    Staging and production need that account (it exists on a working site).
+9. **Request Type status** (Afnan, 2026-12-17). A Request Type has a `status` of Active or Disabled; a new
+   type is Active. The request's Request Type field offers only active types (`link_filters`, verified in
+   the Frappe v15 source), and the server refuses a disabled type on a new request or a type change, so the
+   API and open forms follow the same rule. A request that already has the type keeps it and goes on
+   through the flow.
 
 ## Questions
 

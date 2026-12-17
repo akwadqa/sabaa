@@ -4,6 +4,12 @@
 
 ## Log
 
+- 2026-12-17 (request type status): Request Type has a Status, Active or Disabled (design decision 9). Only
+  active types are offered on a request, and the server refuses a disabled type on a new request. Existing
+  requests keep their type. Existing types become Active through the column default (checked on
+  sabaa.localhost). **Verified:** 5 new tests, and all Employee Request tests pass (flow 19, levels 4,
+  access 11, cash advance 15, notifications 9, translations 2); `search_link` with the field's filter
+  leaves out a disabled type. **Not deployed to staging yet.**
 - 2026-12-17 (staging deploy): `staging` at f9cb724 is live on sabaa.akwad.qa. The deploy also took a
   UOM fix from another branch live. App-only sync: both patches ran, and the request levels were copied from the
   renewal levels (Deputy Manager, then HR manager). The approver role has read access only. `ping` answers
