@@ -69,6 +69,9 @@ msgstr "مستوى الموافقة {0}: اختر دور المعتمد أو ا�
 msgid "Approve"
 msgstr "موافقة"
 
+msgid "Approve Request"
+msgstr "الموافقة على الطلب"
+
 msgid "Approved"
 msgstr "تمت الموافقة"
 
@@ -246,6 +249,18 @@ msgstr "اسم الموظف"
 
 msgid "Employee Reference"
 msgstr "مستندات الموظف"
+
+msgid "Employee Request Approval"
+msgstr "موافقة طلبات الموظفين"
+
+msgid "Employee Request Approver"
+msgstr "معتمد طلبات الموظفين"
+
+msgid "Employee Request approval level {0} ({1}): {2} cannot open Employee Request. Give it the {3} role."
+msgstr "مستوى موافقة طلبات الموظفين {0} ({1}): لا يستطيع {2} فتح طلبات الموظفين. امنحه دور {3}."
+
+msgid "Employee Request approval level {0}: pick an Approver Role or an Approver User, not both."
+msgstr "مستوى موافقة طلبات الموظفين {0}: اختر دور المعتمد أو مستخدم المعتمد، وليس كليهما."
 
 msgid "Employee Status"
 msgstr "حالة الموظف"
@@ -694,6 +709,15 @@ msgstr "اختر صف مستند لتجديده."
 msgid "Select only one row to renew at a time."
 msgstr "اختر صفاً واحداً فقط للتجديد في كل مرة."
 
+msgid "Send for Approval"
+msgstr "إرسال للموافقة"
+
+msgid "Sent for Approval By"
+msgstr "أُرسل للموافقة بواسطة"
+
+msgid "Set the Employee Request approval levels in Employee Workspace Settings first."
+msgstr "حدد أولاً مستويات موافقة طلبات الموظفين في إعدادات مساحة عمل الموظفين."
+
 msgid "Seventeenth Leave"
 msgstr "الإجازة السابعة عشرة"
 
@@ -761,6 +785,9 @@ msgstr "المستوى في إعدادات مساحة عمل الموظفين ا
 msgid "The photo must be a file link."
 msgstr "يجب أن تكون الصورة رابط ملف."
 
+msgid "The request is submitted by the last level's approval."
+msgstr "يُعتمد الطلب بموافقة المستوى الأخير."
+
 msgid "These fields cannot be set on a paper: {0}."
 msgstr "لا يمكن تعيين هذه الحقول على المستند: {0}."
 
@@ -816,6 +843,9 @@ msgstr "المركبة"
 msgid "Vehicle Owner"
 msgstr "مالك المركبة"
 
+msgid "Waiting Level"
+msgstr "المستوى المنتظر"
+
 msgid "Waiting for {0}"
 msgstr "في انتظار {0}"
 
@@ -840,6 +870,9 @@ msgstr "انتهاء {0}"
 
 msgid "{0} No."
 msgstr "رقم {0}"
+
+msgid "{0} cannot be changed after the request is sent for approval."
+msgstr "لا يمكن تغيير {0} بعد إرسال الطلب للموافقة."
 
 msgid "{0} changes only through the action buttons."
 msgstr "لا يتغير {0} إلا من خلال أزرار الإجراءات."
@@ -889,29 +922,8 @@ msgstr "آخر سلفة نقدية دُفعت لهذا الموظف خلال ا�
 msgid "Request Details"
 msgstr "تفاصيل الطلب"
 
-msgid "Supervisor Comments"
-msgstr "ملاحظات المشرف"
-
-msgid "HR Comments"
-msgstr "ملاحظات الموارد البشرية"
-
-msgid "Finance Manager Comments"
-msgstr "ملاحظات المدير المالي"
-
-msgid "General Manager Remarks"
-msgstr "ملاحظات المدير العام"
-
-msgid "Sent for Review By"
-msgstr "أُرسل للمراجعة بواسطة"
-
 msgid "Sent for Review On"
 msgstr "تاريخ الإرسال للمراجعة"
-
-msgid "HR Approved By"
-msgstr "اعتمدته الموارد البشرية بواسطة"
-
-msgid "HR Approved On"
-msgstr "تاريخ اعتماد الموارد البشرية"
 
 msgid "Accounts Reviewed By"
 msgstr "راجعته الحسابات بواسطة"
@@ -919,35 +931,14 @@ msgstr "راجعته الحسابات بواسطة"
 msgid "Accounts Reviewed On"
 msgstr "تاريخ مراجعة الحسابات"
 
-msgid "GM Approved By"
-msgstr "اعتمده المدير العام بواسطة"
-
-msgid "GM Approved On"
-msgstr "تاريخ اعتماد المدير العام"
-
 msgid "Amended From"
 msgstr "معدّل من"
-
-msgid "Pending HR Review"
-msgstr "بانتظار مراجعة الموارد البشرية"
-
-msgid "Pending Accounts Review"
-msgstr "بانتظار مراجعة الحسابات"
-
-msgid "Pending GM Approval"
-msgstr "بانتظار موافقة المدير العام"
 
 msgid "Reject Request"
 msgstr "رفض الطلب"
 
 msgid "Cash Advance"
 msgstr "سلفة نقدية"
-
-msgid "Send for HR Review"
-msgstr "إرسال لمراجعة الموارد البشرية"
-
-msgid "Send for GM Approval"
-msgstr "إرسال لموافقة المدير العام"
 
 msgid "You cannot {0} this request at status {1}."
 msgstr "لا يمكنك تنفيذ «{0}» على هذا الطلب في حالة {1}."
@@ -967,14 +958,8 @@ msgstr "يمكنك إنشاء طلبات لنفسك فقط."
 msgid "Use the action buttons to change the status."
 msgstr "استخدم أزرار الإجراءات لتغيير الحالة."
 
-msgid "{0} cannot be changed after the request is sent for review."
-msgstr "لا يمكن تغيير {0} بعد إرسال الطلب للمراجعة."
-
 msgid "You can't change {0} at this step."
 msgstr "لا يمكنك تغيير {0} في هذه المرحلة."
-
-msgid "The request is submitted by the General Manager's approval."
-msgstr "يتم اعتماد الطلب بموافقة المدير العام."
 
 msgid "Cancel Payment Entry {0} first."
 msgstr "قم بإلغاء قيد الدفع {0} أولاً."

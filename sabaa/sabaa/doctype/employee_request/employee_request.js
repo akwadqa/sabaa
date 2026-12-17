@@ -1,10 +1,10 @@
 // Copyright (c) 2026, Akwad Programming and contributors
 // For license information, please see license.txt
 
-// The approval flow is in approval_flow.py and employee_request.py: the server sends the actions and
-// the comment field the current user may use at the current step.
+// The approval flow is in approval_flow.py and employee_request.py: the server sends the actions the
+// current user may take and the level the request waits for. HR sets the levels in Employee Workspace
+// Settings, as for employee document renewals.
 
-const COMMENT_FIELDS = ["supervisor_comments", "hr_comments", "finance_manager_comments", "general_manager_remarks"];
 const REQUEST_FIELDS = ["request_type", "request_date", "name_of_employee", "request_details"];
 const CASH_ADVANCE = "Cash Advance";
 const PAYMENT_ROLES = ["Accounts Manager", "Accounts User"];
@@ -14,8 +14,9 @@ frappe.ui.form.on("Employee Request", {
 		const onload = frm.doc.__onload || {};
 
 		hide_submit_button(frm);
-		lock_fields(frm, onload);
+		lock_fields(frm);
 		(onload.allowed_actions || []).forEach((action) => add_action_button(frm, action));
+		show_waiting_level(frm, onload);
 		show_rejection(frm);
 		add_payment_entry_button(frm);
 		fill_own_employee(frm);
@@ -34,7 +35,7 @@ frappe.ui.form.on("Employee Request", {
 	},
 });
 
-// Submitting is the General Manager's Approve action, never the Submit button
+// Submitting is the last level's Approve action, never the Submit button
 // (Administrator would see it, as he has every permission).
 function hide_submit_button(frm) {
 	if (frm.toolbar && !frm.toolbar.employee_request_no_submit) {
@@ -44,18 +45,22 @@ function hide_submit_button(frm) {
 	}
 }
 
-function lock_fields(frm, onload) {
-	// Each party writes its own comment, at its own step.
-	const editable = frm.is_new() ? [] : onload.editable_comment_fields || [];
-	COMMENT_FIELDS.forEach((field) => frm.set_df_property(field, "read_only", editable.includes(field) ? 0 : 1));
-
+function lock_fields(frm) {
 	// The request itself is filled in Draft only.
 	const is_locked = !frm.is_new() && frm.doc.status !== "Draft";
 	REQUEST_FIELDS.forEach((field) => frm.set_df_property(field, "read_only", is_locked ? 1 : 0));
 }
 
+function show_waiting_level(frm, onload) {
+	if (frm.doc.status === "Pending Approval" && onload.waiting_for) {
+		frm.dashboard.set_headline(
+			__("Waiting for {0}.", [frappe.utils.escape_html(onload.waiting_for)])
+		);
+	}
+}
+
 function show_rejection(frm) {
-	if (frm.doc.rejection_reason && frm.doc.status === "Draft") {
+	if (frm.doc.rejection_reason && frm.doc.status === "Rejected") {
 		frm.dashboard.set_headline_alert(
 			`${__("Rejected")}: ${frappe.utils.escape_html(frm.doc.rejection_reason)}`,
 			"red"
@@ -73,19 +78,33 @@ function fill_own_employee(frm) {
 }
 
 function add_action_button(frm, action) {
-	const run = (reason) => {
-		const call = () => frm.call("apply_action", { action, reason }).then(() => frm.reload_doc());
-		// Save typed comments first, so they go with the action.
+	const run = (args) => {
+		const call = () =>
+			frm.call("apply_action", { action, ...args }).then(() => frm.reload_doc());
+		// Save typed changes first (a draft's details), so they go with the action.
 		return frm.is_dirty() ? frm.save().then(call) : call();
 	};
 
-	if (action === "Reject") {
+	if (action === "Approve") {
+		frm.add_custom_button(
+			__("Approve"),
+			() => {
+				frappe.prompt(
+					{ fieldname: "comment", fieldtype: "Small Text", label: __("Comment") },
+					(values) => run({ comment: values.comment }),
+					__("Approve Request"),
+					__("Approve")
+				);
+			},
+			__("Actions")
+		);
+	} else if (action === "Reject") {
 		frm.add_custom_button(
 			__("Reject"),
 			() => {
 				frappe.prompt(
 					{ fieldname: "reason", fieldtype: "Small Text", label: __("Reason"), reqd: 1 },
-					(values) => run(values.reason),
+					(values) => run({ reason: values.reason }),
 					__("Reject Request"),
 					__("Reject")
 				);
@@ -133,7 +152,10 @@ function make_payment_entry(frm) {
 					.then(() => payment_form.set_value("party_type", "Employee"))
 					.then(() => payment_form.set_value("party", frm.doc.name_of_employee))
 					.then(() =>
-						payment_form.set_value("remarks", __("Cash Advance against {0}", [frm.doc.name]))
+						payment_form.set_value(
+							"remarks",
+							__("Cash Advance against {0}", [frm.doc.name])
+						)
 					);
 			});
 		});

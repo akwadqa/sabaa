@@ -4,10 +4,10 @@
 """Email and system notifications for the Employee Request approval flow.
 
 Each action tells the parties concerned, each in their own language (Arabic or English):
-- Send / Approve / Send for GM Approval: the users of the next step's roles must act ("Action Required").
-  After the General Manager's approval, that is the Accounts users who pay the request.
-- General Manager's approval: the requester side learns the request is approved.
-- Reject: the requester side and the approvers who signed before learn it went back to Draft.
+- Send / Approve: the approvers of the level the request now waits for must act ("Action Required").
+  After the last level's approval, that is the Accounts users who pay the request.
+- Last level's approval: the requester side learns the request is approved.
+- Reject: the requester side and the approvers of the earlier levels learn it was rejected.
 - Payment: the requester side learns the request is paid.
 
 The requester side is the employee's user, the request's creator and the user who sent it.
@@ -25,36 +25,24 @@ from sabaa.sabaa.doctype.employee_request.approval_flow import (
 	DRAFT,
 	PAID,
 	PAYMENT_ROLES,
-	PENDING_ACCOUNTS,
-	PENDING_GM,
-	PENDING_HR,
+	PENDING,
 	REJECT,
-	STEPS,
+	REJECTED,
 )
-
-# Roles told to act when the request reaches the status.
-ACTION_ROLES = {
-	PENDING_HR: STEPS[PENDING_HR]["roles"],
-	PENDING_ACCOUNTS: STEPS[PENDING_ACCOUNTS]["roles"],
-	PENDING_GM: STEPS[PENDING_GM]["roles"],
-	APPROVED: PAYMENT_ROLES,
-}
 
 STATUS_TEXT = {
 	"en": {
 		DRAFT: "Draft",
-		PENDING_HR: "Pending HR Review",
-		PENDING_ACCOUNTS: "Pending Accounts Review",
-		PENDING_GM: "Pending GM Approval",
+		PENDING: "Pending Approval",
 		APPROVED: "Approved - Pending Payment",
+		REJECTED: "Rejected",
 		PAID: "Paid",
 	},
 	"ar": {
 		DRAFT: "مسودة",
-		PENDING_HR: "بانتظار مراجعة الموارد البشرية",
-		PENDING_ACCOUNTS: "بانتظار مراجعة الحسابات",
-		PENDING_GM: "بانتظار موافقة المدير العام",
+		PENDING: "بانتظار الموافقة",
 		APPROVED: "معتمد - بانتظار الدفع",
+		REJECTED: "مرفوض",
 		PAID: "مدفوع",
 	},
 }
@@ -62,7 +50,8 @@ STATUS_TEXT = {
 NOT_NOTIFIED = frozenset({"Administrator", "Guest"})
 
 # Per language: title and text of each kind, table labels and link label. {type}, {name}, {status},
-# {actor}, {step} and {reason} are filled in; {status} and {step} come from STATUS_TEXT.
+# {actor}, {step} and {reason} are filled in. {status} comes from STATUS_TEXT, with the waiting level's title
+# while the request waits; {step} is the title of the level that rejected it.
 TEXTS = {
 	"en": {
 		"action": (
@@ -76,7 +65,7 @@ TEXTS = {
 		),
 		"rejected": (
 			"Rejected: {type} Request {name}",
-			"Employee Request has been rejected by {actor} at {step} and is back in Draft. Reason: {reason}",
+			"Employee Request has been rejected by {actor} at {step}. Reason: {reason}",
 		),
 		"paid": ("Paid: {type} Request {name}", "Employee Request has been paid."),
 		"labels": ("Request ID", "Request Type", "Request Date", "Employee Name", "Request Details"),
@@ -93,7 +82,7 @@ TEXTS = {
 		),
 		"rejected": (
 			"تم الرفض: طلب {type} {name}",
-			"تم رفض طلب الموظف من قبل {actor} في مرحلة {step} وأعيد إلى المسودة. السبب: {reason}",
+			"تم رفض طلب الموظف من قبل {actor} في مرحلة {step}. السبب: {reason}",
 		),
 		"paid": ("تم الدفع: طلب {type} {name}", "تم دفع طلب الموظف."),
 		"labels": ("رقم الطلب", "نوع الطلب", "تاريخ الطلب", "اسم الموظف", "تفاصيل الطلب"),
@@ -102,18 +91,20 @@ TEXTS = {
 }
 
 
-def notify_action(doc, action, from_status, signers_before=()):
-	"""Called by apply_action after the request moved from from_status."""
+def notify_action(doc, action, step, signers_before=()):
+	"""Called by apply_action after the action at step (the title of the level, or the status)."""
 	actor = frappe.session.user
 	try:
 		if action == REJECT:
 			users = get_requester_users(doc) | set(signers_before)
-			send(doc, "rejected", users, actor, from_status=from_status)
+			send(doc, "rejected", users, actor, step=step)
 			return
 
-		send(doc, "action", get_users_with_roles(ACTION_ROLES[doc.status]), actor)
 		if doc.status == APPROVED:
+			send(doc, "action", get_users_with_roles(PAYMENT_ROLES), actor)
 			send(doc, "approved", get_requester_users(doc), actor)
+		else:
+			send(doc, "action", doc.current_level.get_users(), actor)
 	except Exception:
 		# A notification problem must not undo the approval.
 		log_notification_error(doc.name)
@@ -165,13 +156,13 @@ def get_requester_users(doc) -> set[str]:
 # Message
 
 
-def send(doc, kind, users, actor, from_status=None):
+def send(doc, kind, users, actor, step=None):
 	users = sorted(set(users) - NOT_NOTIFIED - {actor})
 	if not users:
 		return
 
 	messages = [
-		(emails, *build_message(doc, kind, actor, from_status, language))
+		(emails, *build_message(doc, kind, actor, step, language))
 		for language, emails in sorted(get_emails_by_language(users).items())
 	]
 	# The system notifications go first: a mail server problem must not hide them.
@@ -220,7 +211,7 @@ def get_message_language(language) -> str:
 	return "ar" if (language or "").lower().startswith("ar") else "en"
 
 
-def build_message(doc, kind, actor, from_status=None, language="en"):
+def build_message(doc, kind, actor, step=None, language="en"):
 	texts = TEXTS[language]
 	statuses = STATUS_TEXT[language]
 	request_type = doc.request_type or ""
@@ -229,8 +220,8 @@ def build_message(doc, kind, actor, from_status=None, language="en"):
 	values = {
 		"type": escape_html(request_type),
 		"name": doc.name,
-		"status": statuses.get(doc.status, doc.status),
-		"step": statuses.get(from_status, from_status),
+		"status": get_status_text(doc, statuses),
+		"step": escape_html(step or ""),
 		"actor": escape_html(get_fullname(actor)),
 		"reason": escape_html(doc.rejection_reason or ""),
 	}
@@ -244,6 +235,13 @@ def build_message(doc, kind, actor, from_status=None, language="en"):
 </div>
 """
 	return title, body
+
+
+def get_status_text(doc, statuses) -> str:
+	status = statuses.get(doc.status, doc.status)
+	if doc.status == PENDING:
+		return f"{status} - {escape_html(doc.current_level.title)}"
+	return status
 
 
 def build_detail_rows(doc, labels, request_type) -> str:

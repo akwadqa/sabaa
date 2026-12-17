@@ -8,26 +8,35 @@ from frappe.utils import cstr, now_datetime
 
 from sabaa.sabaa.doctype.employee_request import approval_flow
 from sabaa.sabaa.doctype.employee_request.approval_flow import (
+	APPROVE,
 	APPROVED,
 	CANCELLED,
-	COMMENT_FIELDS,
 	DRAFT,
 	FLOW_FIELDS,
+	PENDING,
 	REJECT,
+	REJECTED,
 	REQUEST_FIELDS,
 	SEND,
-	SIGNATURE_FIELDS,
-	STEPS,
 )
 from sabaa.sabaa.doctype.employee_request.cash_advance import get_last_cash_advance_amount
 from sabaa.sabaa.doctype.employee_request.employee_request_notifications import notify_action
 from sabaa.sabaa.doctype.employee_request.permissions import get_user_employees, is_staff
+from sabaa.sabaa.doctype.employee_workspace_settings.employee_workspace_settings import (
+	ApprovalLevel,
+	get_settings,
+)
+
+
+class NoApprovalLevelsError(frappe.ValidationError):
+	pass
 
 
 class EmployeeRequest(Document):
 	def onload(self):
 		self.set_onload("allowed_actions", self.get_allowed_actions())
-		self.set_onload("editable_comment_fields", self.get_editable_comment_fields())
+		if self.status == PENDING and get_settings().request_level_count:
+			self.set_onload("waiting_for", self.current_level.title)
 
 	# Flow
 
@@ -36,29 +45,35 @@ class EmployeeRequest(Document):
 			return []
 		user = user or frappe.session.user
 		is_own_request = self.name_of_employee in get_user_employees(user)
-		return approval_flow.get_allowed_actions(user, self.status, is_own_request)
-
-	def get_editable_comment_fields(self, user=None, status=None) -> list[str]:
-		if self.docstatus != 0:
-			return []
-		return approval_flow.get_editable_comment_fields(
-			user or frappe.session.user, status or self.status or DRAFT
+		return approval_flow.get_allowed_actions(
+			user, self.status, is_own_request, self.is_level_approver(user)
 		)
 
+	def is_level_approver(self, user) -> bool:
+		return self.status == PENDING and self.current_level.is_approver(user)
+
+	@property
+	def current_level(self) -> ApprovalLevel:
+		"""The level the request waits for, as for renewals: a level past the end is the last level."""
+		return ApprovalLevel(get_settings_with_levels().get_request_level(self.approval_level or 1))
+
 	@frappe.whitelist(methods=["POST"])
-	def apply_action(self, action: str, reason: str | None = None):
+	def apply_action(self, action: str, reason: str | None = None, comment: str | None = None):
+		"""reason: required to reject. comment: optional, kept with an approval."""
 		self.check_action_allowed(action)
-		step_status = self.status
+		step = self.current_level.title if self.status == PENDING else _(self.status)
 		signers_before = self.get_signers()
 
-		if action == REJECT:
-			self.send_back(reason)
+		if action == SEND:
+			self.send_for_approval()
+		elif action == APPROVE:
+			self.approve(comment)
 		else:
-			self.move_to_next_step(step_status, is_send=action == SEND)
+			self.reject(reason)
 
 		self.save_or_submit()
-		self.add_comment("Info", self.get_action_message(action, step_status))
-		notify_action(self, action, step_status, signers_before)
+		self.add_comment("Info", self.get_action_message(action, step))
+		notify_action(self, action, step, signers_before)
 		return self.status
 
 	def check_action_allowed(self, action):
@@ -69,51 +84,61 @@ class EmployeeRequest(Document):
 			)
 
 	def get_signers(self) -> list[str]:
-		return [self.get(by_field) for by_field, _on_field in SIGNATURE_FIELDS.values() if self.get(by_field)]
+		return [row.approved_by for row in self.approvals if row.approved_by]
 
-	def send_back(self, reason):
+	def send_for_approval(self):
+		get_settings_with_levels()
+		self.sent_by = frappe.session.user
+		self.sent_on = now_datetime()
+		self.status = PENDING
+		self.approval_level = 1
+
+	def approve(self, comment):
+		level = self.approval_level or 1
+		self.append(
+			"approvals",
+			{
+				"level": level,
+				"title": self.current_level.title,
+				"approved_by": frappe.session.user,
+				"approved_on": now_datetime(),
+				"comment": (comment or "").strip() or None,
+			},
+		)
+		if level < get_settings().request_level_count:
+			self.approval_level = level + 1
+		else:
+			self.status = APPROVED
+
+	def reject(self, reason):
 		if not (reason or "").strip():
 			frappe.throw(_("Please enter the reason for the rejection."))
-		self.status = DRAFT
+		self.status = REJECTED
 		self.rejection_reason = reason.strip()
-		self.clear_signatures()
-
-	def move_to_next_step(self, step_status, is_send):
-		by_field, on_field = SIGNATURE_FIELDS[step_status]
-		self.set(by_field, frappe.session.user)
-		self.set(on_field, now_datetime())
-		self.status = STEPS[step_status]["next"]
-		if is_send:
-			self.rejection_reason = None
 
 	def save_or_submit(self):
 		self.flags.from_action = True
-		# check_action_allowed has already checked the user's role at this step. The General Manager and
-		# a supervisor may have no write permission on the DocType, so the permission check is skipped.
+		# check_action_allowed has already checked that the user may act at this level. A level's
+		# approver may have only read permission on the DocType, so the permission check is skipped.
 		self.flags.ignore_permissions = True
 		if self.status == APPROVED:
 			self.submit()
 		else:
 			self.save()
 
-	def get_action_message(self, action, step_status) -> str:
+	def get_action_message(self, action, step) -> str:
 		if action == REJECT:
-			return _("Rejected at {0}: {1}").format(_(step_status), self.rejection_reason)
-		return _("{0}: {1}").format(_(action), _(self.status))
-
-	def clear_signatures(self):
-		for by_field, on_field in SIGNATURE_FIELDS.values():
-			self.set(by_field, None)
-			self.set(on_field, None)
+			return _("Rejected at {0}: {1}").format(step, self.rejection_reason)
+		return _("{0}: {1}").format(_(action), step if action == APPROVE else _(self.status))
 
 	# Validation
 
 	def before_validate(self):
 		if self.is_new():
 			self.status = DRAFT
-			self.rejection_reason = None
-			self.payment_entry = None
-			self.clear_signatures()
+			for field in FLOW_FIELDS:
+				self.set(field, None)
+			self.approvals = []
 
 	def validate(self):
 		before = self.get_doc_before_save()
@@ -121,10 +146,12 @@ class EmployeeRequest(Document):
 		self.validate_status_change(before)
 		self.validate_flow_fields(before)
 		self.validate_request_fields(before)
-		self.validate_comment_fields(before)
 		self.set_last_cash_advance()
 
 	def validate_own_employee(self):
+		# An action is checked by check_action_allowed; an approver acts on other employees' requests.
+		if self.flags.from_action:
+			return
 		if not is_staff() and self.name_of_employee not in get_user_employees():
 			frappe.throw(_("You can only create requests for yourself."), frappe.PermissionError)
 
@@ -136,13 +163,14 @@ class EmployeeRequest(Document):
 	def validate_flow_fields(self, before):
 		if not before or self.flags.from_action:
 			return
-		for field in FLOW_FIELDS:
-			# As text: the form sends a datetime as a string, the saved value is a datetime.
-			if cstr(before.get(field)) != cstr(self.get(field)):
-				frappe.throw(
-					_("{0} changes only through the action buttons.").format(_(self.meta.get_label(field))),
-					frappe.PermissionError,
-				)
+		changed = [field for field in FLOW_FIELDS if cstr(before.get(field)) != cstr(self.get(field))]
+		if get_approval_rows(before) != get_approval_rows(self):
+			changed.append("approvals")
+		for field in changed:
+			frappe.throw(
+				_("{0} changes only through the action buttons.").format(_(self.meta.get_label(field))),
+				frappe.PermissionError,
+			)
 
 	def validate_request_fields(self, before):
 		if not before or before.status == DRAFT:
@@ -151,22 +179,9 @@ class EmployeeRequest(Document):
 			# As text: the form sends a date as "2026-12-02", the saved value is a date.
 			if cstr(before.get(field)) != cstr(self.get(field)):
 				frappe.throw(
-					_("{0} cannot be changed after the request is sent for review.").format(
+					_("{0} cannot be changed after the request is sent for approval.").format(
 						_(self.meta.get_label(field))
 					)
-				)
-
-	def validate_comment_fields(self, before):
-		if not before and self.amended_from:
-			# An amendment carries the comments of the cancelled request.
-			before = frappe.get_doc("Employee Request", self.amended_from)
-		# A comment is checked against the step it was written at (before the action moved on).
-		editable = self.get_editable_comment_fields(status=before.status if before else DRAFT)
-		for field in COMMENT_FIELDS:
-			if cstr(self.get(field)) != cstr(before.get(field) if before else None) and field not in editable:
-				frappe.throw(
-					_("You can't change {0} at this step.").format(_(self.meta.get_label(field))),
-					frappe.PermissionError,
 				)
 
 	def set_last_cash_advance(self):
@@ -180,7 +195,7 @@ class EmployeeRequest(Document):
 
 	def before_submit(self):
 		if not self.flags.from_action:
-			frappe.throw(_("The request is submitted by the General Manager's approval."))
+			frappe.throw(_("The request is submitted by the last level's approval."))
 
 	def before_cancel(self):
 		if self.payment_entry and frappe.db.get_value("Payment Entry", self.payment_entry, "docstatus") == 1:
@@ -188,3 +203,21 @@ class EmployeeRequest(Document):
 
 	def on_cancel(self):
 		self.db_set("status", CANCELLED)
+
+
+def get_settings_with_levels():
+	settings = get_settings()
+	if not settings.request_level_count:
+		frappe.throw(
+			_("Set the Employee Request approval levels in Employee Workspace Settings first."),
+			exc=NoApprovalLevelsError,
+		)
+	return settings
+
+
+def get_approval_rows(doc) -> list[tuple]:
+	# As text: the form sends the datetimes as strings.
+	return [
+		tuple(cstr(row.get(field)) for field in ("level", "title", "approved_by", "approved_on", "comment"))
+		for row in doc.approvals
+	]

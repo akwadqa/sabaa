@@ -11,10 +11,9 @@ from sabaa.sabaa.doctype.employee_request import employee_request_notifications 
 from sabaa.sabaa.doctype.employee_request.approval_flow import (
 	APPROVE,
 	CASH_ADVANCE,
-	PENDING_HR,
+	PENDING,
 	REJECT,
 	SEND,
-	SEND_TO_GM,
 )
 from sabaa.sabaa.doctype.employee_request.testing_records import EmployeeRequestTestCase
 
@@ -54,14 +53,14 @@ class TestEmployeeRequestNotifications(EmployeeRequestTestCase):
 		self.act(self.request, self.staff.hr, APPROVE)
 		self.assertTrue(self.get_bell(self.staff.accounts))
 
-		self.act(self.request, self.staff.accounts, SEND_TO_GM)
+		self.act(self.request, self.staff.accounts, APPROVE)
 		self.assertTrue(self.get_bell(self.staff.gm))
 
 	def test_approval_tells_accounts_to_pay_and_the_requester_it_is_approved(self):
 		for user, action in (
 			(self.user, SEND),
 			(self.staff.hr, APPROVE),
-			(self.staff.accounts, SEND_TO_GM),
+			(self.staff.accounts, APPROVE),
 			(self.staff.gm, APPROVE),
 		):
 			self.act(self.request, user, action)
@@ -125,7 +124,7 @@ class TestEmployeeRequestNotifications(EmployeeRequestTestCase):
 		for user, action in (
 			(self.user, SEND),
 			(self.staff.hr, APPROVE),
-			(self.staff.accounts, SEND_TO_GM),
+			(self.staff.accounts, APPROVE),
 			(self.staff.gm, APPROVE),
 		):
 			self.act(self.request, user, action)
@@ -134,7 +133,7 @@ class TestEmployeeRequestNotifications(EmployeeRequestTestCase):
 		with patch(f"{NOTIFICATIONS}.send", side_effect=RuntimeError("mail down")):
 			status = self.act(self.request, self.user, SEND)
 
-		self.assertEqual(status, PENDING_HR)
+		self.assertEqual(status, PENDING)
 		self.assertTrue(
 			frappe.db.exists(
 				"Error Log", {"reference_doctype": "Employee Request", "reference_name": self.request}
