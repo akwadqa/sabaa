@@ -9,7 +9,8 @@
   requests keep their type. Existing types become Active through the column default (checked on
   sabaa.localhost). **Verified:** 5 new tests, and all Employee Request tests pass (flow 19, levels 4,
   access 11, cash advance 15, notifications 9, translations 2); `search_link` with the field's filter
-  leaves out a disabled type. **Not deployed to staging yet.**
+  leaves out a disabled type. Deployed to sabaa.akwad.qa at staging 6377612 (backup
+  `20261217_181156-sabaa_akwad_qa-partial-database.sql.gz`); the one type there, Cash Advance, is Active.
 - 2026-12-17 (staging deploy): `staging` at f9cb724 is live on sabaa.akwad.qa. The deploy also took a
   UOM fix from another branch live. App-only sync: both patches ran, and the request levels were copied from the
   renewal levels (Deputy Manager, then HR manager). The approver role has read access only. `ping` answers
