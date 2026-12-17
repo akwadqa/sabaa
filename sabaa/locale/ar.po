@@ -69,6 +69,9 @@ msgstr "مستوى الموافقة {0}: اختر دور المعتمد أو ا�
 msgid "Approve"
 msgstr "موافقة"
 
+msgid "Approve Request"
+msgstr "الموافقة على الطلب"
+
 msgid "Approved"
 msgstr "تمت الموافقة"
 
@@ -246,6 +249,18 @@ msgstr "اسم الموظف"
 
 msgid "Employee Reference"
 msgstr "مستندات الموظف"
+
+msgid "Employee Request Approval"
+msgstr "موافقة طلبات الموظفين"
+
+msgid "Employee Request Approver"
+msgstr "معتمد طلبات الموظفين"
+
+msgid "Employee Request approval level {0} ({1}): {2} cannot open Employee Request. Give it the {3} role."
+msgstr "مستوى موافقة طلبات الموظفين {0} ({1}): لا يستطيع {2} فتح طلبات الموظفين. امنحه دور {3}."
+
+msgid "Employee Request approval level {0}: pick an Approver Role or an Approver User, not both."
+msgstr "مستوى موافقة طلبات الموظفين {0}: اختر دور المعتمد أو مستخدم المعتمد، وليس كليهما."
 
 msgid "Employee Status"
 msgstr "حالة الموظف"
@@ -694,6 +709,15 @@ msgstr "اختر صف مستند لتجديده."
 msgid "Select only one row to renew at a time."
 msgstr "اختر صفاً واحداً فقط للتجديد في كل مرة."
 
+msgid "Send for Approval"
+msgstr "إرسال للموافقة"
+
+msgid "Sent for Approval By"
+msgstr "أُرسل للموافقة بواسطة"
+
+msgid "Set the Employee Request approval levels in Employee Workspace Settings first."
+msgstr "حدد أولاً مستويات موافقة طلبات الموظفين في إعدادات مساحة عمل الموظفين."
+
 msgid "Seventeenth Leave"
 msgstr "الإجازة السابعة عشرة"
 
@@ -761,6 +785,9 @@ msgstr "المستوى في إعدادات مساحة عمل الموظفين ا
 msgid "The photo must be a file link."
 msgstr "يجب أن تكون الصورة رابط ملف."
 
+msgid "The request is submitted by the last level's approval."
+msgstr "يُعتمد الطلب بموافقة المستوى الأخير."
+
 msgid "These fields cannot be set on a paper: {0}."
 msgstr "لا يمكن تعيين هذه الحقول على المستند: {0}."
 
@@ -816,6 +843,9 @@ msgstr "المركبة"
 msgid "Vehicle Owner"
 msgstr "مالك المركبة"
 
+msgid "Waiting Level"
+msgstr "المستوى المنتظر"
+
 msgid "Waiting for {0}"
 msgstr "في انتظار {0}"
 
@@ -841,6 +871,12 @@ msgstr "انتهاء {0}"
 msgid "{0} No."
 msgstr "رقم {0}"
 
+msgid "{0} cannot be changed after the request is sent for approval."
+msgstr "لا يمكن تغيير {0} بعد إرسال الطلب للموافقة."
+
+msgid "{0} changes only through the action buttons."
+msgstr "لا يتغير {0} إلا من خلال أزرار الإجراءات."
+
 msgid "{0} current copy updated."
 msgstr "تم تحديث النسخة الحالية من {0}."
 
@@ -864,3 +900,81 @@ msgstr "تم إرسال تجديد {0} للموافقة. تبقى النسخة �
 
 msgid "{0} values must be an object."
 msgstr "يجب أن تكون قيم {0} كائناً."
+
+msgid "Employee Request"
+msgstr "طلب موظف"
+
+msgid "Request Type"
+msgstr "نوع الطلب"
+
+msgid "Request Date"
+msgstr "تاريخ الطلب"
+
+msgid "Name of Employee"
+msgstr "اسم الموظف"
+
+msgid "Last Cash Advance"
+msgstr "آخر سلفة نقدية"
+
+msgid "Latest Cash Advance paid to this employee in the 3 months before the request date."
+msgstr "آخر سلفة نقدية دُفعت لهذا الموظف خلال الأشهر الثلاثة التي تسبق تاريخ الطلب."
+
+msgid "Request Details"
+msgstr "تفاصيل الطلب"
+
+msgid "Sent for Review On"
+msgstr "تاريخ الإرسال للمراجعة"
+
+msgid "Accounts Reviewed By"
+msgstr "راجعته الحسابات بواسطة"
+
+msgid "Accounts Reviewed On"
+msgstr "تاريخ مراجعة الحسابات"
+
+msgid "Amended From"
+msgstr "معدّل من"
+
+msgid "Reject Request"
+msgstr "رفض الطلب"
+
+msgid "Cash Advance"
+msgstr "سلفة نقدية"
+
+msgid "You cannot {0} this request at status {1}."
+msgstr "لا يمكنك تنفيذ «{0}» على هذا الطلب في حالة {1}."
+
+msgid "Please enter the reason for the rejection."
+msgstr "يرجى إدخال سبب الرفض."
+
+msgid "Rejected at {0}: {1}"
+msgstr "تم الرفض في مرحلة {0}: {1}"
+
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
+msgid "You can only create requests for yourself."
+msgstr "يمكنك إنشاء طلبات لنفسك فقط."
+
+msgid "Use the action buttons to change the status."
+msgstr "استخدم أزرار الإجراءات لتغيير الحالة."
+
+msgid "You can't change {0} at this step."
+msgstr "لا يمكنك تغيير {0} في هذه المرحلة."
+
+msgid "Cancel Payment Entry {0} first."
+msgstr "قم بإلغاء قيد الدفع {0} أولاً."
+
+msgid "Employee Request {0} must be Approved before it is paid. Its status is {1}."
+msgstr "يجب اعتماد طلب الموظف {0} قبل دفعه. حالته الحالية {1}."
+
+msgid "Cash Advance against {0}"
+msgstr "سلفة نقدية مقابل {0}"
+
+msgid "Approvals"
+msgstr "الموافقات"
+
+msgid "Request Type {0} is disabled. Choose an active request type."
+msgstr "نوع الطلب {0} معطّل. اختر نوع طلب فعّالاً."
+
+msgid "A disabled request type is not offered for new requests. Existing requests keep it."
+msgstr "لا يظهر نوع الطلب المعطّل في الطلبات الجديدة. وتحتفظ الطلبات الحالية به."

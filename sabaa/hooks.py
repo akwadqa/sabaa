@@ -220,6 +220,18 @@ doc_events = {
 	"Employee": {
 		"on_update": "sabaa.sabaa.doctype.employee_reference.employee_reference.sync_employee_fields"
 	},
+	"Payment Entry": {
+		"on_submit": "sabaa.sabaa.doctype.employee_request.cash_advance.update_employee_request_on_payment",
+		"on_cancel": "sabaa.sabaa.doctype.employee_request.cash_advance.reverse_employee_request_on_payment_cancel",
+	},
+}
+
+permission_query_conditions = {
+	"Employee Request": "sabaa.sabaa.doctype.employee_request.permissions.get_permission_query_conditions",
+}
+
+has_permission = {
+	"Employee Request": "sabaa.sabaa.doctype.employee_request.permissions.has_permission",
 }
 
 
