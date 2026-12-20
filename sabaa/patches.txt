@@ -41,5 +41,6 @@ sabaa.patches.create_work_accident_leave_type
 sabaa.patches.create_hr_access_roles
 sabaa.patches.limit_payroll_records_to_payroll_access
 sabaa.patches.set_employee_workspace_settings
+sabaa.patches.enable_promotion_usage_total_row
 sabaa.patches.set_renewal_form_letter_head
 sabaa.patches.set_entitled_leave_days_per_year

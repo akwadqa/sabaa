@@ -2,11 +2,13 @@
 # For license information, please see license.txt
 
 import frappe
+from erpnext.selling.doctype.sales_order.sales_order import make_sales_invoice
 from frappe.tests.utils import FrappeTestCase
 
 from sabaa.sabaa.promotion.tests.factories import (
 	make_invoice,
 	make_return,
+	make_sales_order,
 	make_sales_promotion,
 	make_test_item,
 	set_item_price,
@@ -29,6 +31,50 @@ class TestPromotionUsage(FrappeTestCase):
 		self.assertEqual(sum(row["qty"] for row in data), 25)
 		values = {s["label"]: s["value"] for s in summary}
 		self.assertEqual((values["Sold"], values["Quantity Limit"]), (25, 100))
+
+	def test_default_view_is_sales_invoice(self):
+		invoice = make_invoice(self.item, 30)
+		make_sales_order(self.item, 20)
+		for filters in ({}, {"document_type": ""}):
+			_, data, _, _, _ = execute({"sales_promotion": self.promo.name, **filters})
+			self.assertEqual(
+				[(row["document_type"], row["document"]) for row in data], [("Sales Invoice", invoice.name)]
+			)
+
+	def test_invoice_made_from_order_shows_in_invoice_view_only(self):
+		order = make_sales_order(self.item, 20)
+		invoice = frappe.get_doc(make_sales_invoice(order.name))
+		invoice.insert()
+		invoice.submit()
+
+		_, invoices, _, _, invoice_summary = execute(
+			{"sales_promotion": self.promo.name, "document_type": "Sales Invoice"}
+		)
+		_, orders, _, _, order_summary = execute(
+			{"sales_promotion": self.promo.name, "document_type": "Sales Order"}
+		)
+		self.assertEqual([row["document"] for row in invoices], [invoice.name])
+		self.assertEqual([row["document"] for row in orders], [order.name])
+		# the summary is the counter's figure, whichever view
+		sold = lambda summary: {s["label"]: s["value"] for s in summary}["Sold"]  # noqa: E731
+		self.assertEqual((sold(invoice_summary), sold(order_summary)), (20, 20))
+
+	def test_value_is_qty_times_rate_and_negative_for_returns(self):
+		invoice = make_invoice(self.item, 30)
+		make_return(invoice, 5)
+		columns, data, _, _, _ = execute(
+			{"sales_promotion": self.promo.name, "document_type": "Sales Invoice"}
+		)
+		self.assertIn("value", [column["fieldname"] for column in columns])
+		# price 10 less the promotion's 10% discount
+		self.assertEqual(
+			[(row["qty"], row["rate"], row["value"]) for row in data], [(30, 9, 270), (-5, 9, -45)]
+		)
+		self.assertEqual(sum(row["value"] for row in data), 225)
+
+	def test_unknown_document_type_is_refused(self):
+		with self.assertRaises(frappe.ValidationError):
+			execute({"sales_promotion": self.promo.name, "document_type": "Delivery Note"})
 
 	def test_cancelled_documents_are_excluded(self):
 		make_invoice(self.item, 30).cancel()
