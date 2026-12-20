@@ -4,7 +4,7 @@
 
 Branch: `claude/tender-ride-hwu57s` from `develop`. Draft PR #22 to `develop`.
 
-**Next step:** deploy to staging; Afnan checks the filter and the total row in the browser.
+**Next step:** Afnan checks the filter and the total row on staging in the browser.
 
 ## Status
 
@@ -44,4 +44,5 @@ Branch: `claude/tender-ride-hwu57s` from `develop`. Draft PR #22 to `develop`.
 
 - Done: as Afnan asked after checking staging. (1) The empty Document Type option is removed and the filter is required again: with both types, SPROMO-2026-00005 showed an order and its invoice and a total of 10 instead of 5. (2) The total row summed Rate on staging although the column had `disable_total`. Cause: frappe-datatable 1.22 sets each column's `column` link from the wrong list, so Frappe's `report_column_total` never sees the flag. The report's JS now wraps the `columnTotal` hook to return an empty Rate total, and its formatter leaves the Rate cell empty in the total row.
 - Verified: 8 report tests pass locally (the default-view test is back: empty or missing shows invoices only). ruff and prettier pass.
-- Not verified: the total row in a browser (the JS change; the local bench has no built assets). Not yet on staging.
+- On staging since 2026-12-20, as Afnan asked, without a backup (Afnan: not needed for this change): merged on the server as 174de9d (the deleted `hr_dashboard` file untouched), cache cleared, `saba-bench` web and workers restarted, `staging` pushed to GitHub (`440c8c2..174de9d`). On SPROMO-2026-00005, every Document Type value (empty included) gives 1 row with Qty 5 and Value 100. The served report script has the new hook and only the two options. Ping answers 200.
+- Not verified: the total row in a browser (the JS change).
