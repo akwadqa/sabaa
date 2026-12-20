@@ -4,7 +4,7 @@
 
 Branch: `claude/tender-ride-hwu57s` from `develop`. Draft PR #22 to `develop`.
 
-**Next step:** deploy the empty Document Type option to staging; Afnan checks the report in the browser and reviews the draft PR.
+**Next step:** deploy to staging; Afnan checks the filter and the total row in the browser.
 
 ## Status
 
@@ -37,4 +37,11 @@ Branch: `claude/tender-ride-hwu57s` from `develop`. Draft PR #22 to `develop`.
 
 - Done: as Afnan asked, the Document Type filter has an empty option that shows Sales Invoices and Sales Orders together. The default stays Sales Invoice. The filter is no longer required; a missing value also shows both. With both, an order and the invoice made from it each show, so the totals count that sale twice (design decision 1, user guide).
 - Verified: 8 report tests pass locally (the default-view test is replaced by one for the empty option). ruff and prettier pass.
-- Not yet on staging.
+- On staging since 2026-12-20: backup `20261220_143331-sabaa_akwad_qa-database.sql.gz`, merged on the server as 440c8c2 (the deleted `hr_dashboard` file untouched), cache cleared, `saba-bench` web and workers restarted, `staging` pushed to GitHub (`a8f0a90..440c8c2`). Through the report API on SPROMO-2026-00001: empty shows 5 rows (Qty 33, Value 2260), Sales Invoice 2 (3, 140), Sales Order 3 (30, 2120). Ping answers 200.
+- Not verified: the screen in the browser.
+
+## 2026-12-20: required filter, no Rate total
+
+- Done: as Afnan asked after checking staging. (1) The empty Document Type option is removed and the filter is required again: with both types, SPROMO-2026-00005 showed an order and its invoice and a total of 10 instead of 5. (2) The total row summed Rate on staging although the column had `disable_total`. Cause: frappe-datatable 1.22 sets each column's `column` link from the wrong list, so Frappe's `report_column_total` never sees the flag. The report's JS now wraps the `columnTotal` hook to return an empty Rate total, and its formatter leaves the Rate cell empty in the total row.
+- Verified: 8 report tests pass locally (the default-view test is back: empty or missing shows invoices only). ruff and prettier pass.
+- Not verified: the total row in a browser (the JS change; the local bench has no built assets). Not yet on staging.
