@@ -32,13 +32,24 @@ class TestPromotionUsage(FrappeTestCase):
 		values = {s["label"]: s["value"] for s in summary}
 		self.assertEqual((values["Sold"], values["Quantity Limit"]), (25, 100))
 
-	def test_default_view_is_sales_invoice(self):
-		invoice = make_invoice(self.item, 30)
-		make_sales_order(self.item, 20)
-		_, data, _, _, _ = execute({"sales_promotion": self.promo.name})
-		self.assertEqual(
-			[(row["document_type"], row["document"]) for row in data], [("Sales Invoice", invoice.name)]
-		)
+	def test_empty_document_type_shows_invoices_and_orders(self):
+		order = make_sales_order(self.item, 20)
+		invoice = frappe.get_doc(make_sales_invoice(order.name))
+		invoice.insert()
+		invoice.submit()
+		direct = make_invoice(self.item, 30)
+		for filters in ({}, {"document_type": ""}):
+			_, data, _, _, _ = execute({"sales_promotion": self.promo.name, **filters})
+			self.assertEqual(
+				sorted((row["document_type"], row["document"]) for row in data),
+				sorted(
+					[
+						("Sales Order", order.name),
+						("Sales Invoice", invoice.name),
+						("Sales Invoice", direct.name),
+					]
+				),
+			)
 
 	def test_invoice_made_from_order_shows_in_invoice_view_only(self):
 		order = make_sales_order(self.item, 20)
@@ -61,7 +72,9 @@ class TestPromotionUsage(FrappeTestCase):
 	def test_value_is_qty_times_rate_and_negative_for_returns(self):
 		invoice = make_invoice(self.item, 30)
 		make_return(invoice, 5)
-		columns, data, _, _, _ = execute({"sales_promotion": self.promo.name})
+		columns, data, _, _, _ = execute(
+			{"sales_promotion": self.promo.name, "document_type": "Sales Invoice"}
+		)
 		self.assertIn("value", [column["fieldname"] for column in columns])
 		# price 10 less the promotion's 10% discount
 		self.assertEqual(

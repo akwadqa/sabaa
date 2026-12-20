@@ -38,7 +38,7 @@ Steps use checkboxes (`- [ ]`). Tick each step when it is done.
 
 ### 3. Report
 
-- [x] Filter `document_type` (Select, required, default Sales Invoice) in the JS; the server defaults to Sales Invoice and refuses any other value.
+- [x] Filter `document_type` (Select: empty, Sales Invoice, Sales Order; default Sales Invoice) in the JS; empty shows both types, the server refuses any other value.
 - [x] Columns Rate and Value (Currency, options `currency`); Rate has `disable_total`.
 - [x] Value = Qty x Rate, rounded to the precision of Sales Invoice Item `amount`.
 - [x] `add_total_row: 1` in the report JSON, and a patch for existing sites.
@@ -46,7 +46,7 @@ Steps use checkboxes (`- [ ]`). Tick each step when it is done.
 ### 4. Tests
 
 - [x] An invoice made from a Sales Order shows in the Sales Invoice view; the order shows only in the Sales Order view.
-- [x] Default view is Sales Invoice when the filter is missing.
+- [x] An empty or missing Document Type shows both orders and invoices.
 - [x] Value = Qty x Rate on each row; a credit note's value is negative.
 - [x] The summary's Sold does not change with the filter.
 - [x] An unknown Document Type is refused.

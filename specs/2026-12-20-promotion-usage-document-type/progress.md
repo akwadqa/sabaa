@@ -4,7 +4,7 @@
 
 Branch: `claude/tender-ride-hwu57s` from `develop`. Draft PR #22 to `develop`.
 
-**Next step:** Afnan checks the report on staging in the browser and reviews the draft PR.
+**Next step:** deploy the empty Document Type option to staging; Afnan checks the report in the browser and reviews the draft PR.
 
 ## Status
 
@@ -30,4 +30,11 @@ Branch: `claude/tender-ride-hwu57s` from `develop`. Draft PR #22 to `develop`.
 
 - Done: as Afnan asked. Staging (develop.akwad.qa, `saba-bench`, site `sabaa.akwad.qa`) runs the `staging` branch. The first merge try stopped on `patches.txt`, because staging also added patches at its end; commit 3902186 moves this patch higher, and the branch then merges cleanly with `staging` and `develop`. Backup first: `20261220_142137-sabaa_akwad_qa-database.sql.gz`. Merged on the server as a8f0a90; the uncommitted deleted `hr_dashboard` workspace file was not touched. Then the report reloaded, the patch `enable_promotion_usage_total_row` run, cache cleared, `saba-bench` web and workers restarted.
 - Verified on staging: the report has the total row on and the patch is in the Patch Log. Through the report API on SPROMO-2026-00001: the Sales Invoice view shows 2 rows (Total Qty 3, Value 140), the Sales Order view 3 rows (Qty 30, Value 2120). Ping answers 200.
-- Not verified: the screen in the browser. The merge is on the server only; GitHub's `staging` branch does not have it yet.
+- Not verified: the screen in the browser.
+- Later the same day, as Afnan asked, the server's `staging` was pushed to GitHub from the server (fast-forward `6377612..a8f0a90`).
+
+## 2026-12-20: empty Document Type shows both
+
+- Done: as Afnan asked, the Document Type filter has an empty option that shows Sales Invoices and Sales Orders together. The default stays Sales Invoice. The filter is no longer required; a missing value also shows both. With both, an order and the invoice made from it each show, so the totals count that sale twice (design decision 1, user guide).
+- Verified: 8 report tests pass locally (the default-view test is replaced by one for the empty option). ruff and prettier pass.
+- Not yet on staging.
