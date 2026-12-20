@@ -4,7 +4,7 @@
 
 Branch: `claude/tender-ride-hwu57s` from `develop`. Draft PR #22 to `develop`.
 
-**Next step:** deploy the empty Document Type option to staging; Afnan checks the report in the browser and reviews the draft PR.
+**Next step:** Afnan checks the report on staging in the browser and reviews the draft PR.
 
 ## Status
 
@@ -37,4 +37,5 @@ Branch: `claude/tender-ride-hwu57s` from `develop`. Draft PR #22 to `develop`.
 
 - Done: as Afnan asked, the Document Type filter has an empty option that shows Sales Invoices and Sales Orders together. The default stays Sales Invoice. The filter is no longer required; a missing value also shows both. With both, an order and the invoice made from it each show, so the totals count that sale twice (design decision 1, user guide).
 - Verified: 8 report tests pass locally (the default-view test is replaced by one for the empty option). ruff and prettier pass.
-- Not yet on staging.
+- On staging since 2026-12-20: backup `20261220_143331-sabaa_akwad_qa-database.sql.gz`, merged on the server as 440c8c2 (the deleted `hr_dashboard` file untouched), cache cleared, `saba-bench` web and workers restarted, `staging` pushed to GitHub (`a8f0a90..440c8c2`). Through the report API on SPROMO-2026-00001: empty shows 5 rows (Qty 33, Value 2260), Sales Invoice 2 (3, 140), Sales Order 3 (30, 2120). Ping answers 200.
+- Not verified: the screen in the browser.
