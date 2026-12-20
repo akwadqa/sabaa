@@ -14,10 +14,10 @@ def execute(filters=None):
 	filters = frappe._dict(filters or {})
 	if not filters.sales_promotion:
 		frappe.throw(_("Sales Promotion is required."), exc=frappe.MandatoryError)
-	# empty Document Type: both, so an order and the invoice made from it each show
-	document_types = [filters.document_type] if filters.document_type else DOCUMENT_TYPES
-	if not set(document_types) <= set(DOCUMENT_TYPES):
-		frappe.throw(_("Document Type must be Sales Invoice, Sales Order or empty."))
+	# one type only: an order and the invoice made from it would show the same sale twice
+	document_type = filters.document_type or "Sales Invoice"
+	if document_type not in DOCUMENT_TYPES:
+		frappe.throw(_("Document Type must be Sales Invoice or Sales Order."))
 
 	promotion = frappe.get_doc("Sales Promotion", filters.sales_promotion)
 	promotion.check_permission("read")
@@ -28,9 +28,7 @@ def execute(filters=None):
 	precision = frappe.get_precision("Sales Invoice Item", "amount")
 	data = []
 	for row in rows:
-		promotion_row = PromotionRow(row.pricing_rule)
-		for document_type in document_types:
-			data += promotion_row.get_document_rows(document_type)
+		data += PromotionRow(row.pricing_rule).get_document_rows(document_type)
 	for row in data:
 		row.value = flt(flt(row.qty) * flt(row.rate), precision)
 	data.sort(key=lambda row: (row.date, row.document))
