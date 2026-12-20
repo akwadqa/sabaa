@@ -2,7 +2,7 @@
 
 **Spec:** [design.md](design.md) · **Plan:** [plan.md](plan.md)
 
-Branch: `claude/tender-ride-hwu57s` from `develop`. Draft PR to `develop`.
+Branch: `claude/tender-ride-hwu57s` from `develop`. Draft PR #22 to `develop`.
 
 **Next step:** Afnan reviews the spec and the draft PR, then a browser check on staging.
 

@@ -56,5 +56,5 @@ Steps use checkboxes (`- [ ]`). Tick each step when it is done.
 
 - [x] User guide section 8.
 - [x] ruff and prettier.
-- [ ] Draft PR to `develop`.
+- [x] Draft PR to `develop`: PR #22.
 - [ ] Browser check on a site with promotion data (staging, with Afnan's go-ahead).
