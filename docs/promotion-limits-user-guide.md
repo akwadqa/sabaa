@@ -89,9 +89,10 @@ Do not edit the Pricing Rules that a promotion creates. The system refuses those
 
 Open the report from the **Promotion Usage** button on a submitted promotion, or from the report list.
 
-- Choose the **Document Type**: **Sales Invoice** (the default) or **Sales Order**.
+- Choose the **Document Type**: **Sales Invoice** (the default), **Sales Order**, or leave it empty to see both.
   - Sales Invoice shows every submitted invoice that used the promotion, also invoices made from a Sales Order, and their credit notes.
   - Sales Order shows every submitted order that used the promotion.
+  - Empty shows both. An order and the invoice made from it then both show, so the totals count that sale twice.
 - Each row is one document row: document, date, customer, item, UOM, quantity, rate and value (quantity x rate). Credit notes show a negative quantity and value.
 - The total row at the bottom adds up the quantity and the value.
 - Document links open in a new tab.

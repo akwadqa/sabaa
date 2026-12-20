@@ -31,7 +31,7 @@ The report shows all three together, sorted by date and document.
 
 ## Decisions
 
-1. **Document Type filter.** Select field `document_type` with the options Sales Invoice and Sales Order, required, default Sales Invoice. It sits after the Sales Promotion filter. There is no "All" option: mixing orders and their invoices would show each sale twice.
+1. **Document Type filter.** Select field `document_type` with the options empty, Sales Invoice and Sales Order, default Sales Invoice. It sits after the Sales Promotion filter. Empty shows both types (Afnan, 2026-12-20, after the first staging deploy). Then an order and the invoice made from it each show, so one sale can appear twice and the Qty and Value totals count it twice; the user guide says so.
 2. **Sales Invoice rows.** Every submitted Sales Invoice row (not a return) whose `pricing_rules` holds one of the promotion row's rules, **including invoices made from a Sales Order**, plus the submitted credit notes linked to such a row (negative quantity). The rules are those of the promotion and of the promotions it was amended from, as the counter uses.
 3. **Sales Order rows.** Every submitted Sales Order row with one of the rules, as today.
 4. **Rate and Value columns.** After Qty: **Rate** (the row's selling rate in the document currency) and **Value** = Qty x Rate. A credit note has a negative quantity, so its value is negative and lowers the total. Both columns are Currency in the document's currency.

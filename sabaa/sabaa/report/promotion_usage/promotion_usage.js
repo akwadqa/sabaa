@@ -14,9 +14,9 @@ frappe.query_reports["Promotion Usage"] = {
 			fieldname: "document_type",
 			label: __("Document Type"),
 			fieldtype: "Select",
-			options: ["Sales Invoice", "Sales Order"],
+			// empty shows both
+			options: ["", "Sales Invoice", "Sales Order"],
 			default: "Sales Invoice",
-			reqd: 1,
 		},
 		{
 			fieldname: "item_code",
