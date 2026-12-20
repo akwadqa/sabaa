@@ -89,9 +89,14 @@ Do not edit the Pricing Rules that a promotion creates. The system refuses those
 
 Open the report from the **Promotion Usage** button on a submitted promotion, or from the report list.
 
-- Each row is one counted sale: document, date, customer, item, UOM and quantity. Returns show a negative quantity.
+- Choose the **Document Type**: **Sales Invoice** (the default) or **Sales Order**.
+  - Sales Invoice shows every submitted invoice that used the promotion, also invoices made from a Sales Order, and their credit notes.
+  - Sales Order shows every submitted order that used the promotion.
+- Each row is one document row: document, date, customer, item, UOM, quantity, rate and value (quantity x rate). Credit notes show a negative quantity and value.
+- The total row at the bottom adds up the quantity and the value.
 - Document links open in a new tab.
-- The summary shows the quantity limit, sold quantity, status, end date and end time for the whole promotion. The totals do not change when you filter by item.
+- The summary shows the quantity limit, sold quantity, status, end date and end time for the whole promotion. The totals do not change when you filter by item or document type.
+- The sold quantity in the summary counts a sale once: on the order when there is one, otherwise on the invoice. So it can differ from the quantity total of either view: the Sales Invoice view does not show orders that are not invoiced yet, and the Sales Order view does not show invoices made without an order.
 
 ## 9. Other effects
 
