@@ -54,8 +54,15 @@ doctype_js = {
     ],
     "Item": "public/js/overrides/purchase_order_moq.js",
 	"Stock Entry": "public/js/overrides/stock_entry_custom.js",
-	"Sales Invoice": "public/js/overrides/sales_invoice.js",
-	"Sales Order": "public/js/overrides/sales_order.js",
+	"Sales Invoice": [
+		"public/js/overrides/sales_invoice.js",
+		"public/js/overrides/item_uom_filter.js",
+	],
+	"Sales Order": [
+		"public/js/overrides/sales_order.js",
+		"public/js/overrides/item_uom_filter.js",
+	],
+	"Delivery Note": "public/js/overrides/item_uom_filter.js",
 	"Company": "public/js/overrides/company.js"
 }
 
@@ -196,11 +203,13 @@ doc_events = {
 		],
         "validate": [
 			"sabaa.override.sales_invoice_under_price_list.validate_under_price_list_rate",
-			"sabaa.override.total_qty_by_uom.calculate_total_qty_by_uom"
+			"sabaa.override.total_qty_by_uom.calculate_total_qty_by_uom",
+			"sabaa.override.item_uom.validate_item_uoms",
 		]
     },
 	"Sales Order": {
 		"before_validate": "sabaa.sabaa.promotion.transactions.drop_ended_promotions",
+		"validate": "sabaa.override.item_uom.validate_item_uoms",
 		"before_submit": "sabaa.sabaa.promotion.transactions.block_over_limit",
 		"on_submit": "sabaa.sabaa.promotion.transactions.update_promotion_counts",
 		"on_cancel": "sabaa.sabaa.promotion.transactions.update_promotion_counts",
@@ -212,7 +221,10 @@ doc_events = {
 	},
 	"Delivery Note": {
 		"before_validate": "sabaa.sabaa.promotion.transactions.keep_ordered_promotion_price",
-        "validate": ["sabaa.override.total_qty_by_uom.calculate_total_qty_by_uom"]
+        "validate": [
+			"sabaa.override.total_qty_by_uom.calculate_total_qty_by_uom",
+			"sabaa.override.item_uom.validate_item_uoms",
+		]
     },
 	"App Settings": {
 		"validate": "sabaa.sabaa.invoice_stamp.validate_stamp_files"
