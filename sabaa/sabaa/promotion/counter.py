@@ -67,24 +67,36 @@ class PromotionRow:
 		queries = self._get_queries()
 		return sum(flt(query.select(Sum(item.qty)).run()[0][0]) for _doctype, query, _header, item in queries)
 
-	def get_counted_rows(self) -> list[dict]:
-		"""The document rows that get_sold_qty adds up, built from the same filters."""
+	def get_document_rows(self, document_type: str) -> list[dict]:
+		"""Rows of submitted documents of one type that used this row's rules, for the usage report.
+
+		Sales Invoice: sales, also those made from a Sales Order, and their linked credit notes.
+		Sales Order: orders. Unlike get_sold_qty, an order and its invoice both show, each in its own view.
+		"""
 		rows = []
-		for doctype, query, header, item in self._get_queries():
+		for doctype, query, header, item in self._get_queries(invoices_from_orders=True):
+			if doctype != document_type:
+				continue
 			date = header.transaction_date if doctype == "Sales Order" else header.posting_date
 			rows += query.select(
 				ConstantColumn(doctype).as_("document_type"),
 				header.name.as_("document"),
 				date.as_("date"),
 				header.customer,
+				header.currency,
 				item.item_code,
 				item.uom,
 				item.qty,
+				item.rate,
 			).run(as_dict=True)
-		return sorted(rows, key=lambda row: (row.date, row.document))
+		return rows
 
-	def _get_queries(self) -> list[tuple]:
-		"""(document type, query without select, header table, item table) for sales, orders and returns."""
+	def _get_queries(self, invoices_from_orders: bool = False) -> list[tuple]:
+		"""(document type, query without select, header table, item table) for sales, orders and returns.
+
+		The count leaves out invoices made from a Sales Order, because the order counted them.
+		invoices_from_orders=True keeps them, for listing invoices only.
+		"""
 		rules = self.get_rule_names()
 		invoice, invoice_item = DocType("Sales Invoice"), DocType("Sales Invoice Item")
 		order, order_item = DocType("Sales Order"), DocType("Sales Order Item")
@@ -106,10 +118,11 @@ class PromotionRow:
 				& (invoice.is_return == 0)
 				& (invoice_item.item_code == self.item_code)
 				& (invoice_item.uom == self.uom)
-				& (Coalesce(invoice_item.so_detail, "") == "")
 				& has_rule(invoice_item.pricing_rules)
 			)
 		)
+		if not invoices_from_orders:
+			sold = sold.where(Coalesce(invoice_item.so_detail, "") == "")
 		ordered = (
 			frappe.qb.from_(order_item)
 			.join(order)
