@@ -64,7 +64,7 @@ HR Managers see **Approve** and **Reject** in the **History** table.
 - To fix the current copy, change its fields in **Current Copy** and click **Update Current Copy**.
 - To fix an old copy, click **Correct** in its History row, change the fields and click **Save Row**.
 
-A correction does not need approval. The change shows in the document history.
+A correction does not need approval. The change shows in the document history. Correcting a renewal that waits for approval sends it back to the first approval level, and its approvers get a new notification.
 
 ## Expiry reminders
 
@@ -94,7 +94,7 @@ Open **Employee Workspace Settings** from the top of the **HR** workspace, or fr
 - Example: 1. HR Manager (role HR Manager), 2. General Manager (user of the GM), 3. Chairman (user of the Chairman).
 - A renewal waits at level 1 after Submit for Approval. Each approval moves it to the next level. After the last level, the new copy becomes current.
 - When a renewal waits at a level, the approvers of that level get a notification.
-- An approver must be able to change Employee Reference. Give the **Renewal Approver** role to approvers who have no HR role, for example the GM and the Chairman. The settings do not save until they have it.
+- An approver must be able to open Employee Reference. Give the **Renewal Approver** role to approvers who have no HR role, for example the GM and the Chairman. The role lets them read, approve and reject renewals, not edit them. The settings do not save until they have it.
 
 **Reminder Recipients:** the roles and users who get the 60 and 30 day expiry reminders for employee papers and Istimara.
 

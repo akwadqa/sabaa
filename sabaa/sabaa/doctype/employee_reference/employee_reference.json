@@ -253,7 +253,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-01 12:00:00.000000",
+ "modified": "2026-12-17 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sabaa",
  "name": "Employee Reference",
@@ -303,7 +303,7 @@
    "report": 1,
    "role": "Renewal Approver",
    "share": 0,
-   "write": 1
+   "write": 0
   }
  ],
  "row_format": "Dynamic",

@@ -215,8 +215,8 @@ The user corrected Q15 on 2026-11-29: "Payroll: Mr. Husein and Mr. Saad only" me
 ### Task 16: Settings DocTypes and defaults
 
 - [x] Child DocTypes `Renewal Approval Level` (title, approver_role, approver_user) and `Expiry Reminder Recipient` (role, user).
-- [x] Single DocType `Employee Workspace Settings` with `approval_levels` and `reminder_recipients`. Validate: at least one level, one of role or user per row, the approver can write Employee Reference.
-- [x] Role `Renewal Approver` with read and write on Employee Reference.
+- [x] Single DocType `Employee Workspace Settings` with `approval_levels` and `reminder_recipients`. Validate: at least one level, one of role or user per row, the approver can read Employee Reference.
+- [x] Role `Renewal Approver` with read on Employee Reference (write removed by the review fix, 2026-12-17).
 - [x] Patch `set_employee_workspace_settings`: role, default level and reminder role when empty, `approval_level = 1` on waiting renewals.
 
 ### Task 17: Approval levels

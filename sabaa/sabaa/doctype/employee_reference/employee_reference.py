@@ -5,7 +5,7 @@ import frappe
 from frappe import _
 from frappe.desk.doctype.notification_log.notification_log import enqueue_create_notification
 from frappe.model.document import Document
-from frappe.utils import now_datetime
+from frappe.utils import cstr, now_datetime
 
 from sabaa.sabaa.doctype.employee_workspace_settings.employee_workspace_settings import (
 	ApprovalLevel,
@@ -17,6 +17,34 @@ ALLOWED_TRANSITIONS = {
 	"Pending Approval": {"Approved", "Rejected"},
 }
 NEW_COPY_STATUSES = {"Draft", "Pending Approval"}
+DECISION_STATUSES = {"Approved", "Rejected"}
+
+# Set only by approve() and reject(). A plain save, from the form or the REST API, cannot change them.
+APPROVAL_FIELDS = (
+	"is_current",
+	"approval_level",
+	"approved_by",
+	"approved_on",
+	"rejection_reason",
+	"previous_reference",
+)
+# What the approvers approve. A change to one of them while the renewal waits starts the approval again.
+REVIEWED_FIELDS = (
+	"employee",
+	"document",
+	"reference_no",
+	"license_type",
+	"old_document_no",
+	"place_of_issue",
+	"appointment_date",
+	"issue_date",
+	"receiving_date",
+	"expiry_date",
+	"sponsorship",
+	"place_of_work",
+	"attachment",
+	"previous_attachment",
+)
 
 
 class InvalidReferenceTransitionError(frappe.ValidationError):
@@ -41,6 +69,8 @@ class EmployeeReference(Document):
 			self.validate_new_copy()
 		else:
 			self.validate_status_transition()
+			self.validate_approval_fields()
+			self.restart_approval_on_change()
 
 		if self.status == "Pending Approval":
 			self.validate_single_pending_renewal()
@@ -79,6 +109,9 @@ class EmployeeReference(Document):
 				_("A new copy cannot be current before it is approved."), exc=InvalidReferenceTransitionError
 			)
 
+		for field in ("approval_level", "approved_by", "approved_on", "rejection_reason"):
+			self.set(field, None)
+
 	def validate_status_transition(self):
 		if not self.has_value_changed("status"):
 			return
@@ -89,6 +122,33 @@ class EmployeeReference(Document):
 				_("Status cannot change from {0} to {1}.").format(_(old_status), _(self.status)),
 				exc=InvalidReferenceTransitionError,
 			)
+
+		if self.status in DECISION_STATUSES and not self.flags.from_approval_action:
+			frappe.throw(_("Use Approve or Reject to decide a renewal."), exc=RenewalApprovalPermissionError)
+
+	def validate_approval_fields(self):
+		if self.flags.from_approval_action:
+			return
+
+		for field in self.get_changed_fields(APPROVAL_FIELDS):
+			frappe.throw(
+				_("{0} changes only through Approve or Reject.").format(_(self.meta.get_label(field))),
+				exc=RenewalApprovalPermissionError,
+			)
+
+	def restart_approval_on_change(self):
+		"""Every approver approves the copy as it is now: a change while it waits sends it back to level 1."""
+		if self.flags.from_approval_action or self.status != "Pending Approval":
+			return
+
+		if self.get_changed_fields(REVIEWED_FIELDS):
+			self.approval_level = 1
+			self.flags.notify_approvers = True
+
+	def get_changed_fields(self, fields) -> list[str]:
+		# As text: the form sends a date as "2026-12-02", the saved value is a date.
+		before = self.get_doc_before_save()
+		return [field for field in fields if cstr(before.get(field)) != cstr(self.get(field))]
 
 	def validate_single_pending_renewal(self):
 		pending = frappe.db.exists(
@@ -126,29 +186,29 @@ class EmployeeReference(Document):
 		if (self.approval_level or 1) < get_settings().level_count:
 			self.approval_level = (self.approval_level or 1) + 1
 			self.flags.notify_approvers = True
-			self.save()
+			save_approval(self)
 			return
 
 		current = self.get_current_copy(for_update=True)
 		if current:
 			current.is_current = 0
-			current.save()
+			save_approval(current)
 
 		self.status = "Approved"
 		self.is_current = 1
 		self.approved_by = frappe.session.user
 		self.approved_on = now_datetime()
-		self.save()
+		save_approval(self)
 
 	@frappe.whitelist()
-	def reject(self, reason):
+	def reject(self, reason: str):
 		self.check_can_approve()
 		if not isinstance(reason, str) or not reason.strip():
 			frappe.throw(_("Enter a reason to reject the renewal."))
 
 		self.status = "Rejected"
 		self.rejection_reason = reason
-		self.save()
+		save_approval(self)
 
 	@frappe.whitelist()
 	def make_renewal(self):
@@ -174,7 +234,8 @@ class EmployeeReference(Document):
 		return self.status == "Pending Approval" and self.current_level.is_approver(frappe.session.user)
 
 	def check_can_approve(self):
-		self.check_permission("write")
+		# An approver needs only read permission: approving must not let them edit the document.
+		self.check_permission("read")
 		if self.status != "Pending Approval":
 			frappe.throw(_("Only a renewal that waits for approval can be approved or rejected."))
 
@@ -241,8 +302,18 @@ class EmployeeReference(Document):
 			self.previous_attachment = previous
 
 
+def save_approval(reference):
+	"""Save the approval fields that approve() or reject() set.
+
+	check_can_approve has checked that the user approves at the waiting level. Approvers have only read
+	permission, so the permission check is skipped for this save.
+	"""
+	reference.flags.from_approval_action = True
+	reference.save(ignore_permissions=True)
+
+
 @frappe.whitelist()
-def renew_reference(reference):
+def renew_reference(reference: str):
 	doc = frappe.get_doc("Employee Reference", reference)
 	doc.check_permission("write")
 	return doc.make_renewal()

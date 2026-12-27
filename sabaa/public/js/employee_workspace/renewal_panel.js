@@ -298,7 +298,13 @@ sabaa.employee_workspace.RenewalPanel = class RenewalPanel {
 			cell
 		);
 		cell.find(".ews-save-row").on("click", () =>
-			this.correct(h.name, values, __("Row corrected."))
+			this.correct(
+				h.name,
+				values,
+				h.status === "Pending Approval"
+					? __("Row corrected. The renewal goes back to the first approval level.")
+					: __("Row corrected.")
+			)
 		);
 		cell.find(".ews-cancel-row").on("click", () => {
 			this.editing = null;

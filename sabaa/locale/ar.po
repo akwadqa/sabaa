@@ -60,8 +60,8 @@ msgstr "مستوى الموافقة"
 msgid "Approval Levels"
 msgstr "مستويات الموافقة"
 
-msgid "Approval level {0} ({1}): {2} cannot change Employee Reference. Give it the {3} role."
-msgstr "مستوى الموافقة {0} ({1}): لا يستطيع {2} تعديل مستندات الموظف. امنحه دور {3}."
+msgid "Approval level {0} ({1}): {2} cannot open Employee Reference. Give it the {3} role."
+msgstr "مستوى الموافقة {0} ({1}): لا يستطيع {2} فتح مستندات الموظف. امنحه دور {3}."
 
 msgid "Approval level {0}: pick an Approver Role or an Approver User, not both."
 msgstr "مستوى الموافقة {0}: اختر دور المعتمد أو المستخدم المعتمد، وليس كليهما."
@@ -660,6 +660,9 @@ msgstr "الدور"
 msgid "Row corrected."
 msgstr "تم تصحيح الصف."
 
+msgid "Row corrected. The renewal goes back to the first approval level."
+msgstr "تم تصحيح الصف. يعود التجديد إلى مستوى الموافقة الأول."
+
 msgid "Rows per page"
 msgstr "عدد الصفوف في الصفحة"
 
@@ -804,6 +807,9 @@ msgstr "جارٍ تحديث السجلات المرتبطة..."
 msgid "Upload the photo to this employee first."
 msgstr "ارفع الصورة إلى هذا الموظف أولاً."
 
+msgid "Use Approve or Reject to decide a renewal."
+msgstr "استخدم الموافقة أو الرفض للبت في التجديد."
+
 msgid "User"
 msgstr "المستخدم"
 
@@ -840,6 +846,9 @@ msgstr "انتهاء {0}"
 
 msgid "{0} No."
 msgstr "رقم {0}"
+
+msgid "{0} changes only through Approve or Reject."
+msgstr "لا يتغير {0} إلا بالموافقة أو الرفض."
 
 msgid "{0} current copy updated."
 msgstr "تم تحديث النسخة الحالية من {0}."
