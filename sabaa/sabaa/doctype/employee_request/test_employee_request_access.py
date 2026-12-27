@@ -4,7 +4,7 @@
 import frappe
 
 from sabaa.sabaa.doctype.employee_request import cash_advance, permissions
-from sabaa.sabaa.doctype.employee_request.testing_records import EmployeeRequestTestCase, set_request_levels
+from sabaa.sabaa.doctype.employee_request.testing_records import EmployeeRequestTestCase
 
 
 class TestEmployeeRequestAccess(EmployeeRequestTestCase):
@@ -30,16 +30,13 @@ class TestEmployeeRequestAccess(EmployeeRequestTestCase):
 		self.assertNotIn(self.theirs, visible)
 
 	def test_staff_see_every_request(self):
-		for user in (self.staff.hr, self.staff.accounts, self.staff.gm):
+		for user in self.staff.values():
 			self.assertLessEqual({self.mine, self.theirs}, self.get_visible(user))
 
-	def test_an_approver_removed_from_the_levels_sees_only_own_requests(self):
-		set_request_levels(("HR Manager", "HR Manager", None))
-
-		visible = self.get_visible(self.staff.gm)
-
-		self.assertNotIn(self.mine, visible)
-		self.assertNotIn(self.theirs, visible)
+	def test_dgm_and_gm_read_but_do_not_write(self):
+		for user in (self.staff.dgm, self.staff.gm):
+			self.assertTrue(frappe.has_permission("Employee Request", "read", doc=self.mine, user=user))
+			self.assertFalse(frappe.has_permission("Employee Request", "write", doc=self.mine, user=user))
 
 	def test_user_without_an_employee_record_has_no_access(self):
 		# ERPNext removes the Employee role from a user that has no Employee record, so the user has

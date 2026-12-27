@@ -1,15 +1,19 @@
 # Copyright (c) 2026, Akwad Programming and contributors
 # For license information, please see license.txt
 
-"""Employees see and create only their own requests. Staff roles see and work on every request. The
-approvers of every level (Employee Workspace Settings) read every request; they act through the approval
-flow, not by editing."""
+"""Employees see and create only their own requests. Staff roles see and work on every request. The DGM and
+GM read every request; they act through the approval flow, not by editing."""
 
 import frappe
 
-from sabaa.sabaa.doctype.employee_request.approval_flow import STAFF_ROLES, has_any_role
-from sabaa.sabaa.doctype.employee_workspace_settings.employee_workspace_settings import get_settings
+from sabaa.sabaa.doctype.employee_request.approval_flow import (
+	DGM_ROLE,
+	GM_ROLE,
+	STAFF_ROLES,
+	has_any_role,
+)
 
+APPROVER_ROLES = frozenset({DGM_ROLE, GM_ROLE})
 APPROVER_PERMISSIONS = frozenset({"read", "select", "print"})
 
 
@@ -22,7 +26,7 @@ def is_staff(user: str | None = None) -> bool:
 
 
 def can_see_every_request(user: str) -> bool:
-	return is_staff(user) or get_settings().is_request_approver(user)
+	return is_staff(user) or has_any_role(user, APPROVER_ROLES)
 
 
 def get_permission_query_conditions(user=None, doctype=None) -> str:
@@ -41,4 +45,4 @@ def has_permission(doc, ptype=None, user=None, debug=False) -> bool:
 	user = user or frappe.session.user
 	if is_staff(user) or not doc.name_of_employee or doc.name_of_employee in get_user_employees(user):
 		return True
-	return (ptype or "read") in APPROVER_PERMISSIONS and get_settings().is_request_approver(user)
+	return (ptype or "read") in APPROVER_PERMISSIONS and has_any_role(user, APPROVER_ROLES)

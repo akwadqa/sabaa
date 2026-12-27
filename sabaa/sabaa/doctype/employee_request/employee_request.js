@@ -2,8 +2,7 @@
 // For license information, please see license.txt
 
 // The approval flow is in approval_flow.py and employee_request.py: the server sends the actions the
-// current user may take and the level the request waits for. HR sets the levels in Employee Workspace
-// Settings, as for employee document renewals.
+// current user may take and who the request waits for.
 
 const REQUEST_FIELDS = ["request_type", "request_date", "name_of_employee", "request_details"];
 const CASH_ADVANCE = "Cash Advance";
@@ -52,7 +51,7 @@ function lock_fields(frm) {
 }
 
 function show_waiting_level(frm, onload) {
-	if (frm.doc.status === "Pending Approval" && onload.waiting_for) {
+	if (onload.waiting_for) {
 		frm.dashboard.set_headline(
 			__("Waiting for {0}.", [frappe.utils.escape_html(onload.waiting_for)])
 		);
@@ -85,15 +84,15 @@ function add_action_button(frm, action) {
 		return frm.is_dirty() ? frm.save().then(call) : call();
 	};
 
-	if (action === "Approve") {
+	if (action === "Approve" || action === "Submit to GM") {
 		frm.add_custom_button(
-			__("Approve"),
+			__(action),
 			() => {
 				frappe.prompt(
 					{ fieldname: "comment", fieldtype: "Small Text", label: __("Comment") },
 					(values) => run({ comment: values.comment }),
-					__("Approve Request"),
-					__("Approve")
+					action === "Approve" ? __("Approve Request") : __("Submit to GM"),
+					__(action)
 				);
 			},
 			__("Actions")

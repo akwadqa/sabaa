@@ -8,19 +8,16 @@ from sabaa.sabaa.doctype.employee_request.approval_flow import (
 	APPROVE,
 	APPROVED,
 	DRAFT,
-	PENDING,
+	PENDING_ACCOUNTS,
+	PENDING_DGM,
+	PENDING_GM,
+	PENDING_HR,
 	REJECT,
 	REJECTED,
 	SEND,
+	SUBMIT_TO_GM,
 )
-from sabaa.sabaa.doctype.employee_request.employee_request import NoApprovalLevelsError
-from sabaa.sabaa.doctype.employee_request.testing_records import (
-	ACCOUNTS_TITLE,
-	GM_TITLE,
-	HR_TITLE,
-	EmployeeRequestTestCase,
-	set_request_levels,
-)
+from sabaa.sabaa.doctype.employee_request.testing_records import EmployeeRequestTestCase
 
 
 class TestEmployeeRequestFlow(EmployeeRequestTestCase):
@@ -33,19 +30,24 @@ class TestEmployeeRequestFlow(EmployeeRequestTestCase):
 	def get_request(self):
 		return frappe.get_doc("Employee Request", self.request)
 
-	def approve_as(self, user, comment=None):
+	def approve_as(self, user, comment=None, action=APPROVE):
 		frappe.set_user(user)
 		try:
-			return frappe.get_doc("Employee Request", self.request).apply_action(APPROVE, comment=comment)
+			return frappe.get_doc("Employee Request", self.request).apply_action(action, comment=comment)
 		finally:
 			frappe.set_user("Administrator")
 
-	def run_to_level(self, level):
-		"""Send the request, then approve it until it waits at the level."""
+	def run_to_step(self, step):
+		"""Send the request, then pass it on until it waits at the step (1 HR ... 4 GM)."""
 		self.act(self.request, self.user, SEND)
-		approvers = (self.staff.hr, self.staff.accounts, self.staff.gm)
-		for user in approvers[: level - 1]:
-			self.approve_as(user)
+		approvals = (
+			(self.staff.hr, APPROVE),
+			(self.staff.accounts, APPROVE),
+			(self.staff.dgm, SUBMIT_TO_GM),
+			(self.staff.gm, APPROVE),
+		)
+		for user, action in approvals[: step - 1]:
+			self.approve_as(user, action=action)
 
 	def test_new_request_is_a_draft_for_the_employee(self):
 		doc = self.get_request()
@@ -53,65 +55,52 @@ class TestEmployeeRequestFlow(EmployeeRequestTestCase):
 		self.assertEqual((doc.status, doc.docstatus), (DRAFT, 0))
 		self.assertTrue(doc.name.startswith("EMP-REQ-"))
 
-	def test_send_waits_at_the_first_level(self):
-		self.assertEqual(self.act(self.request, self.user, SEND), PENDING)
+	def test_send_waits_for_hr(self):
+		self.assertEqual(self.act(self.request, self.user, SEND), PENDING_HR)
+
+		self.assertEqual(self.get_request().sent_by, self.user)
+
+	def test_request_passes_each_step_in_order_and_ends_submitted(self):
+		self.run_to_step(1)
+
+		self.assertEqual(self.approve_as(self.staff.hr, "Checked"), PENDING_ACCOUNTS)
+		self.assertEqual(self.approve_as(self.staff.accounts), PENDING_DGM)
+		self.assertEqual(self.approve_as(self.staff.dgm, action=SUBMIT_TO_GM), PENDING_GM)
+		self.assertEqual(self.get_request().docstatus, 0)
+		self.assertEqual(self.approve_as(self.staff.gm), APPROVED)
 
 		doc = self.get_request()
-		self.assertEqual((doc.approval_level, doc.sent_by), (1, self.user))
-		self.assertEqual(doc.current_level.title, HR_TITLE)
-
-	def test_request_passes_each_level_in_order_and_ends_submitted(self):
-		self.run_to_level(1)
-
-		self.approve_as(self.staff.hr, "Checked")
-		self.assertEqual((self.get_request().status, self.get_request().approval_level), (PENDING, 2))
-		self.approve_as(self.staff.accounts)
-		self.assertEqual(self.get_request().approval_level, 3)
-		self.approve_as(self.staff.gm)
-
-		doc = self.get_request()
-		self.assertEqual((doc.status, doc.docstatus), (APPROVED, 1))
+		self.assertEqual(doc.docstatus, 1)
 		self.assertEqual(
 			[(row.level, row.title, row.approved_by) for row in doc.approvals],
 			[
-				(1, HR_TITLE, self.staff.hr),
-				(2, ACCOUNTS_TITLE, self.staff.accounts),
-				(3, GM_TITLE, self.staff.gm),
+				(1, "HR Manager", self.staff.hr),
+				(2, "Accounts Manager", self.staff.accounts),
+				(3, "DGM", self.staff.dgm),
+				(4, "GM", self.staff.gm),
 			],
 		)
 		self.assertEqual(doc.approvals[0].comment, "Checked")
 
-	def test_only_the_waiting_level_can_approve(self):
-		self.assertRaises(frappe.PermissionError, self.act, self.request, self.staff.hr, APPROVE)
-		self.run_to_level(1)
-		self.assertRaises(frappe.PermissionError, self.approve_as, self.staff.gm)
+	def test_only_the_waiting_step_can_act(self):
+		self.assertRaises(frappe.PermissionError, self.approve_as, self.staff.hr)
+		self.run_to_step(1)
 		self.assertRaises(frappe.PermissionError, self.approve_as, self.staff.accounts)
 		self.approve_as(self.staff.hr)
 		self.assertRaises(frappe.PermissionError, self.approve_as, self.staff.hr)
+		self.approve_as(self.staff.accounts)
+		# The DGM submits to the GM and cannot approve; the GM cannot act before that.
+		self.assertRaises(frappe.PermissionError, self.approve_as, self.staff.dgm)
+		self.assertRaises(frappe.PermissionError, self.approve_as, self.staff.gm)
 
-	def test_a_user_level_approves_with_read_permission_only(self):
-		self.run_to_level(3)
-		self.assertTrue(
-			frappe.has_permission("Employee Request", "read", doc=self.request, user=self.staff.gm)
-		)
-		self.assertFalse(
-			frappe.has_permission("Employee Request", "write", doc=self.request, user=self.staff.gm)
-		)
+	def test_hr_user_cannot_do_the_hr_review(self):
+		hr_user = self.make_person("hr_user", ["HR User"])[0]
+		self.run_to_step(1)
 
-		self.approve_as(self.staff.gm)
-
-		self.assertEqual(self.get_request().status, APPROVED)
-
-	def test_one_level_approves_at_once(self):
-		set_request_levels((HR_TITLE, "HR Manager", None))
-		self.run_to_level(1)
-
-		self.approve_as(self.staff.hr)
-
-		self.assertEqual(self.get_request().status, APPROVED)
+		self.assertRaises(frappe.PermissionError, self.approve_as, hr_user)
 
 	def test_reject_needs_a_reason_and_ends_the_request(self):
-		self.run_to_level(2)
+		self.run_to_step(2)
 		self.assertRaises(frappe.ValidationError, self.act, self.request, self.staff.accounts, REJECT, " ")
 
 		self.act(self.request, self.staff.accounts, REJECT, "Amount is too high")
@@ -127,14 +116,7 @@ class TestEmployeeRequestFlow(EmployeeRequestTestCase):
 		self.assertRaises(frappe.PermissionError, self.act, self.request, other_user, SEND)
 
 	def test_hr_sends_for_any_employee(self):
-		self.assertEqual(self.act(self.request, self.staff.hr, SEND), PENDING)
-
-	def test_send_without_levels_fails_clearly(self):
-		settings = frappe.get_single("Employee Workspace Settings")
-		settings.request_approval_levels = []
-		settings.save()
-
-		self.assertRaises(NoApprovalLevelsError, self.act, self.request, self.user, SEND)
+		self.assertEqual(self.act(self.request, self.staff.hr, SEND), PENDING_HR)
 
 	def test_status_changes_only_through_the_flow(self):
 		frappe.set_user(self.user)
@@ -149,20 +131,19 @@ class TestEmployeeRequestFlow(EmployeeRequestTestCase):
 		self.assertRaises(frappe.ValidationError, doc.submit)
 
 	def test_plain_save_cannot_add_an_approval(self):
-		self.run_to_level(1)
+		self.run_to_step(1)
 		frappe.set_user(self.staff.hr)
 		values = self.get_request().as_dict()
-		values["approvals"] = [{"level": 1, "title": HR_TITLE, "approved_by": self.staff.hr}]
+		values["approvals"] = [{"level": 1, "title": "HR Manager", "approved_by": self.staff.hr}]
 
 		self.assertRaises(frappe.PermissionError, client_save, values)
 
 		self.assertEqual(self.get_request().approvals, [])
 
 	def test_plain_save_cannot_change_the_flow_fields(self):
-		self.run_to_level(2)
+		self.run_to_step(2)
 		frappe.set_user(self.staff.hr)
 		changes = (
-			("approval_level", 3),
 			("sent_by", self.staff.hr),
 			("rejection_reason", "Something"),
 			("payment_entry", "ACC-PAY-0001"),
@@ -175,7 +156,7 @@ class TestEmployeeRequestFlow(EmployeeRequestTestCase):
 			self.assertRaises(frappe.PermissionError, doc.save)
 
 	def test_form_save_with_the_approvals_as_text_still_works(self):
-		self.run_to_level(2)
+		self.run_to_step(2)
 		frappe.set_user(self.staff.hr)
 		# As the form sends the document: every date and datetime as text.
 		values = frappe.parse_json(frappe.as_json(self.get_request().as_dict()))
@@ -191,8 +172,7 @@ class TestEmployeeRequestFlow(EmployeeRequestTestCase):
 				"request_date": "2026-12-10",
 				"request_details": "Please issue the letter.",
 				"payment_entry": "ACC-PAY-0001",
-				"approval_level": 3,
-				"approvals": [{"level": 1, "title": HR_TITLE, "approved_by": self.staff.hr}],
+				"approvals": [{"level": 1, "title": "HR Manager", "approved_by": self.staff.hr}],
 			}
 		)
 		# Only the controller rule is under test, not whether the Payment Entry exists.
@@ -200,7 +180,7 @@ class TestEmployeeRequestFlow(EmployeeRequestTestCase):
 		doc.insert()
 
 		saved = frappe.get_doc("Employee Request", doc.name)
-		self.assertEqual((saved.payment_entry, saved.approval_level, saved.approvals), (None, 0, []))
+		self.assertEqual((saved.payment_entry, saved.approvals), (None, []))
 
 	def test_request_fields_lock_after_sending(self):
 		self.act(self.request, self.user, SEND)
@@ -223,8 +203,7 @@ class TestEmployeeRequestFlow(EmployeeRequestTestCase):
 		self.assertEqual(doc.get_allowed_actions(self.user), [])
 
 	def test_cancel_marks_the_request_cancelled(self):
-		self.run_to_level(3)
-		self.approve_as(self.staff.gm)
+		self.run_to_step(5)
 
 		doc = self.get_request()
 		doc.cancel()

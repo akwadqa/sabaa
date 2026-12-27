@@ -11,6 +11,7 @@ from sabaa.sabaa.doctype.employee_request.approval_flow import (
 	CASH_ADVANCE,
 	PAID,
 	SEND,
+	SUBMIT_TO_GM,
 )
 from sabaa.sabaa.doctype.employee_request.cash_advance import get_last_cash_advance_amount
 from sabaa.sabaa.doctype.employee_request.testing_records import LETTER, EmployeeRequestTestCase
@@ -118,6 +119,7 @@ class TestCashAdvancePayment(CashAdvanceTestCase):
 			(self.user, SEND),
 			(self.staff.hr, APPROVE),
 			(self.staff.accounts, APPROVE),
+			(self.staff.dgm, SUBMIT_TO_GM),
 			(self.staff.gm, APPROVE),
 		):
 			self.act(request, user, action)

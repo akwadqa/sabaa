@@ -1,6 +1,6 @@
 # Employee Request: Design
 
-**Status:** Questions answered 2026-12-16. Q2 answered 2026-12-17 by the business: the approval follows the employee documents approval flow (decision 0). Built in this PR.
+**Status:** Questions answered 2026-12-16. Q2 answered 2026-12-17 by the business: the approval follows the employee documents approval flow (decision 0). Built in this PR. On 2026-12-27 the configurable levels were replaced by four fixed steps (decision 10).
 
 **Plan:** [plan.md](plan.md) · **Tests:** [test-plan.md](test-plan.md) · **Progress:** [progress.md](progress.md)
 
@@ -101,7 +101,7 @@ Same feature, built new. Differences from HighClass are in **bold**.
 
 ## Decisions
 
-0. **The approval follows the employee documents approval flow** (business answer to Q2, 2026-12-17:
+0. **Superseded on 2026-12-27 by decision 10.** **The approval follows the employee documents approval flow** (business answer to Q2, 2026-12-17:
    "Please the same employee documents approval flow"). It replaces the fixed HighClass steps of
    decision 1 and the "What the HighClass feature does" items 1-6 and 11.
    - HR sets the levels in **Employee Workspace Settings → Employee Request Approval**: one row per level,
@@ -151,6 +151,24 @@ Same feature, built new. Differences from HighClass are in **bold**.
    the Frappe v15 source), and the server refuses a disabled type on a new request or a type change, so the
    API and open forms follow the same rule. A request that already has the type keeps it and goes on
    through the flow.
+10. **Four fixed approval steps** (Afnan, 2026-12-27). The configurable levels, their settings section and
+    the `Employee Request Approver` role are removed.
+
+    | Status | Who acts (role) | Action |
+    |---|---|---|
+    | Draft | The employee (own request), HR Manager or HR User | Send for Approval |
+    | Pending HR Review | HR Manager | Approve |
+    | Pending Accounts Review | Accounts Manager | Approve |
+    | Pending DGM Submission | PO Approver - DGM | Submit to GM |
+    | Pending GM Approval | PO Approver - GM | Approve (approves and submits the document) |
+
+    - Each of the four can also Reject with a reason, which ends the request as Rejected.
+    - "DGM to submit" is read as: the DGM sends the request to the GM. The document is submitted by the
+      GM's approval.
+    - The two PO Approver roles read and print every Employee Request. They act through the flow and have
+      no write permission.
+    - A request that waited at an old level starts again at HR Review, without the old approvals (patch
+      `move_employee_requests_to_fixed_steps`).
 
 ## Questions
 

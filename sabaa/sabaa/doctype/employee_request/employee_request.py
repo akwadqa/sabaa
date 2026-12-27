@@ -8,36 +8,28 @@ from frappe.utils import cstr, now_datetime
 
 from sabaa.sabaa.doctype.employee_request import approval_flow
 from sabaa.sabaa.doctype.employee_request.approval_flow import (
-	APPROVE,
 	APPROVED,
 	CANCELLED,
 	DRAFT,
 	FLOW_FIELDS,
-	PENDING,
+	PENDING_HR,
 	REJECT,
 	REJECTED,
 	REQUEST_FIELDS,
 	SEND,
+	STEPS,
 )
 from sabaa.sabaa.doctype.employee_request.cash_advance import get_last_cash_advance_amount
 from sabaa.sabaa.doctype.employee_request.employee_request_notifications import notify_action
 from sabaa.sabaa.doctype.employee_request.permissions import get_user_employees, is_staff
-from sabaa.sabaa.doctype.employee_workspace_settings.employee_workspace_settings import (
-	ApprovalLevel,
-	get_settings,
-)
 from sabaa.sabaa.doctype.request_type.request_type import is_request_type_disabled
-
-
-class NoApprovalLevelsError(frappe.ValidationError):
-	pass
 
 
 class EmployeeRequest(Document):
 	def onload(self):
 		self.set_onload("allowed_actions", self.get_allowed_actions())
-		if self.status == PENDING and get_settings().request_level_count:
-			self.set_onload("waiting_for", self.current_level.title)
+		if self.status in STEPS:
+			self.set_onload("waiting_for", _(STEPS[self.status].title))
 
 	# Flow
 
@@ -46,31 +38,21 @@ class EmployeeRequest(Document):
 			return []
 		user = user or frappe.session.user
 		is_own_request = self.name_of_employee in get_user_employees(user)
-		return approval_flow.get_allowed_actions(
-			user, self.status, is_own_request, self.is_level_approver(user)
-		)
-
-	def is_level_approver(self, user) -> bool:
-		return self.status == PENDING and self.current_level.is_approver(user)
-
-	@property
-	def current_level(self) -> ApprovalLevel:
-		"""The level the request waits for, as for renewals: a level past the end is the last level."""
-		return ApprovalLevel(get_settings_with_levels().get_request_level(self.approval_level or 1))
+		return approval_flow.get_allowed_actions(user, self.status, is_own_request)
 
 	@frappe.whitelist(methods=["POST"])
 	def apply_action(self, action: str, reason: str | None = None, comment: str | None = None):
 		"""reason: required to reject. comment: optional, kept with an approval."""
 		self.check_action_allowed(action)
-		step = self.current_level.title if self.status == PENDING else _(self.status)
+		step = STEPS[self.status].title if self.status in STEPS else self.status
 		signers_before = self.get_signers()
 
 		if action == SEND:
 			self.send_for_approval()
-		elif action == APPROVE:
-			self.approve(comment)
-		else:
+		elif action == REJECT:
 			self.reject(reason)
+		else:
+			self.approve(comment)
 
 		self.save_or_submit()
 		self.add_comment("Info", self.get_action_message(action, step))
@@ -88,28 +70,24 @@ class EmployeeRequest(Document):
 		return [row.approved_by for row in self.approvals if row.approved_by]
 
 	def send_for_approval(self):
-		get_settings_with_levels()
 		self.sent_by = frappe.session.user
 		self.sent_on = now_datetime()
-		self.status = PENDING
-		self.approval_level = 1
+		self.status = PENDING_HR
 
 	def approve(self, comment):
-		level = self.approval_level or 1
+		"""The waiting step's action: Approve, or the DGM's Submit to GM."""
+		step = STEPS[self.status]
 		self.append(
 			"approvals",
 			{
-				"level": level,
-				"title": self.current_level.title,
+				"level": step.level,
+				"title": step.title,
 				"approved_by": frappe.session.user,
 				"approved_on": now_datetime(),
 				"comment": (comment or "").strip() or None,
 			},
 		)
-		if level < get_settings().request_level_count:
-			self.approval_level = level + 1
-		else:
-			self.status = APPROVED
+		self.status = step.next_status
 
 	def reject(self, reason):
 		if not (reason or "").strip():
@@ -119,8 +97,8 @@ class EmployeeRequest(Document):
 
 	def save_or_submit(self):
 		self.flags.from_action = True
-		# check_action_allowed has already checked that the user may act at this level. A level's
-		# approver may have only read permission on the DocType, so the permission check is skipped.
+		# check_action_allowed has already checked that the user may act at this step. The DGM and
+		# GM have only read permission on the DocType, so the permission check is skipped.
 		self.flags.ignore_permissions = True
 		if self.status == APPROVED:
 			self.submit()
@@ -129,8 +107,8 @@ class EmployeeRequest(Document):
 
 	def get_action_message(self, action, step) -> str:
 		if action == REJECT:
-			return _("Rejected at {0}: {1}").format(step, self.rejection_reason)
-		return _("{0}: {1}").format(_(action), step if action == APPROVE else _(self.status))
+			return _("Rejected at {0}: {1}").format(_(step), self.rejection_reason)
+		return _("{0}: {1}").format(_(action), _(self.status) if action == SEND else _(step))
 
 	# Validation
 
@@ -209,7 +187,7 @@ class EmployeeRequest(Document):
 
 	def before_submit(self):
 		if not self.flags.from_action:
-			frappe.throw(_("The request is submitted by the last level's approval."))
+			frappe.throw(_("The request is submitted by the GM's approval."))
 
 	def before_cancel(self):
 		if self.payment_entry and frappe.db.get_value("Payment Entry", self.payment_entry, "docstatus") == 1:
@@ -217,16 +195,6 @@ class EmployeeRequest(Document):
 
 	def on_cancel(self):
 		self.db_set("status", CANCELLED)
-
-
-def get_settings_with_levels():
-	settings = get_settings()
-	if not settings.request_level_count:
-		frappe.throw(
-			_("Set the Employee Request approval levels in Employee Workspace Settings first."),
-			exc=NoApprovalLevelsError,
-		)
-	return settings
 
 
 def get_approval_rows(doc) -> list[tuple]:

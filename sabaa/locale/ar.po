@@ -253,15 +253,6 @@ msgstr "مستندات الموظف"
 msgid "Employee Request Approval"
 msgstr "موافقة طلبات الموظفين"
 
-msgid "Employee Request Approver"
-msgstr "معتمد طلبات الموظفين"
-
-msgid "Employee Request approval level {0} ({1}): {2} cannot open Employee Request. Give it the {3} role."
-msgstr "مستوى موافقة طلبات الموظفين {0} ({1}): لا يستطيع {2} فتح طلبات الموظفين. امنحه دور {3}."
-
-msgid "Employee Request approval level {0}: pick an Approver Role or an Approver User, not both."
-msgstr "مستوى موافقة طلبات الموظفين {0}: اختر دور المعتمد أو مستخدم المعتمد، وليس كليهما."
-
 msgid "Employee Status"
 msgstr "حالة الموظف"
 
@@ -715,9 +706,6 @@ msgstr "إرسال للموافقة"
 msgid "Sent for Approval By"
 msgstr "أُرسل للموافقة بواسطة"
 
-msgid "Set the Employee Request approval levels in Employee Workspace Settings first."
-msgstr "حدد أولاً مستويات موافقة طلبات الموظفين في إعدادات مساحة عمل الموظفين."
-
 msgid "Seventeenth Leave"
 msgstr "الإجازة السابعة عشرة"
 
@@ -785,9 +773,6 @@ msgstr "المستوى في إعدادات مساحة عمل الموظفين ا
 msgid "The photo must be a file link."
 msgstr "يجب أن تكون الصورة رابط ملف."
 
-msgid "The request is submitted by the last level's approval."
-msgstr "يُعتمد الطلب بموافقة المستوى الأخير."
-
 msgid "These fields cannot be set on a paper: {0}."
 msgstr "لا يمكن تعيين هذه الحقول على المستند: {0}."
 
@@ -842,9 +827,6 @@ msgstr "المركبة"
 
 msgid "Vehicle Owner"
 msgstr "مالك المركبة"
-
-msgid "Waiting Level"
-msgstr "المستوى المنتظر"
 
 msgid "Waiting for {0}"
 msgstr "في انتظار {0}"
@@ -978,3 +960,33 @@ msgstr "نوع الطلب {0} معطّل. اختر نوع طلب فعّالاً.
 
 msgid "A disabled request type is not offered for new requests. Existing requests keep it."
 msgstr "لا يظهر نوع الطلب المعطّل في الطلبات الجديدة. وتحتفظ الطلبات الحالية به."
+
+msgid "Pending HR Review"
+msgstr "بانتظار مراجعة الموارد البشرية"
+
+msgid "Pending Accounts Review"
+msgstr "بانتظار مراجعة الحسابات"
+
+msgid "Pending DGM Submission"
+msgstr "بانتظار رفع نائب المدير العام"
+
+msgid "Pending GM Approval"
+msgstr "بانتظار موافقة المدير العام"
+
+msgid "Submit to GM"
+msgstr "رفع إلى المدير العام"
+
+msgid "HR Manager"
+msgstr "مدير الموارد البشرية"
+
+msgid "Accounts Manager"
+msgstr "مدير الحسابات"
+
+msgid "DGM"
+msgstr "نائب المدير العام"
+
+msgid "GM"
+msgstr "المدير العام"
+
+msgid "The request is submitted by the GM's approval."
+msgstr "يُعتمد الطلب بموافقة المدير العام."
