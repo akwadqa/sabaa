@@ -4,6 +4,10 @@
 
 ## Log
 
+- 2026-12-27 (print signatures): two signatures per row, so the GM's no longer runs off the page. `staging`
+  at 69d1f2a is live on sabaa.akwad.qa (print format imported, cache cleared; backup
+  `20261227_093733-sabaa_akwad_qa-partial-database.sql.gz`). **Verified:** the stored format renders a PDF
+  on the server and ping answers 200; the layout was checked with dummy data before the deploy.
 - 2026-12-27 (staging deploy): `staging` at 6be2b27 is live on sabaa.akwad.qa. Partial backup first:
   `20261227_090729-sabaa_akwad_qa-partial-database.sql.gz`. App-only sync, the new patch, `after_migrate`,
   Arabic catalogue, cache cleared, web and workers restarted. **Verified:** one waiting request is now
