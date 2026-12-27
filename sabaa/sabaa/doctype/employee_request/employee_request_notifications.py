@@ -4,10 +4,10 @@
 """Email and system notifications for the Employee Request approval flow.
 
 Each action tells the parties concerned, each in their own language (Arabic or English):
-- Send / Approve: the approvers of the level the request now waits for must act ("Action Required").
-  After the last level's approval, that is the Accounts users who pay the request.
-- Last level's approval: the requester side learns the request is approved.
-- Reject: the requester side and the approvers of the earlier levels learn it was rejected.
+- Send / Approve: the users of the role the request now waits for must act ("Action Required").
+  After the GM's approval, that is the Accounts users who pay the request.
+- GM's approval: the requester side learns the request is approved.
+- Reject: the requester side and the earlier approvers learn it was rejected.
 - Payment: the requester side learns the request is paid.
 
 The requester side is the employee's user, the request's creator and the user who sent it.
@@ -25,22 +25,32 @@ from sabaa.sabaa.doctype.employee_request.approval_flow import (
 	DRAFT,
 	PAID,
 	PAYMENT_ROLES,
-	PENDING,
+	PENDING_ACCOUNTS,
+	PENDING_DGM,
+	PENDING_GM,
+	PENDING_HR,
 	REJECT,
 	REJECTED,
+	STEPS,
 )
 
 STATUS_TEXT = {
 	"en": {
 		DRAFT: "Draft",
-		PENDING: "Pending Approval",
+		PENDING_HR: "Pending HR Review",
+		PENDING_ACCOUNTS: "Pending Accounts Review",
+		PENDING_DGM: "Pending DGM Submission",
+		PENDING_GM: "Pending GM Approval",
 		APPROVED: "Approved - Pending Payment",
 		REJECTED: "Rejected",
 		PAID: "Paid",
 	},
 	"ar": {
 		DRAFT: "مسودة",
-		PENDING: "بانتظار الموافقة",
+		PENDING_HR: "بانتظار مراجعة الموارد البشرية",
+		PENDING_ACCOUNTS: "بانتظار مراجعة الحسابات",
+		PENDING_DGM: "بانتظار رفع نائب المدير العام",
+		PENDING_GM: "بانتظار موافقة المدير العام",
 		APPROVED: "معتمد - بانتظار الدفع",
 		REJECTED: "مرفوض",
 		PAID: "مدفوع",
@@ -50,8 +60,8 @@ STATUS_TEXT = {
 NOT_NOTIFIED = frozenset({"Administrator", "Guest"})
 
 # Per language: title and text of each kind, table labels and link label. {type}, {name}, {status},
-# {actor}, {step} and {reason} are filled in. {status} comes from STATUS_TEXT, with the waiting level's title
-# while the request waits; {step} is the title of the level that rejected it.
+# {actor}, {step} and {reason} are filled in. {status} comes from STATUS_TEXT, {step} is the title of the step
+# that rejected it.
 TEXTS = {
 	"en": {
 		"action": (
@@ -92,7 +102,7 @@ TEXTS = {
 
 
 def notify_action(doc, action, step, signers_before=()):
-	"""Called by apply_action after the action at step (the title of the level, or the status)."""
+	"""Called by apply_action after the action at step (the title of the step, or the status)."""
 	actor = frappe.session.user
 	try:
 		if action == REJECT:
@@ -104,7 +114,7 @@ def notify_action(doc, action, step, signers_before=()):
 			send(doc, "action", get_users_with_roles(PAYMENT_ROLES), actor)
 			send(doc, "approved", get_requester_users(doc), actor)
 		else:
-			send(doc, "action", doc.current_level.get_users(), actor)
+			send(doc, "action", get_users_with_roles({STEPS[doc.status].role}), actor)
 	except Exception:
 		# A notification problem must not undo the approval.
 		log_notification_error(doc.name)
@@ -220,8 +230,8 @@ def build_message(doc, kind, actor, step=None, language="en"):
 	values = {
 		"type": escape_html(request_type),
 		"name": doc.name,
-		"status": get_status_text(doc, statuses),
-		"step": escape_html(step or ""),
+		"status": statuses.get(doc.status, doc.status),
+		"step": escape_html(frappe._(step, lang=language) if step else ""),
 		"actor": escape_html(get_fullname(actor)),
 		"reason": escape_html(doc.rejection_reason or ""),
 	}
@@ -235,13 +245,6 @@ def build_message(doc, kind, actor, step=None, language="en"):
 </div>
 """
 	return title, body
-
-
-def get_status_text(doc, statuses) -> str:
-	status = statuses.get(doc.status, doc.status)
-	if doc.status == PENDING:
-		return f"{status} - {escape_html(doc.current_level.title)}"
-	return status
 
 
 def build_detail_rows(doc, labels, request_type) -> str:

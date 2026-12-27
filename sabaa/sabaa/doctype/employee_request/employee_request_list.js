@@ -5,7 +5,10 @@ frappe.listview_settings["Employee Request"] = {
 	get_indicator(doc) {
 		const colors = {
 			Draft: "gray",
-			"Pending Approval": "orange",
+			"Pending HR Review": "orange",
+			"Pending Accounts Review": "orange",
+			"Pending DGM Submission": "orange",
+			"Pending GM Approval": "yellow",
 			Approved: "green",
 			Rejected: "red",
 			Paid: "blue",

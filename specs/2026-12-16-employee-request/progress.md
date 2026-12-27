@@ -1,15 +1,26 @@
 # Employee Request: Progress
 
-**Next step:** HR checks the levels in Employee Workspace Settings → Employee Request Approval on staging and tests the flow (see the 2026-12-17 entry).
+**Next step:** The owner approves putting `claude/jolly-gates-cdmq8u` on staging and tests the four steps there.
 
 ## Log
 
+- 2026-12-27 (fixed steps, design decision 10): HR Manager, Accounts Manager, DGM (`PO Approver - DGM`,
+  Submit to GM), then GM (`PO Approver - GM`). The configurable levels are removed.
+  - **Verified on sabaa.localhost:** migrate runs the new patch; the Employee Request tests pass (flow 17,
+    access 11, cash advance 15, notifications 9, translations 2, request type 5, patch 1), with the settings
+    (9) and Employee Reference (11) tests. Browser (desktop, English): the DGM submitted to the GM and the
+    GM approved, each as a user with only that role.
+  - **Not verified:** Arabic, dark mode and phone in the browser; the print format with the four
+    signatures; a fresh-site run; staging. On staging, check that the DGM and GM can open another
+    employee's request: ERPNext's User Permission on their own Employee record would stop them
+    (design decision 7).
 - 2026-12-17 (request type status): Request Type has a Status, Active or Disabled (design decision 9). Only
   active types are offered on a request, and the server refuses a disabled type on a new request. Existing
   requests keep their type. Existing types become Active through the column default (checked on
   sabaa.localhost). **Verified:** 5 new tests, and all Employee Request tests pass (flow 19, levels 4,
   access 11, cash advance 15, notifications 9, translations 2); `search_link` with the field's filter
-  leaves out a disabled type. **Not deployed to staging yet.**
+  leaves out a disabled type. Deployed to sabaa.akwad.qa at staging 6377612 (backup
+  `20261217_181156-sabaa_akwad_qa-partial-database.sql.gz`); the one type there, Cash Advance, is Active.
 - 2026-12-17 (staging deploy): `staging` at f9cb724 is live on sabaa.akwad.qa. The deploy also took a
   UOM fix from another branch live. App-only sync: both patches ran, and the request levels were copied from the
   renewal levels (Deputy Manager, then HR manager). The approver role has read access only. `ping` answers

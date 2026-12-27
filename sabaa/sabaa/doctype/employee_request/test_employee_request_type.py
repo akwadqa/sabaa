@@ -3,7 +3,13 @@
 
 import frappe
 
-from sabaa.sabaa.doctype.employee_request.approval_flow import APPROVE, APPROVED, PENDING, SEND
+from sabaa.sabaa.doctype.employee_request.approval_flow import (
+	APPROVE,
+	APPROVED,
+	PENDING_HR,
+	SEND,
+	SUBMIT_TO_GM,
+)
 from sabaa.sabaa.doctype.employee_request.testing_records import EmployeeRequestTestCase
 from sabaa.sabaa.doctype.request_type.request_type import ACTIVE, DISABLED
 
@@ -42,9 +48,14 @@ class TestEmployeeRequestType(EmployeeRequestTestCase):
 		request = self.make_request(self.employee, self.user, OLD_TYPE)
 		self.disable(OLD_TYPE)
 
-		self.assertEqual(self.act(request, self.user, SEND), PENDING)
-		for approver in (self.staff.hr, self.staff.accounts, self.staff.gm):
-			status = self.act(request, approver, APPROVE)
+		self.assertEqual(self.act(request, self.user, SEND), PENDING_HR)
+		for approver, action in (
+			(self.staff.hr, APPROVE),
+			(self.staff.accounts, APPROVE),
+			(self.staff.dgm, SUBMIT_TO_GM),
+			(self.staff.gm, APPROVE),
+		):
+			status = self.act(request, approver, action)
 		self.assertEqual(status, APPROVED)
 
 	def test_link_field_offers_only_active_types(self):

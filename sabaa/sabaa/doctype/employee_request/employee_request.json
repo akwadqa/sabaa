@@ -6,7 +6,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-17 20:00:00.000000",
+ "modified": "2026-12-27 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sabaa",
  "owner": "Administrator",
@@ -43,7 +43,6 @@
   "sent_by",
   "sent_on",
   "column_break_approvals",
-  "approval_level",
   "section_approval_rows",
   "approvals",
   "amended_from"
@@ -53,7 +52,7 @@
    "fieldname": "status",
    "fieldtype": "Select",
    "label": "Status",
-   "options": "Draft\nPending Approval\nApproved\nRejected\nPaid\nCancelled",
+   "options": "Draft\nPending HR Review\nPending Accounts Review\nPending DGM Submission\nPending GM Approval\nApproved\nRejected\nPaid\nCancelled",
    "default": "Draft",
    "in_list_view": 1,
    "in_standard_filter": 1,
@@ -205,14 +204,6 @@
    "no_copy": 1
   },
   {
-   "fieldname": "approval_level",
-   "fieldtype": "Int",
-   "label": "Waiting Level",
-   "read_only": 1,
-   "no_copy": 1,
-   "depends_on": "eval:doc.status==='Pending Approval'"
-  },
-  {
    "fieldname": "section_approval_rows",
    "fieldtype": "Section Break"
   },
@@ -282,7 +273,13 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "Employee Request Approver"
+   "role": "PO Approver - DGM"
+  },
+  {
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "PO Approver - GM"
   }
  ]
 }
