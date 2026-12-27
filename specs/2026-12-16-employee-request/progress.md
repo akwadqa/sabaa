@@ -1,9 +1,15 @@
 # Employee Request: Progress
 
-**Next step:** The owner approves putting `claude/jolly-gates-cdmq8u` on staging and tests the four steps there.
+**Next step:** The owner tests the four steps on sabaa.akwad.qa.
 
 ## Log
 
+- 2026-12-27 (staging deploy): `staging` at 6be2b27 is live on sabaa.akwad.qa. Partial backup first:
+  `20261227_090729-sabaa_akwad_qa-partial-database.sql.gz`. App-only sync, the new patch, `after_migrate`,
+  Arabic catalogue, cache cleared, web and workers restarted. **Verified:** one waiting request is now
+  Pending HR Review, the old role and settings section are gone, the DGM and GM roles read only, ping 200.
+  The DGM and GM users are not limited by an Employee User Permission. Uncommitted Request Type and HR
+  Dashboard changes on the server were left as they were.
 - 2026-12-27 (fixed steps, design decision 10): HR Manager, Accounts Manager, DGM (`PO Approver - DGM`,
   Submit to GM), then GM (`PO Approver - GM`). The configurable levels are removed.
   - **Verified on sabaa.localhost:** migrate runs the new patch; the Employee Request tests pass (flow 17,
