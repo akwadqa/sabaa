@@ -1,4 +1,5 @@
-"""Limits the HR and Payroll workspaces to named roles, and adds the Employee Workspace shortcuts to HR.
+"""Limits the HR and Payroll workspaces to named roles, and adds the Employee Workspace and Employee Request
+shortcuts to HR.
 
 The HR and Payroll workspaces belong to akwad_erpnext_fixes, which other clients use too, and a
 migrate of that app syncs them again. So sabaa sets their roles and shortcuts after every migrate.
@@ -14,8 +15,9 @@ WORKSPACE_ROLES = {
 }
 ACCESS_ROLES = ("HR Dashboard Access", "Payroll Access")
 HR_WORKSPACE = "HR"
-# Shown first on the HR workspace (2026-12-13).
+# Shown first on the HR workspace (2026-12-13; Employee Request added 2026-12-16).
 HR_SHORTCUTS = (
+	{"label": "Employee Request", "type": "DocType", "link_to": "Employee Request", "color": "Blue"},
 	{"label": "Employee Workspace", "type": "Page", "link_to": "employee-workspace", "color": "Blue"},
 	{
 		"label": "Employee Workspace Settings",

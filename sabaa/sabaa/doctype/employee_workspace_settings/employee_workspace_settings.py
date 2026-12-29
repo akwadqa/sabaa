@@ -1,7 +1,7 @@
 # Copyright (c) 2026, Akwad Programming and contributors
 # For license information, please see license.txt
 
-"""Who approves paper renewals and who gets the expiry reminders. HR picks them in Desk."""
+"""Who approves paper renewals, and who gets the expiry reminders. HR picks them in Desk."""
 
 import frappe
 from frappe import _
